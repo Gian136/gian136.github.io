@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#46178f">
+<title>Guess It!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;900&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+  :root{--purple:#46178f;--purple2:#2f0e63;--red:#e21b3c;--blue:#1368ce;--yellow:#d89e00;--green:#26890c;--ink:#1d1d1f;--gray:#6b6b75}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{font-family:Montserrat,system-ui,sans-serif;color:#fff;background:var(--purple);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;transition:background .4s}
+  body.out{background:#5d5670}
+  .hidden{display:none!important}
+  .bar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:rgba(0,0,0,.25);font-weight:700}
+  .bar .logo{font-weight:900;font-size:1.15rem}
+  main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:20px 18px 40px;max-width:520px;width:100%;margin:0 auto}
+  .screen{text-align:center}
+  h1{font-size:3rem;font-weight:900;margin:0 0 20px;letter-spacing:-1px}
+  .big{font-size:2.2rem;font-weight:900;margin-bottom:10px}
+  p{opacity:.9;font-size:1.1rem}
+  .card{background:#fff;color:var(--ink);border-radius:14px;padding:20px;box-shadow:0 6px 0 rgba(0,0,0,.22);text-align:left}
+  label{display:block;font-weight:700;margin-bottom:14px}
+  input{font:inherit;font-weight:700;width:100%;padding:14px;margin-top:6px;border:3px solid #e2e2e8;border-radius:10px;font-size:1.3rem;color:var(--ink)}
+  input:focus{outline:none;border-color:var(--blue)}
+  #roomIn{text-transform:uppercase;letter-spacing:6px;text-align:center}
+  .btn{font:inherit;font-weight:900;border:0;border-radius:10px;padding:16px 20px;color:#fff;background:#4a4a55;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.3);font-size:1.3rem;transition:transform .05s}
+  .btn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.3)}
+  .btn.green{background:var(--green)} .btn.blue{background:var(--blue)}
+  .btn.full{width:100%}
+  .btn:disabled{opacity:.6}
+  .err{color:var(--red);font-weight:700;min-height:1.2em;margin:4px 0 10px}
+
+  .qmeta{display:flex;justify-content:space-between;font-weight:700;opacity:.9;margin-bottom:8px}
+  .tbar{height:12px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden;margin-bottom:18px}
+  #tFill{height:100%;width:100%;background:#fff;border-radius:99px}
+  #tFill.low{background:#ff6b81}
+  .qtext{background:#fff;color:var(--ink);font-weight:900;font-size:1.35rem;padding:18px;border-radius:14px;margin-bottom:18px;line-height:1.25;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+  #guessIn{font-size:2rem;text-align:center;padding:16px;margin:0}
+  #guessIn::placeholder{font-size:1.2rem;font-weight:500;color:#9a9aa5}
+  #guessIn.shake{animation:shake .35s;border-color:var(--red)}
+  @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+  .preview{min-height:1.6em;margin:8px 0 14px;font-weight:700;opacity:.9}
+  .lock{font-size:2.6rem;font-weight:900;background:#fff;color:var(--purple);border-radius:14px;padding:16px;margin:10px 0 14px;word-break:break-all}
+  .rankbig{font-size:5rem;font-weight:900;line-height:1}
+  .rankof{font-weight:700;opacity:.9;margin-bottom:18px}
+  .rrow{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee;font-size:1.1rem}
+  .rrow:last-child{border:0}
+  .rrow b{font-weight:900}
+  .spinner{width:44px;height:44px;border:5px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;margin:24px auto;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .outbanner{background:#2b2238;color:#fff;text-align:center;padding:10px 14px;font-weight:700}
+  .status{position:fixed;left:12px;right:12px;bottom:12px;background:var(--yellow);color:#1d1d1f;padding:12px 14px;border-radius:10px;font-weight:700;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.2);z-index:5}
+  .medal{font-size:3rem}
+</style>
+</head>
+<body>
+<header class="bar"><span class="logo">Guess It!</span><span id="me"></span></header>
+<div id="outBanner" class="outbanner hidden">You've been ticked out, but keep guessing for fun!</div>
+
+<main>
+  <!-- JOIN -->
+  <section id="s-join" class="screen">
+    <h1>Guess It!</h1>
+    <div class="card">
+      <label id="roomLabel">Game code<input id="roomIn" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+      <label>Your name<input id="nameIn" maxlength="20" autocomplete="nickname" spellcheck="false"></label>
+      <div class="err" id="joinErr"></div>
+      <button id="joinBtn" class="btn green full">Join</button>
+    </div>
+  </section>
+
+  <!-- WAIT -->
+  <section id="s-wait" class="screen hidden">
+    <div class="big">You're in!</div>
+    <p id="waitText">Look at the big screen. The first question is coming…</p>
+    <div class="spinner"></div>
+  </section>
+
+  <!-- QUESTION -->
+  <section id="s-question" class="screen hidden">
+    <div class="qmeta"><span id="qNum"></span><span id="qTime"></span></div>
+    <div class="tbar"><div id="tFill"></div></div>
+    <div class="qtext" id="qText"></div>
+    <input id="guessIn" inputmode="decimal" autocomplete="off" placeholder="Your guess">
+    <div class="preview" id="preview"></div>
+    <button id="sendBtn" class="btn blue full">Lock in</button>
+  </section>
+
+  <!-- SENT -->
+  <section id="s-sent" class="screen hidden">
+    <div class="big">Locked in!</div>
+    <div class="lock" id="sentVal"></div>
+    <p>Wait for the others…</p>
+  </section>
+
+  <!-- TIME UP -->
+  <section id="s-timeup" class="screen hidden">
+    <div class="big">Time's up!</div>
+    <p>Look at the big screen.</p>
+  </section>
+
+  <!-- RESULT -->
+  <section id="s-result" class="screen hidden">
+    <div class="medal" id="rMedal"></div>
+    <div class="rankbig" id="rRank"></div>
+    <div class="rankof" id="rOf"></div>
+    <div class="card">
+      <div class="rrow"><span>Your guess</span><b id="rGuess"></b></div>
+      <div class="rrow"><span>Correct answer</span><b id="rAnswer"></b></div>
+      <div class="rrow"><span>Off by</span><b id="rDiff"></b></div>
+    </div>
+    <p>Next question coming soon…</p>
+  </section>
+
+  <!-- END -->
+  <section id="s-end" class="screen hidden">
+    <div class="big">Game over!</div>
+    <p id="endText"></p>
+  </section>
+
+  <!-- KICKED -->
+  <section id="s-kicked" class="screen hidden">
+    <div class="big">Removed</div>
+    <p>The host removed you from this game.</p>
+  </section>
+</main>
+
+<div id="status" class="status hidden"></div>
+
+<script>
+const PREFIX = "guessit-v1-";          // must match index.html
+const $ = s => document.querySelector(s);
+function parseNum(s){
+  const t = String(s ?? "").trim().replace(/[\s'’`_]/g, "").replace(",", ".");
+  if (t === "" || t === "-" || t === ".") return NaN;
+  return Number(t);
+}
+function fmt(n){ return Number.isFinite(n) ? n.toLocaleString("de-CH", { maximumFractionDigits: 4 }) : "–"; }
+function withUnit(n, u){ return fmt(n) + (u ? " " + u : ""); }
+function show(name){
+  document.querySelectorAll(".screen").forEach(s => s.classList.add("hidden"));
+  $("#s-" + name).classList.remove("hidden");
+}
+function setStatus(t){ const s = $("#status"); if (!t) s.classList.add("hidden"); else { s.textContent = t; s.classList.remove("hidden"); } }
+
+/* ---------- identity ---------- */
+const params = new URLSearchParams(location.search);
+let room = (params.get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+let myId = localStorage.getItem("guessit-pid");
+if (!myId) {
+  myId = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+  localStorage.setItem("guessit-pid", myId);
+}
+let myName = localStorage.getItem("guessit-name") || "";
+
+/* ---------- state ---------- */
+let peer = null, conn = null;
+let wantConnect = false, kicked = false, lastAttempt = 0;
+let out = false;
+let cur = null;               // current question {q, text, unit, endAt, total}
+let timerInt = null;
+let wakeLock = null;
+
+/* ---------- join screen ---------- */
+$("#roomIn").value = room;
+$("#nameIn").value = myName;
+if (room) $("#roomLabel").classList.add("hidden");
+$("#joinBtn").onclick = doJoin;
+$("#nameIn").addEventListener("keydown", e => { if (e.key === "Enter") doJoin(); });
+$("#roomIn").addEventListener("keydown", e => { if (e.key === "Enter") $("#nameIn").focus(); });
+
+function doJoin(){
+  const r = $("#roomIn").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const n = $("#nameIn").value.trim();
+  if (r.length !== 4) { $("#joinErr").textContent = "Enter the 4-character game code."; return; }
+  if (!n) { $("#joinErr").textContent = "Enter your name."; $("#nameIn").focus(); return; }
+  room = r; myName = n.slice(0, 20);
+  localStorage.setItem("guessit-name", myName);
+  sessionStorage.setItem("guessit-joined", room);
+  $("#joinErr").textContent = "";
+  $("#joinBtn").disabled = true; $("#joinBtn").textContent = "Joining…";
+  wantConnect = true;
+  attempt();
+  requestWake();
+}
+
+/* ---------- networking ---------- */
+function attempt(){
+  if (!wantConnect || kicked) return;
+  lastAttempt = Date.now();
+  setStatus("Connecting to game " + room + "…");
+  if (conn) { const old = conn; conn = null; try { old.close(); } catch (e) {} }
+  if (!peer || peer.destroyed) {
+    const p = new Peer();
+    peer = p;
+    p.on("open", () => { if (p === peer) openConn(); });
+    p.on("error", err => {
+      if (p !== peer) return;
+      console.warn("Peer error:", err.type, err);
+      if (err.type === "peer-unavailable") setStatus("Game " + room + " not found. Is the code right and the host screen open? Retrying…");
+      else setStatus("Connection problem (" + err.type + "). Retrying…");
+      lastAttempt = Date.now() - 3000;   // retry in ~3 s
+    });
+  } else if (peer.disconnected) {
+    try { peer.reconnect(); } catch (e) {}
+  } else if (peer.open) {
+    openConn();
+  }
+}
+function openConn(){
+  if (!wantConnect || kicked) return;
+  if (conn && conn.open) return;
+  lastAttempt = Date.now();
+  const c = peer.connect(PREFIX + room, { reliable: true });
+  conn = c;
+  c.on("open", () => {
+    if (c !== conn) return;
+    c.send({ t: "join", id: myId, name: myName });
+    setStatus(null);
+  });
+  c.on("data", msg => { if (c === conn) onMsg(msg); });
+  c.on("close", () => {
+    if (c !== conn || kicked) return;
+    setStatus("Connection lost. Reconnecting…");
+    lastAttempt = Date.now() - 4000;     // retry in ~2 s
+  });
+  c.on("error", e => console.warn("conn error", e));
+}
+// watchdog: retry whenever we're not connected
+setInterval(() => {
+  if (!wantConnect || kicked) return;
+  if (conn && conn.open) return;
+  if (Date.now() - lastAttempt > 6000) attempt();
+}, 1000);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible") return;
+  requestWake();
+  if (wantConnect && !(conn && conn.open)) attempt();
+});
+async function requestWake(){
+  try { if ("wakeLock" in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", () => wakeLock = null); } } catch (e) {}
+}
+
+/* ---------- messages from host ---------- */
+function setOut(v){
+  out = !!v;
+  document.body.classList.toggle("out", out);
+  $("#outBanner").classList.toggle("hidden", !out);
+}
+function onMsg(m){
+  if (!m || typeof m !== "object") return;
+  switch (m.t) {
+    case "welcome":
+      $("#me").textContent = m.name;
+      setOut(m.out);
+      $("#joinBtn").disabled = false; $("#joinBtn").textContent = "Join";
+      break;
+    case "wait":
+      $("#waitText").textContent = m.first ? "Look at the big screen. The first question is coming…" : "Look at the big screen.";
+      stopTimer(); show("wait");
+      break;
+    case "question":
+      cur = { q: m.q, n: m.n, text: m.text, unit: m.unit, total: m.total, endAt: Date.now() + m.remaining };
+      if (m.answered !== null && m.answered !== undefined) { showSent(m.answered); startTimer(); break; }
+      if (m.remaining <= 0) { stopTimer(); show("timeup"); break; }
+      $("#qNum").textContent = `Question ${m.q + 1}/${m.n}`;
+      $("#qText").textContent = m.text;
+      $("#guessIn").value = "";
+      $("#guessIn").placeholder = m.unit ? "Your guess (" + m.unit + ")" : "Your guess";
+      $("#preview").textContent = "";
+      $("#sendBtn").disabled = false;
+      show("question");
+      startTimer();
+      setTimeout(() => $("#guessIn").focus(), 50);
+      break;
+    case "ack":
+      if (cur && m.q === cur.q) showSent(m.value);
+      break;
+    case "result":
+      stopTimer(); showResult(m);
+      break;
+    case "out":
+      setOut(m.out);
+      break;
+    case "end":
+      stopTimer(); setOut(m.out);
+      $("#endText").textContent = m.out ? "Thanks for playing!" : "You made it to the end. Look at the big screen!";
+      show("end");
+      break;
+    case "kicked":
+      kicked = true; wantConnect = false; stopTimer();
+      sessionStorage.removeItem("guessit-joined");
+      setStatus(null); show("kicked");
+      try { conn && conn.close(); } catch (e) {}
+      break;
+  }
+}
+
+/* ---------- question ---------- */
+function startTimer(){
+  stopTimer();
+  const run = () => {
+    if (!cur) return;
+    const r = cur.endAt - Date.now();
+    const pct = Math.max(0, Math.min(100, r / cur.total * 100));
+    $("#tFill").style.width = pct + "%";
+    $("#tFill").classList.toggle("low", r < 5000);
+    $("#qTime").textContent = Math.max(0, Math.ceil(r / 1000)) + " s";
+    if (r <= 0) {
+      stopTimer();
+      if (!$("#s-question").classList.contains("hidden")) show("timeup");
+    }
+  };
+  run(); timerInt = setInterval(run, 100);
+}
+function stopTimer(){ clearInterval(timerInt); timerInt = null; }
+
+$("#guessIn").addEventListener("input", () => {
+  const v = parseNum($("#guessIn").value);
+  $("#preview").textContent = Number.isFinite(v) ? "= " + withUnit(v, cur && cur.unit) : "";
+});
+$("#guessIn").addEventListener("keydown", e => { if (e.key === "Enter") submit(); });
+$("#sendBtn").onclick = submit;
+
+function submit(){
+  if (!cur) return;
+  const v = parseNum($("#guessIn").value);
+  if (!Number.isFinite(v)) {
+    const i = $("#guessIn"); i.classList.remove("shake"); void i.offsetWidth; i.classList.add("shake");
+    return;
+  }
+  if (!(conn && conn.open)) { setStatus("Not connected. Reconnecting, then press again."); attempt(); return; }
+  conn.send({ t: "answer", q: cur.q, value: v });
+  $("#sendBtn").disabled = true;
+  showSent(v);
+}
+function showSent(v){
+  $("#sentVal").textContent = withUnit(v, cur && cur.unit);
+  show("sent");
+}
+
+/* ---------- result ---------- */
+function showResult(m){
+  if (m.value === null) {
+    $("#rMedal").textContent = "🤷";
+    $("#rRank").textContent = "–";
+    $("#rOf").textContent = "No answer this round";
+    $("#rGuess").textContent = "–";
+    $("#rDiff").textContent = "–";
+  } else {
+    $("#rMedal").textContent = m.rank === 1 ? "🥇" : m.rank === 2 ? "🥈" : m.rank === 3 ? "🥉" : "";
+    $("#rRank").textContent = "#" + m.rank;
+    $("#rOf").textContent = "of " + m.of + " guesses";
+    $("#rGuess").textContent = withUnit(m.value, m.unit);
+    const d = m.value - m.answer;
+    $("#rDiff").textContent = d === 0 ? "🎯 exact!" : (d > 0 ? "+" : "−") + fmt(Math.abs(d));
+  }
+  $("#rAnswer").textContent = withUnit(m.answer, m.unit);
+  setOut(m.out);
+  show("result");
+}
+
+/* ---------- auto-rejoin after page refresh ---------- */
+if (room && myName && sessionStorage.getItem("guessit-joined") === room) doJoin();
+else if (room) setTimeout(() => $("#nameIn").focus(), 100);
+</script>
+</body>
+</html>

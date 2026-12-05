@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guess It! – Host</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;900&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{--purple:#46178f;--purple2:#2f0e63;--red:#e21b3c;--blue:#1368ce;--yellow:#d89e00;--green:#26890c;--ink:#1d1d1f;--gray:#6b6b75}
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{font-family:Montserrat,system-ui,sans-serif;color:#fff;background:var(--purple);min-height:100vh;overflow-x:hidden}
+  body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;background:rgba(255,255,255,.06)}
+  body::before{width:60vmax;height:60vmax;left:-20vmax;bottom:-30vmax}
+  body::after{width:40vmax;height:40vmax;right:-12vmax;top:-15vmax;border-radius:22%;transform:rotate(25deg)}
+  .hidden{display:none!important}
+  .btn{font:inherit;font-weight:700;border:0;border-radius:8px;padding:12px 20px;color:#fff;background:#4a4a55;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.3);transition:transform .05s,filter .15s}
+  .btn:hover{filter:brightness(1.08)}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.3)}
+  .btn.green{background:var(--green)} .btn.blue{background:var(--blue)} .btn.red{background:var(--red)} .btn.yellow{background:var(--yellow)}
+  .btn.ghost{background:transparent;box-shadow:none;border:2px solid rgba(0,0,0,.15);color:var(--ink)}
+  .btn.ghost.light{border-color:rgba(255,255,255,.5);color:#fff}
+  .btn.big{font-size:1.4rem;padding:16px 34px}
+  .btn.small{padding:6px 12px;font-size:.9rem}
+  .card{background:#fff;color:var(--ink);border-radius:14px;padding:22px;box-shadow:0 6px 0 rgba(0,0,0,.22)}
+  .screen{max-width:1150px;margin:0 auto;padding:28px 24px 60px}
+  .title{font-size:clamp(2.6rem,7vw,5rem);font-weight:900;text-align:center;margin:10px 0 0;letter-spacing:-1px}
+  .sub{text-align:center;opacity:.85;margin:6px 0 24px}
+  .actions{display:flex;gap:14px;justify-content:center;margin-top:26px;flex-wrap:wrap}
+
+  /* top bar */
+  #topbar{display:flex;align-items:center;gap:18px;padding:10px 22px;background:rgba(0,0,0,.25)}
+  #topbar .logo{font-weight:900;font-size:1.3rem}
+  #topbar .joininfo{flex:1;opacity:.9}
+  .net{display:flex;align-items:center;gap:7px;font-size:.9rem}
+  .net i{width:11px;height:11px;border-radius:50%;background:var(--yellow);display:inline-block}
+  .net.ok i{background:#3ddc4a} .net.bad i{background:var(--red)}
+
+  /* setup */
+  .setrow{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:16px;font-weight:700}
+  .setrow input{font:inherit;width:90px;padding:8px;border:2px solid #ddd;border-radius:8px}
+  .qrow{display:grid;grid-template-columns:34px 1fr 150px 90px 38px 38px;gap:8px;align-items:center;margin-bottom:8px}
+  .qrow input{font:inherit;padding:10px;border:2px solid #e2e2e8;border-radius:8px;min-width:0}
+  .qrow input:focus{outline:none;border-color:var(--blue)}
+  .qrow input.bad{border-color:var(--red);background:#fff0f2}
+  .qrow .qi{font-weight:900;color:var(--purple);text-align:center}
+  .iconbtn{font:inherit;border:0;background:#eee;border-radius:8px;height:40px;cursor:pointer;font-weight:700}
+  .iconbtn:hover{background:#ddd}
+  .qhead{display:grid;grid-template-columns:34px 1fr 150px 90px 84px;gap:8px;font-size:.8rem;color:var(--gray);font-weight:700;text-transform:uppercase;margin-bottom:6px}
+  .warn{background:var(--red);color:#fff;padding:12px 16px;border-radius:10px;margin-bottom:16px;font-weight:700}
+
+  /* lobby */
+  .lobby{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:start}
+  .qrcard{text-align:center}
+  .qrcard #qr,.qrcard #qrBig{display:inline-block;padding:10px;background:#fff}
+  .qrcard img,.qrcard canvas{display:block}
+  .joinurl{font-weight:700;margin-top:10px;word-break:break-all;max-width:320px;margin-left:auto;margin-right:auto}
+  .code{font-size:2rem;font-weight:900;margin-top:8px;letter-spacing:4px;color:var(--purple)}
+  .players h2{margin:0 0 14px;font-size:1.8rem}
+  .chips{display:flex;flex-wrap:wrap;gap:10px}
+  .chip{background:var(--purple);color:#fff;padding:10px 16px;border-radius:999px;font-weight:700;font-size:1.15rem;cursor:pointer;animation:pop .3s ease}
+  .chip.off{opacity:.5}
+  .chip.out{background:#9a9aa5;text-decoration:line-through}
+  .chip.win{background:var(--green);font-size:1.6rem;padding:14px 22px}
+  .empty{color:var(--gray);font-style:italic}
+  @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+
+  /* question */
+  .qnum{text-align:center;font-weight:700;opacity:.85;font-size:1.2rem;margin-top:10px}
+  .qtext{background:#fff;color:var(--ink);font-weight:900;font-size:clamp(1.8rem,4.2vw,3.4rem);text-align:center;padding:34px 28px;border-radius:14px;margin:16px auto;box-shadow:0 6px 0 rgba(0,0,0,.22);line-height:1.2}
+  .qtext.small{font-size:clamp(1.2rem,2.4vw,1.9rem);padding:18px}
+  .qunit{display:block;font-size:.45em;color:var(--gray);margin-top:10px;font-weight:700}
+  .timerwrap{display:flex;justify-content:center;margin:26px 0 10px}
+  .timer{--p:100;width:190px;height:190px;border-radius:50%;display:grid;place-items:center;font-size:4.6rem;font-weight:900;
+    background:radial-gradient(closest-side,var(--purple2) 78%,transparent 79% 100%),conic-gradient(#fff calc(var(--p)*1%),rgba(255,255,255,.15) 0)}
+  .timer.low{color:#ffd0d6}
+  .answered{text-align:center;font-size:1.6rem;font-weight:700}
+  .answered b{font-size:2.4rem}
+
+  /* results */
+  .correct{text-align:center;font-size:clamp(1.4rem,3vw,2.2rem);font-weight:700;margin:6px 0 4px}
+  .correct b{background:var(--green);padding:4px 16px;border-radius:10px;display:inline-block}
+  .hint{text-align:center;opacity:.8;margin:12px 0 16px}
+  .ranking{display:flex;flex-direction:column;gap:8px}
+  .rrow{display:grid;grid-template-columns:64px 1fr 190px 190px 130px;align-items:center;gap:10px;background:#fff;color:var(--ink);border-radius:10px;padding:10px 14px;font-size:1.3rem;font-weight:700;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+  .rrow .rk{font-weight:900;font-size:1.6rem;text-align:center;color:var(--purple)}
+  .rrow .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rrow .gs{text-align:right}
+  .rrow .df{text-align:right;color:var(--gray);font-weight:500}
+  .rrow .tk{text-align:right}
+  .rrow.gold{background:#ffe27a} .rrow.silver{background:#e6e8ef} .rrow.bronze{background:#f3cfae}
+  .rrow.gold .rk,.rrow.silver .rk,.rrow.bronze .rk{color:var(--ink)}
+  .rrow.out{background:#8d8d99!important;color:#e9e9ee;box-shadow:none;opacity:.55}
+  .rrow.out .rk,.rrow.out .df{color:#e9e9ee}
+  .rrow.out .nm{text-decoration:line-through}
+  .rrow.anim{animation:slidein .45s ease both}
+  @keyframes slidein{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:1}}
+  .rrow.out.anim{animation-name:slideinout}
+  @keyframes slideinout{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:.55}}
+  .tkbtn{font:inherit;font-size:.9rem;font-weight:700;border:0;border-radius:8px;padding:8px 12px;cursor:pointer;background:var(--red);color:#fff}
+  .rrow.out .tkbtn{background:#fff;color:var(--ink)}
+
+  /* end */
+  .endgrid h2{margin:28px 0 12px}
+
+  /* overlay */
+  .overlay{position:fixed;inset:0;background:rgba(20,5,45,.85);display:grid;place-items:center;z-index:10}
+
+  @media (max-width:800px){
+    .lobby{grid-template-columns:1fr}
+    .qrow{grid-template-columns:26px 1fr 90px 38px 38px}.qrow .qu{display:none}.qhead{display:none}
+    .rrow{grid-template-columns:44px 1fr 110px 90px;font-size:1rem}.rrow .df{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header id="topbar" class="hidden">
+  <div class="logo">Guess It!</div>
+  <div class="joininfo">Join: <b id="joinUrlSmall"></b> &nbsp;·&nbsp; Code <b id="roomSmall"></b> &nbsp;·&nbsp; <span id="playerCountSmall">0</span> players</div>
+  <div class="net" id="net"><i></i><span>connecting…</span></div>
+  <button id="qrBtn" class="btn small blue">Show QR</button>
+</header>
+
+<!-- SETUP -->
+<section id="screen-setup" class="screen">
+  <h1 class="title">Guess It!</h1>
+  <p class="sub">Set up your questions. Players only see a question once you post it.</p>
+  <div id="fileWarn" class="warn hidden">You opened this file locally. Open it from your GitHub Pages address, otherwise phones can't reach the join link.</div>
+  <div class="card">
+    <div class="setrow">
+      <label>Seconds per question <input id="secInput" type="number" min="5" max="600" value="30"></label>
+    </div>
+    <div class="qhead"><span>#</span><span>Question</span><span>Correct answer</span><span>Unit</span><span></span></div>
+    <div id="qList"></div>
+    <div class="actions" style="justify-content:flex-start;margin-top:14px">
+      <button id="addQ" class="btn blue">+ Add question</button>
+      <button id="resetQ" class="btn ghost">Restore example questions</button>
+    </div>
+  </div>
+  <div class="actions">
+    <button id="resumeBtn" class="btn yellow big hidden">Resume last game</button>
+    <button id="openLobby" class="btn green big">Open lobby →</button>
+  </div>
+</section>
+
+<!-- LOBBY -->
+<section id="screen-lobby" class="screen hidden">
+  <h1 class="title" style="font-size:2.6rem;margin-bottom:22px">Scan to join!</h1>
+  <div class="lobby">
+    <div class="card qrcard">
+      <div id="qr"></div>
+      <div class="joinurl" id="joinUrl"></div>
+      <div class="code" id="roomCode"></div>
+    </div>
+    <div class="card players">
+      <h2><span id="playerCount">0</span> players</h2>
+      <div id="lobbyPlayers" class="chips"></div>
+      <p class="empty" style="margin-top:18px;font-size:.85rem">Tip: click a name to remove that player.</p>
+    </div>
+  </div>
+  <div class="actions"><button id="startGame" class="btn green big">Start first question →</button></div>
+</section>
+
+<!-- QUESTION -->
+<section id="screen-question" class="screen hidden">
+  <div class="qnum" id="qNum"></div>
+  <div class="qtext" id="qText"></div>
+  <div class="timerwrap"><div class="timer" id="timer">30</div></div>
+  <div class="answered"><b id="answeredCount">0</b> / <span id="activeCount">0</span> answered</div>
+  <div class="actions"><button id="stopNow" class="btn red">Stop timer now</button></div>
+</section>
+
+<!-- RESULTS -->
+<section id="screen-results" class="screen hidden">
+  <div class="qnum" id="rNum"></div>
+  <div class="qtext small" id="rText"></div>
+  <div class="correct">Correct answer: <b id="rAnswer"></b></div>
+  <div class="hint">Press <b>Tick out</b> to take someone out (press again to bring them back). <span id="stillIn"></span></div>
+  <div id="ranking" class="ranking"></div>
+  <div class="actions"><button id="nextQ" class="btn green big">Next question →</button></div>
+</section>
+
+<!-- END -->
+<section id="screen-end" class="screen hidden">
+  <h1 class="title">Game over!</h1>
+  <div class="endgrid">
+    <h2>Still in the game</h2>
+    <div id="finalIn" class="chips"></div>
+    <h2>Ticked out</h2>
+    <div id="finalOut" class="chips"></div>
+  </div>
+  <div class="actions"><button id="backSetup" class="btn ghost light">New game</button></div>
+</section>
+
+<div id="qrOverlay" class="overlay hidden">
+  <div class="card qrcard">
+    <div id="qrBig"></div>
+    <div class="joinurl" id="joinUrl2"></div>
+    <div class="code" id="roomCode2"></div>
+    <div class="actions" style="margin-top:12px"><button class="btn blue" id="closeQr">Close</button></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   EDIT YOUR DEFAULT QUESTIONS HERE (you can also edit them
+   on the setup screen, those edits are saved in the browser)
+   ========================================================= */
+const DEFAULT_QUESTIONS = [
+  { text: "How many hairs does a person have on their head on average?", answer: 100000, unit: "hairs" },
+  { text: "How many bones does an adult human have?", answer: 206, unit: "bones" },
+  { text: "How tall is the Eiffel Tower in metres (including antennas)?", answer: 330, unit: "m" },
+  { text: "In which year was ETH Zurich founded?", answer: 1855, unit: "" },
+  { text: "How long is the Gotthard Base Tunnel?", answer: 57, unit: "km" },
+  { text: "How many keys does a standard piano have?", answer: 88, unit: "keys" },
+  { text: "How many seconds are there in one day?", answer: 86400, unit: "s" },
+  { text: "How far is Zurich from New York as the crow flies?", answer: 6300, unit: "km" }
+];
+
+const PREFIX = "guessit-v1-";          // must match play.html
+const LS_Q = "guessit-questions", LS_SEC = "guessit-seconds", LS_GAME = "guessit-game";
+const GRACE_MS = 800;                   // late answers still accepted after timer hits 0
+
+const $ = s => document.querySelector(s);
+function parseNum(s){
+  if (typeof s === "number") return s;
+  const t = String(s ?? "").trim().replace(/[\s'’`_]/g, "").replace(",", ".");
+  if (t === "" || t === "-" || t === ".") return NaN;
+  return Number(t);
+}
+function fmt(n){ return Number.isFinite(n) ? n.toLocaleString("de-CH", { maximumFractionDigits: 4 }) : "–"; }
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function randomCode(){
+  const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = "";
+  for (let i = 0; i < 4; i++) s += A[Math.floor(Math.random() * A.length)];
+  return s;
+}
+
+/* ---------------- questions (setup) ---------------- */
+let questions = null;
+try { questions = JSON.parse(localStorage.getItem(LS_Q)); } catch (e) {}
+if (!Array.isArray(questions) || !questions.length) questions = DEFAULT_QUESTIONS.map(q => ({ ...q }));
+function saveQuestions(){ localStorage.setItem(LS_Q, JSON.stringify(questions)); }
+
+function renderQList(){
+  const el = $("#qList"); el.innerHTML = "";
+  questions.forEach((q, i) => {
+    const row = document.createElement("div"); row.className = "qrow";
+    row.innerHTML = `<span class="qi">${i + 1}</span>
+      <input class="qt" placeholder="Question">
+      <input class="qa" placeholder="Answer" inputmode="decimal">
+      <input class="qu" placeholder="Unit">
+      <button class="iconbtn up" title="Move up">↑</button>
+      <button class="iconbtn del" title="Delete">✕</button>`;
+    const qt = row.querySelector(".qt"), qa = row.querySelector(".qa"), qu = row.querySelector(".qu");
+    qt.value = q.text || ""; qa.value = q.answer ?? ""; qu.value = q.unit || "";
+    qt.oninput = () => { q.text = qt.value; qt.classList.remove("bad"); saveQuestions(); };
+    qa.oninput = () => { q.answer = qa.value; qa.classList.remove("bad"); saveQuestions(); };
+    qu.oninput = () => { q.unit = qu.value; saveQuestions(); };
+    row.querySelector(".up").onclick = () => {
+      if (i === 0) return;
+      [questions[i - 1], questions[i]] = [questions[i], questions[i - 1]];
+      saveQuestions(); renderQList();
+    };
+    row.querySelector(".del").onclick = () => {
+      if ((q.text || "").trim() && !confirm("Delete this question?")) return;
+      questions.splice(i, 1); saveQuestions(); renderQList();
+    };
+    el.appendChild(row);
+  });
+}
+$("#addQ").onclick = () => {
+  questions.push({ text: "", answer: "", unit: "" }); saveQuestions(); renderQList();
+  const inputs = document.querySelectorAll("#qList .qt"); inputs[inputs.length - 1].focus();
+};
+$("#resetQ").onclick = () => {
+  if (!confirm("Replace your list with the example questions?")) return;
+  questions = DEFAULT_QUESTIONS.map(q => ({ ...q })); saveQuestions(); renderQList();
+};
+$("#secInput").value = localStorage.getItem(LS_SEC) || 30;
+$("#secInput").onchange = () => localStorage.setItem(LS_SEC, $("#secInput").value);
+if (location.protocol === "file:") $("#fileWarn").classList.remove("hidden");
+
+/* ---------------- game state ---------------- */
+let game = null;      // persisted to localStorage so a page refresh doesn't kill the game
+let peer = null;
+let tick = null;
+const conns = {};     // playerId -> DataConnection
+
+function save(){ if (game) localStorage.setItem(LS_GAME, JSON.stringify(game)); }
+
+function show(name){
+  document.querySelectorAll(".screen").forEach(s => s.classList.add("hidden"));
+  $("#screen-" + name).classList.remove("hidden");
+  $("#topbar").classList.toggle("hidden", name === "setup");
+}
+
+function newGame(){
+  const qs = questions.map(q => ({ text: (q.text || "").trim(), answer: parseNum(q.answer), unit: (q.unit || "").trim() }));
+  if (!qs.length) { alert("Add at least one question."); return; }
+  let firstBad = -1;
+  document.querySelectorAll("#qList .qrow").forEach((row, i) => {
+    const badT = !qs[i].text, badA = !Number.isFinite(qs[i].answer);
+    row.querySelector(".qt").classList.toggle("bad", badT);
+    row.querySelector(".qa").classList.toggle("bad", badA);
+    if ((badT || badA) && firstBad < 0) firstBad = i;
+  });
+  if (firstBad >= 0) { alert(`Question ${firstBad + 1} needs a text and a number as answer.`); return; }
+  const sec = Math.max(5, Math.min(600, parseInt($("#secInput").value, 10) || 30));
+  game = { room: randomCode(), phase: "lobby", qIndex: -1, seconds: sec, questions: qs,
+           players: {}, answers: {}, banned: {}, deadline: 0 };
+  save();
+  connect(); renderJoin(); renderPlayers(); show("lobby");
+}
+
+/* ---------------- networking (PeerJS) ---------------- */
+let idTakenCount = 0;
+function setNet(cls, text){ const n = $("#net"); n.className = "net " + cls; n.querySelector("span").textContent = text; }
+
+function connect(){
+  if (peer) { try { peer.destroy(); } catch (e) {} }
+  setNet("", "connecting…");
+  const p = new Peer(PREFIX + game.room);
+  peer = p;
+  p.on("open", () => { if (p === peer) { idTakenCount = 0; setNet("ok", "live"); } });
+  p.on("connection", conn => setupConn(conn));
+  p.on("disconnected", () => { if (p === peer) setNet("bad", "reconnecting…"); });
+  p.on("error", err => {
+    if (p !== peer) return;
+    console.warn("Peer error:", err.type, err);
+    if (err.type === "unavailable-id") {
+      idTakenCount++;
+      // happens right after a page reload (old session still registered). If nobody joined yet, just pick a new code.
+      if (game.phase === "lobby" && !Object.keys(game.players).length && idTakenCount >= 2) {
+        game.room = randomCode(); save(); renderJoin();
+      }
+      setNet("bad", "room busy, retrying…");
+    } else if (err.type !== "peer-unavailable") {
+      setNet("bad", "problem: " + err.type);
+    }
+  });
+}
+// watchdog: keeps the host registered on the signalling server
+setInterval(() => {
+  if (!game || game.phase === "setup" || !peer) return;
+  if (peer.destroyed) connect();
+  else if (peer.disconnected) { try { peer.reconnect(); } catch (e) {} }
+}, 4000);
+
+function setupConn(conn){
+  conn.on("data", msg => onMsg(conn, msg));
+  conn.on("close", () => {
+    const id = conn._pid;
+    if (id && conns[id] === conn) {
+      delete conns[id];
+      if (game && game.players[id]) game.players[id].online = false;
+      renderPlayers(); updateAnswered();
+    }
+  });
+  conn.on("error", e => console.warn("conn error", e));
+}
+function send(id, msg){ const c = conns[id]; if (c && c.open) { try { c.send(msg); } catch (e) {} } }
+
+function onMsg(conn, msg){
+  if (!game || !msg || typeof msg !== "object") return;
+  if (msg.t === "join") {
+    const id = String(msg.id || "").slice(0, 64);
+    const name = String(msg.name || "").trim().slice(0, 20);
+    if (!id || !name) return;
+    if (game.banned[id]) { try { conn.send({ t: "kicked" }); } catch (e) {} return; }
+    conn._pid = id;
+    if (conns[id] && conns[id] !== conn) { try { conns[id].close(); } catch (e) {} }
+    conns[id] = conn;
+    if (!game.players[id]) game.players[id] = { name, out: false };
+    else game.players[id].name = name;
+    game.players[id].online = true;
+    save(); renderPlayers(); updateAnswered();
+    if (game.phase === "results") renderResults(false);
+    sendState(id);
+  }
+  else if (msg.t === "answer") {
+    const id = conn._pid;
+    if (!id || !game.players[id]) return;
+    if (game.phase !== "question" || msg.q !== game.qIndex) return;
+    if (Date.now() > game.deadline + GRACE_MS) return;
+    const v = Number(msg.value);
+    if (!Number.isFinite(v)) return;
+    const a = game.answers[game.qIndex] || (game.answers[game.qIndex] = {});
+    if (a[id]) return;                       // first answer counts (locked in)
+    a[id] = { value: v, time: Date.now() };
+    save();
+    send(id, { t: "ack", q: game.qIndex, value: v });
+    updateAnswered();
+  }
+}
+
+function questionMsg(id){
+  const q = game.questions[game.qIndex];
+  const a = (game.answers[game.qIndex] || {})[id];
+  return { t: "question", q: game.qIndex, n: game.questions.length, text: q.text, unit: q.unit,
+           remaining: Math.max(0, game.deadline - Date.now()), total: game.seconds * 1000,
+           answered: a ? a.value : null };
+}
+function resultMsg(id){
+  const q = game.questions[game.qIndex];
+  const rows = ranking(game.qIndex);
+  const r = rows.find(x => x.id === id);
+  return { t: "result", q: game.qIndex, n: game.questions.length, answer: q.answer, unit: q.unit,
+           value: r ? r.value : null, rank: r ? r.rank : null,
+           of: rows.filter(x => x.value !== null).length, out: !!(game.players[id] && game.players[id].out) };
+}
+function sendState(id){
+  const p = game.players[id];
+  send(id, { t: "welcome", name: p.name, out: p.out, room: game.room });
+  if (game.phase === "question") send(id, questionMsg(id));
+  else if (game.phase === "results") send(id, resultMsg(id));
+  else if (game.phase === "end") send(id, { t: "end", out: p.out });
+  else send(id, { t: "wait", first: game.qIndex < 0 });
+}
+
+/* ---------------- lobby / players ---------------- */
+function joinUrl(){
+  const u = new URL("quiz-play.html", location.href);
+  u.search = ""; u.hash = ""; u.searchParams.set("room", game.room);
+  return u.href;
+}
+function renderJoin(){
+  const url = joinUrl(), short = url.replace(/^https?:\/\//, "");
+  [["#qr", 300], ["#qrBig", 460]].forEach(([sel, size]) => {
+    const el = $(sel); el.innerHTML = "";
+    if (window.QRCode) new QRCode(el, { text: url, width: size, height: size, correctLevel: QRCode.CorrectLevel.M });
+    else el.textContent = "(QR library not loaded)";
+  });
+  $("#joinUrl").textContent = short; $("#joinUrl2").textContent = short;
+  $("#roomCode").textContent = game.room; $("#roomCode2").textContent = game.room;
+  $("#roomSmall").textContent = game.room;
+  $("#joinUrlSmall").textContent = new URL("quiz-play.html", location.href).href.replace(/^https?:\/\//, "");
+}
+function renderPlayers(){
+  if (!game) return;
+  const entries = Object.entries(game.players);
+  $("#playerCount").textContent = entries.length;
+  $("#playerCountSmall").textContent = entries.length;
+  const el = $("#lobbyPlayers"); el.innerHTML = "";
+  if (!entries.length) el.innerHTML = '<span class="empty">Waiting for players…</span>';
+  entries.forEach(([id, p]) => {
+    const c = document.createElement("span");
+    c.className = "chip" + (p.online ? "" : " off");
+    c.textContent = p.name;
+    c.title = "Click to remove";
+    c.onclick = () => kick(id);
+    el.appendChild(c);
+  });
+}
+function kick(id){
+  const p = game.players[id]; if (!p) return;
+  if (!confirm(`Remove "${p.name}" from the game?`)) return;
+  send(id, { t: "kicked" });
+  game.banned[id] = true;
+  delete game.players[id];
+  setTimeout(() => { if (conns[id]) { try { conns[id].close(); } catch (e) {} delete conns[id]; } }, 300);
+  save(); renderPlayers();
+}
+
+/* ---------------- question flow ---------------- */
+function nextQuestion(){
+  if (game.qIndex + 1 >= game.questions.length) { endGame(); return; }
+  game.qIndex++;
+  game.phase = "question";
+  game.deadline = Date.now() + game.seconds * 1000;
+  game.answers[game.qIndex] = {};
+  save();
+  renderQuestion(); show("question");
+  Object.keys(conns).forEach(id => send(id, questionMsg(id)));
+  startTick();
+}
+function renderQuestion(){
+  const q = game.questions[game.qIndex];
+  $("#qNum").textContent = `Question ${game.qIndex + 1} of ${game.questions.length}`;
+  $("#qText").innerHTML = esc(q.text) + (q.unit ? `<span class="qunit">answer in ${esc(q.unit)}</span>` : "");
+  updateAnswered();
+}
+function startTick(){
+  clearInterval(tick);
+  const run = () => {
+    const r = game.deadline - Date.now();
+    const t = $("#timer");
+    t.textContent = Math.max(0, Math.ceil(r / 1000));
+    t.style.setProperty("--p", Math.max(0, Math.min(100, r / (game.seconds * 10))));
+    t.classList.toggle("low", r < 5000);
+    if (r <= -GRACE_MS) closeQuestion();
+  };
+  run(); tick = setInterval(run, 100);
+}
+function updateAnswered(){
+  if (!game || game.phase !== "question") return;
+  const a = game.answers[game.qIndex] || {};
+  const online = Object.entries(game.players).filter(([, p]) => p.online).map(([id]) => id);
+  const count = Object.keys(a).length;
+  $("#answeredCount").textContent = count;
+  $("#activeCount").textContent = online.length;
+  // everyone who is connected has answered -> end the timer early
+  if (online.length && online.every(id => a[id])) game.deadline = Math.min(game.deadline, Date.now());
+}
+function closeQuestion(){
+  if (game.phase !== "question") return;
+  clearInterval(tick);
+  game.phase = "results"; save();
+  renderResults(true); show("results");
+  Object.keys(conns).forEach(id => send(id, resultMsg(id)));
+}
+
+function ranking(qi){
+  const q = game.questions[qi], ans = game.answers[qi] || {};
+  const rows = Object.entries(game.players).map(([id, p]) => {
+    const a = ans[id];
+    return { id, name: p.name, out: p.out,
+             value: a ? a.value : null, time: a ? a.time : Infinity,
+             diff: a ? Math.abs(a.value - q.answer) : Infinity };
+  });
+  rows.sort((a, b) => {
+    if (a.diff !== b.diff) return a.diff < b.diff ? -1 : 1;
+    if (a.time !== b.time) return a.time < b.time ? -1 : 1;   // same distance: faster answer first
+    return a.name.localeCompare(b.name);
+  });
+  let rank = 0, prev = null;
+  rows.forEach((r, i) => {
+    if (r.value === null) { r.rank = null; return; }
+    if (r.diff !== prev) { rank = i + 1; prev = r.diff; }
+    r.rank = rank;
+  });
+  return rows;
+}
+
+function renderResults(anim){
+  const qi = game.qIndex, q = game.questions[qi];
+  $("#rNum").textContent = `Question ${qi + 1} of ${game.questions.length}`;
+  $("#rText").textContent = q.text;
+  $("#rAnswer").textContent = fmt(q.answer) + (q.unit ? " " + q.unit : "");
+  const all = Object.values(game.players);
+  $("#stillIn").textContent = `${all.filter(p => !p.out).length} of ${all.length} still in.`;
+  const rows = ranking(qi), el = $("#ranking");
+  el.innerHTML = "";
+  rows.forEach((r, i) => {
+    const d = document.createElement("div");
+    const medal = r.rank === 1 ? " gold" : r.rank === 2 ? " silver" : r.rank === 3 ? " bronze" : "";
+    d.className = "rrow" + medal + (r.out ? " out" : "") + (anim ? " anim" : "");
+    if (anim) d.style.animationDelay = (i * 0.07) + "s";
+    let diff = "";
+    if (r.value !== null) {
+      const dv = r.value - q.answer;
+      diff = dv === 0 ? "🎯 exact!" : (dv > 0 ? "+" : "−") + fmt(Math.abs(dv));
+    }
+    d.innerHTML = `<div class="rk">${r.rank ?? "–"}</div>
+      <div class="nm">${esc(r.name)}</div>
+      <div class="gs">${r.value === null ? '<i style="font-weight:500">no answer</i>' : fmt(r.value)}</div>
+      <div class="df">${diff}</div>
+      <div class="tk"><button class="tkbtn">${r.out ? "Back in" : "Tick out"}</button></div>`;
+    d.querySelector(".tkbtn").onclick = () => toggleOut(r.id);
+    el.appendChild(d);
+  });
+  $("#nextQ").textContent = qi + 1 >= game.questions.length ? "Finish game →" : "Next question →";
+}
+function toggleOut(id){
+  const p = game.players[id]; if (!p) return;
+  p.out = !p.out; save();
+  renderResults(false);
+  send(id, { t: "out", out: p.out });
+}
+
+function endGame(){
+  clearInterval(tick);
+  game.phase = "end"; save();
+  const inEl = $("#finalIn"), outEl = $("#finalOut");
+  inEl.innerHTML = ""; outEl.innerHTML = "";
+  Object.values(game.players).forEach(p => {
+    const c = document.createElement("span");
+    c.className = "chip " + (p.out ? "out" : "win");
+    c.textContent = p.name;
+    (p.out ? outEl : inEl).appendChild(c);
+  });
+  if (!inEl.children.length) inEl.innerHTML = '<span class="empty" style="color:#ddd">nobody</span>';
+  if (!outEl.children.length) outEl.innerHTML = '<span class="empty" style="color:#ddd">nobody</span>';
+  show("end");
+  Object.keys(conns).forEach(id => send(id, { t: "end", out: !!(game.players[id] && game.players[id].out) }));
+}
+
+/* ---------------- buttons ---------------- */
+$("#openLobby").onclick = newGame;
+$("#startGame").onclick = () => {
+  if (!Object.keys(game.players).length && !confirm("No players have joined yet. Start anyway?")) return;
+  nextQuestion();
+};
+$("#stopNow").onclick = () => { if (game && game.phase === "question") game.deadline = Math.min(game.deadline, Date.now()); };
+$("#nextQ").onclick = nextQuestion;
+$("#backSetup").onclick = () => {
+  if (!confirm("Close this game and go back to setup?")) return;
+  Object.keys(conns).forEach(id => { try { conns[id].close(); } catch (e) {} delete conns[id]; });
+  if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
+  game = null; localStorage.removeItem(LS_GAME);
+  $("#resumeBtn").classList.add("hidden");
+  renderQList(); show("setup");
+};
+$("#qrBtn").onclick = () => $("#qrOverlay").classList.remove("hidden");
+$("#closeQr").onclick = () => $("#qrOverlay").classList.add("hidden");
+$("#qrOverlay").onclick = e => { if (e.target.id === "qrOverlay") $("#qrOverlay").classList.add("hidden"); };
+
+// presenter clicker / arrow keys advance in lobby and results
+document.addEventListener("keydown", e => {
+  if (!game || e.target.tagName === "INPUT") return;
+  if (e.key === "ArrowRight" || e.key === "PageDown") {
+    if (game.phase === "lobby") $("#startGame").click();
+    else if (game.phase === "results") nextQuestion();
+  }
+  if (e.key === "Escape") $("#qrOverlay").classList.add("hidden");
+});
+window.addEventListener("beforeunload", e => {
+  if (game && game.phase !== "end") { e.preventDefault(); e.returnValue = ""; }
+});
+
+/* ---------------- start / resume ---------------- */
+renderQList();
+let saved = null;
+try { saved = JSON.parse(localStorage.getItem(LS_GAME)); } catch (e) {}
+if (saved && saved.room && saved.phase && saved.phase !== "end") {
+  const b = $("#resumeBtn");
+  b.textContent = `Resume game ${saved.room}` + (saved.qIndex >= 0 ? ` (question ${saved.qIndex + 1}/${saved.questions.length})` : "");
+  b.classList.remove("hidden");
+  b.onclick = () => {
+    game = saved;
+    game.banned = game.banned || {};
+    Object.values(game.players).forEach(p => p.online = false);
+    connect(); renderJoin(); renderPlayers();
+    if (game.phase === "lobby") show("lobby");
+    else if (game.phase === "question") { renderQuestion(); show("question"); startTick(); }
+    else { renderResults(false); show("results"); }
+  };
+}
+</script>
+</body>
+</html>
