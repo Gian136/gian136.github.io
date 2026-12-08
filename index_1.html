@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Flashcards">
+<meta name="theme-color" content="#f4f4f6">
+<title>Flashcards</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='16' y='6' width='40' height='48' rx='8' fill='%2393c5fd'/%3E%3Crect x='8' y='12' width='40' height='46' rx='8' fill='%232563eb'/%3E%3C/svg%3E">
+
+<!-- KaTeX renders formulas written as \( ... \), \[ ... \] or $$ ... $$ -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+<style>
+:root{
+  --bg:#f4f4f6; --surface:#fff; --surface2:#f8f8fa; --text:#1c1c1e; --muted:#6b6b73; --line:#e4e4e9;
+  --new:#2563eb; --learn:#dc2626; --due:#15803d;
+  --again:#dc2626; --hard:#71717a; --good:#16a34a; --easy:#2563eb;
+  --accent:#2563eb; --onaccent:#fff; --warn:#fff7e6; --warnline:#f5d38a;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.05);
+  --radius:16px; --barH:0px;
+  color-scheme:light;
+}
+html[data-theme=dark]{
+  --bg:#17171a; --surface:#222226; --surface2:#2a2a2f; --text:#ececf1; --muted:#9a9aa4; --line:#35353c;
+  --new:#6aa8ff; --learn:#ff7b7b; --due:#5ad68a;
+  --again:#ff7b7b; --hard:#a1a1aa; --good:#5ad68a; --easy:#6aa8ff;
+  --accent:#6aa8ff; --onaccent:#0b1424; --warn:#2c2618; --warnline:#5c4a1f;
+  --shadow:none; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{
+  font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg);color:var(--text);
+  -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+button,input,select{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+code{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--surface2);border:1px solid var(--line);padding:1px 5px;border-radius:6px}
+
+/* Top bar */
+.bar{
+  position:sticky;top:0;z-index:20;display:grid;grid-template-columns:minmax(44px,1fr) auto minmax(44px,1fr);align-items:center;gap:8px;
+  padding:calc(env(safe-area-inset-top) + 8px) max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));
+  background:var(--bg);background:color-mix(in srgb,var(--bg) 82%,transparent);
+  -webkit-backdrop-filter:saturate(1.6) blur(16px);backdrop-filter:saturate(1.6) blur(16px);
+  border-bottom:1px solid var(--line);
+}
+.bar h1{margin:0;font-size:17px;font-weight:650;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:56vw}
+.actions{display:flex;gap:2px;justify-content:flex-end}
+.icon{width:42px;height:42px;border:0;background:transparent;border-radius:12px;display:grid;place-items:center;cursor:pointer;color:var(--accent);padding:0}
+.icon:hover{background:var(--surface2)}
+.icon:active{background:var(--line)}
+.icon svg{width:22px;height:22px}
+#backBtn{justify-self:start}
+
+main{max-width:780px;margin:0 auto;padding:18px max(14px,env(safe-area-inset-right)) calc(var(--barH) + 28px) max(14px,env(safe-area-inset-left))}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.msg{background:var(--warn);border:1px solid var(--warnline);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:14px}
+.note{color:var(--muted);font-size:14px;text-align:center;margin:20px 10px}
+.note a,.link{color:var(--accent);font-weight:550;background:none;border:0;padding:0;cursor:pointer}
+.link.danger{color:var(--again)}
+
+/* Deck list */
+.decklist .row{display:grid;grid-template-columns:1fr 56px 56px 56px;align-items:center;padding:15px 18px;border-top:1px solid var(--line)}
+.decklist .head{border-top:0;padding:10px 18px;background:var(--surface2);font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.decklist .head span:not(:first-child),.n{text-align:right}
+.deck{cursor:pointer;transition:background .12s}
+.deck:hover{background:var(--surface2)}
+.deck:active{background:var(--line)}
+.name{font-weight:560;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:10px}
+.n{font-variant-numeric:tabular-nums;font-weight:650}
+.new{color:var(--new)}.learn{color:var(--learn)}.due{color:var(--due)}
+.zero{color:var(--muted);opacity:.45;font-weight:450}
+.badge{font-size:11px;font-weight:550;padding:1px 7px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);color:var(--muted);margin-left:8px;vertical-align:2px}
+@media (max-width:430px){.decklist .row{grid-template-columns:1fr 42px 42px 42px;padding:15px 14px}.decklist .head{padding:10px 14px}}
+.help{padding:22px 22px 8px}
+.help h3{margin:0 0 8px}
+.help p{margin:0 0 14px;color:var(--muted)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:13px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:620;font-size:16px;transition:transform .08s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
+.btn.danger{color:var(--again)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+
+/* Deck overview / finished */
+.overview,.done{text-align:center;padding:34px 22px 26px}
+.overview h2,.done h2{font-size:clamp(22px,4vw,28px);margin:0 0 20px;letter-spacing:-.01em}
+.stats{display:inline-grid;grid-template-columns:auto auto;gap:8px 22px;text-align:left;font-size:17px;margin:0 0 26px}
+.stats b{text-align:right;font-variant-numeric:tabular-nums}
+.sub{color:var(--muted);margin:-6px 0 22px}
+.meta{color:var(--muted);font-size:14px;margin:24px 0 0}
+.done svg{width:56px;height:56px;color:var(--good);margin-bottom:6px}
+.done p{margin:0 0 18px;color:var(--muted)}
+
+/* Card */
+.cardview{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:clamp(22px,5vw,44px) clamp(18px,4vw,40px);
+  min-height:calc(100vh - var(--barH) - 130px);min-height:calc(100dvh - var(--barH) - 130px);
+  font-size:clamp(20px,1vw + 16px,26px);line-height:1.5;text-align:center;overflow-wrap:anywhere;
+}
+.cardview.clickable{cursor:pointer}
+.field{white-space:pre-line}
+.cardview hr{border:0;border-top:1px solid var(--line);margin:1.1em 0;scroll-margin-top:90px}
+.cardview img{max-width:100%;height:auto;border-radius:8px}
+.cardview ul,.cardview ol{display:inline-block;text-align:left;margin:.3em 0}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0;margin:.5em 0}
+.back{animation:fade .18s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* Answer bar */
+.answerbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:20;
+  padding:10px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  background:var(--bg);background:color-mix(in srgb,var(--bg) 86%,transparent);
+  -webkit-backdrop-filter:saturate(1.6) blur(16px);backdrop-filter:saturate(1.6) blur(16px);
+  border-top:1px solid var(--line);
+}
+.answerbar .inner{max-width:780px;margin:0 auto}
+.counts{text-align:center;font-size:14px;font-weight:650;margin:0 0 8px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.counts .cur{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.show{width:100%;min-height:56px;border-radius:14px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow);font-weight:650;font-size:17px;cursor:pointer;transition:transform .08s}
+.ease{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ease.two{grid-template-columns:repeat(2,1fr)}
+.ease button{min-height:60px;border-radius:14px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px;transition:transform .08s}
+.ease small{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ease span{font-weight:680;font-size:16px}
+.ease .r1 span{color:var(--again)}.ease .r2 span{color:var(--hard)}.ease .r3 span{color:var(--good)}.ease .r4 span{color:var(--easy)}
+.ease button:active,.show:active{transform:scale(.96)}
+.ease button:hover,.show:hover{border-color:var(--muted)}
+.keys{display:none;text-align:center;font-size:12px;color:var(--muted);margin-top:8px}
+@media (hover:hover) and (pointer:fine){.keys{display:block}}
+
+/* Browse */
+.search{width:100%;padding:12px 15px;border-radius:13px;border:1px solid var(--line);background:var(--surface);margin:0 0 12px;font-size:16px;outline:none}
+.search:focus{border-color:var(--accent)}
+.brow{display:grid;grid-template-columns:1fr 1fr 96px;grid-template-areas:"f b t";gap:6px 16px;align-items:start;padding:13px 18px;border-top:1px solid var(--line);font-size:15px}
+.brow:first-child{border-top:0}
+.brow .f{grid-area:f;font-weight:560}.brow .b{grid-area:b;color:var(--muted)}.brow .tag{grid-area:t;justify-self:end}
+.brow .katex-display{margin:.2em 0}.brow .katex-display>.katex{text-align:left}
+.brow .f,.brow .b{overflow-wrap:anywhere;white-space:pre-line}
+@media (max-width:560px){.brow{grid-template-columns:1fr 96px;grid-template-areas:"f t" "b b"}}
+.tag{font-size:12px;white-space:nowrap;padding:2px 9px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);color:var(--muted)}
+.tag.new{color:var(--new)}.tag.learn{color:var(--learn)}.tag.due{color:var(--due)}
+
+/* Settings dialog */
+dialog{border:0;padding:0;border-radius:20px;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 40px);background:var(--surface);color:var(--text);box-shadow:0 24px 70px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.38)}
+.dh{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 12px;font-size:19px;font-weight:680}
+.field-row{display:grid;grid-template-columns:1fr 130px;align-items:center;gap:12px;padding:10px 20px;border-top:1px solid var(--line)}
+.field-row label small{display:block;color:var(--muted);font-size:12.5px}
+.field-row input,.field-row select{width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);font-size:16px}
+.df{display:flex;flex-wrap:wrap;gap:8px;padding:14px 20px 18px;border-top:1px solid var(--line)}
+.df .btn{min-height:42px;padding:0 16px;font-size:15px}
+.df .spacer{flex:1}
+.dnote{color:var(--muted);font-size:13px;padding:0 20px 14px;margin:0}
+
+/* Toast */
+#toast{position:fixed;left:50%;bottom:calc(var(--barH) + 18px);transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:50;background:var(--text);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:14px;font-weight:600;transition:.2s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <button class="icon" id="backBtn" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <h1 id="title">Decks</h1>
+  <div class="actions" id="actions"></div>
+</header>
+
+<main id="main"></main>
+<footer class="answerbar" id="answerBar" hidden></footer>
+<div id="toast"></div>
+
+<input type="file" id="fileInput" accept=".csv,.tsv,.txt,text/csv,text/plain" multiple hidden>
+<input type="file" id="importInput" accept=".json,application/json" hidden>
+
+<dialog id="settings">
+  <form method="dialog" id="settingsForm">
+    <div class="dh">Settings <button class="icon" value="cancel" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="field-row"><label for="sNew">New cards per day<small>per deck</small></label><input id="sNew" type="number" min="0" max="9999" inputmode="numeric"></div>
+    <div class="field-row"><label for="sRev">Max reviews per day<small>per deck</small></label><input id="sRev" type="number" min="0" max="99999" inputmode="numeric"></div>
+    <div class="field-row"><label for="sSteps">Learning steps<small>minutes, separated by spaces</small></label><input id="sSteps" type="text" inputmode="decimal"></div>
+    <div class="field-row"><label for="sRelearn">Relearning steps<small>minutes, after pressing Again</small></label><input id="sRelearn" type="text" inputmode="decimal"></div>
+    <div class="field-row"><label for="sGrad">Graduating interval<small>days</small></label><input id="sGrad" type="number" min="1" max="365" inputmode="numeric"></div>
+    <div class="field-row"><label for="sEasy">Easy interval<small>days</small></label><input id="sEasy" type="number" min="1" max="365" inputmode="numeric"></div>
+    <div class="field-row"><label for="sTheme">Appearance</label><select id="sTheme"><option value="auto">Automatic</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+    <div class="df">
+      <button type="button" class="btn" id="exportBtn">Export progress</button>
+      <button type="button" class="btn" id="importBtn">Import progress</button>
+      <button type="button" class="btn danger" id="resetAllBtn">Reset all</button>
+      <span class="spacer"></span>
+      <button class="btn primary" value="save" id="saveSettings">Save</button>
+    </div>
+    <p class="dnote">Progress is saved in this browser on this device. Use Export and Import to move it between your Mac, tablet and phone.</p>
+  </form>
+</dialog>
+
+<script>
+/* =====================================================================
+   CONFIG: where your card files live on GitHub
+   Every .csv / .tsv / .txt file in this folder becomes a deck.
+   ===================================================================== */
+const CONFIG = {
+  owner:  'Gian136',
+  repo:   'gian136.github.io',
+  branch: 'main',
+  folder: 'anki/sets',   // path inside the repo
+  local:  'sets/'        // same folder, relative to this page
+};
+
+const STORE_KEY = 'flashcards-v1';
+const LEARN_AHEAD = 20 * 60 * 1000;   // show learning cards up to 20 min early when nothing else is due
+const MIN = 60 * 1000;
+const EXT = /\.(csv|tsv|txt)$/i;
+const DEFAULTS = {
+  newPerDay: 20, revPerDay: 200,
+  learnSteps: [1, 10], relearnSteps: [10],
+  gradIvl: 1, easyIvl: 4,
+  startEase: 2.5, hardMult: 1.2, easyBonus: 1.3,
+  dayStartHour: 4, theme: 'auto'
+};
+const LABELS = {1: 'Again', 2: 'Hard', 3: 'Good', 4: 'Easy'};
+
+const $ = s => document.querySelector(s);
+const main = $('#main'), bar = $('#answerBar');
+const enc = encodeURIComponent;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const ICON = {
+  gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+  reload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>',
+  undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
+  folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.6 2.6L16.2 9.5"/></svg>'
+};
+
+/* ---------------- storage ---------------- */
+function load() {
+  let d = {};
+  try { d = JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) {}
+  d.settings = Object.assign({}, DEFAULTS, d.settings || {});
+  d.decks = d.decks || {};
+  d.log = d.log || {day: 0, n: 0, ms: 0};
+  d.cachedList = d.cachedList || [];
+  return d;
+}
+let db = load();
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch (e) { toast('Could not save progress'); } }
+const ST = () => db.settings;
+
+/* ---------------- days ---------------- */
+function today(t = Date.now()) {
+  const d = new Date(t - ST().dayStartHour * 3600e3);
+  return Math.floor((d.getTime() - d.getTimezoneOffset() * MIN) / 864e5);
+}
+function nextDayStart() {
+  const now = new Date(), b = new Date(now);
+  b.setHours(ST().dayStartHour, 0, 0, 0);
+  if (b <= now) b.setDate(b.getDate() + 1);
+  return b.getTime();
+}
+function prog(id) {
+  const t = today();
+  let p = db.decks[id];
+  if (!p) p = db.decks[id] = {cards: {}, day: t, newDone: 0, revDone: 0};
+  if (p.day !== t) { p.day = t; p.newDone = 0; p.revDone = 0; }
+  return p;
+}
+function logToday(ms, sign = 1) {
+  const t = today();
+  if (db.log.day !== t) db.log = {day: t, n: 0, ms: 0};
+  db.log.n = Math.max(0, db.log.n + sign);
+  db.log.ms = Math.max(0, db.log.ms + sign * ms);
+}
+
+/* ---------------- parsing card files ---------------- */
+function hash(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+
+function parseRows(text, sep) {
+  const rows = []; let row = [], field = '', q = false, atStart = true, i = 0;
+  while (i < text.length) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i += 2; continue; } q = false; i++; continue; }
+      field += c; i++; continue;
+    }
+    if (atStart && c === '#') { const nl = text.indexOf('\n', i); i = nl < 0 ? text.length : nl + 1; continue; } // comment line
+    atStart = false;
+    if (c === '"' && field.trim() === '') { field = ''; q = true; i++; continue; }
+    if (c === sep) { row.push(field); field = ''; i++; continue; }
+    if (c === '\r') { i++; continue; }
+    if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; atStart = true; i++; continue; }
+    field += c; i++;
+  }
+  if (field !== '' || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}
+
+function detectSep(text, name) {
+  const m = text.match(/^#separator:\s*(\S+)/mi);
+  if (m) { const v = m[1].toLowerCase(); return {tab:'\t', comma:',', semicolon:';', pipe:'|'}[v] || v[0]; }
+  if (/\.tsv$/i.test(name)) return '\t';
+  const lines = text.split(/\r?\n/).filter(l => l.trim() && !l.startsWith('#')).slice(0, 12);
+  for (const s of ['\t', ';', ',']) {
+    if (lines.length && lines.filter(l => l.includes(s)).length >= Math.ceil(lines.length * 0.6)) return s;
+  }
+  return ',';
+}
+
+function parseDeck(text, name) {
+  text = text.replace(/^﻿/, '');
+  const rows = parseRows(text, detectSep(text, name));
+  const cards = [], seen = {};
+  rows.forEach((r, idx) => {
+    const front = (r[0] || '').trim(), back = (r[1] || '').trim();
+    if (!front && !back) return;
+    if (idx === 0 && /^(front|question|vorderseite|frage)$/i.test(front) && /^(back|answer|rückseite|ruckseite|antwort)$/i.test(back)) return;
+    const base = hash(front);
+    seen[base] = (seen[base] || 0) + 1;
+    cards.push({key: seen[base] > 1 ? base + '_' + seen[base] : base, front, back});
+  });
+  return cards;
+}
+const deckName = n => n.replace(EXT, '').replace(/_/g, ' ');
+
+/* ---------------- loading decks ---------------- */
+let decks = {};      // id -> {id, name, cards, local}
+let loadMsgs = [];
+
+async function loadDecks(force) {
+  loadMsgs = [];
+  let names = null;
+  const online = location.protocol.startsWith('http');
+  if (online) {
+    try {
+      const api = `https://api.github.com/repos/${CONFIG.owner}/${CONFIG.repo}/contents/${CONFIG.folder}?ref=${CONFIG.branch}&t=${Date.now()}`;
+      const r = await fetch(api, {cache: 'no-store'});
+      if (!r.ok) throw new Error(r.status === 403 ? 'GitHub rate limit, try again later' : 'HTTP ' + r.status);
+      const j = await r.json();
+      names = j.filter(f => f.type === 'file' && EXT.test(f.name)).map(f => f.name);
+      db.cachedList = names; save();
+    } catch (e) {
+      try {
+        const r = await fetch(CONFIG.local + 'index.json', {cache: 'no-store'});
+        if (r.ok) names = (await r.json()).filter(n => EXT.test(n));
+      } catch (e2) {}
+      if (!names && db.cachedList.length) { names = db.cachedList; loadMsgs.push(`Couldn't read the deck list from GitHub (${esc(e.message)}). Showing the last known decks.`); }
+      else if (!names) loadMsgs.push(`Couldn't read the deck list from GitHub (${esc(e.message)}).`);
+    }
+  }
+  const fresh = {};
+  for (const id in decks) if (decks[id].local) fresh[id] = decks[id];
+  await Promise.all((names || []).map(async n => {
+    try {
+      const r = await fetch(CONFIG.local + enc(n) + (force ? '?t=' + Date.now() : ''), {cache: force ? 'no-store' : 'no-cache'});
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const cards = parseDeck(await r.text(), n);
+      fresh[n] = {id: n, name: deckName(n), cards};
+    } catch (e) { loadMsgs.push(`Couldn't load <b>${esc(n)}</b> (${esc(e.message)}).`); }
+  }));
+  decks = fresh;
+}
+
+function addLocalFiles(files) {
+  let added = 0;
+  Promise.all([...files].map(f => f.text().then(t => {
+    const id = 'local:' + f.name;
+    decks[id] = {id, name: deckName(f.name), cards: parseDeck(t, f.name), local: true};
+    added++;
+  }))).then(() => { toast(`Opened ${added} file${added === 1 ? '' : 's'}`); route(); });
+}
+
+/* ---------------- scheduler (Anki style SM-2) ---------------- */
+function setReview(c, ivl) {
+  ivl = Math.max(1, Math.min(Math.round(ivl), 36500));
+  c.s = 'review'; c.ivl = ivl; c.dueDay = today() + ivl; c.step = 0; delete c.due;
+}
+function schedule(prev, r, now) {
+  const S = ST();
+  const c = prev ? {...prev} : {s: 'new', step: 0, ease: S.startEase, ivl: 0, reps: 0, lapses: 0};
+  c.reps = (c.reps || 0) + 1;
+  if (c.s === 'new' || c.s === 'learn') {
+    const steps = S.learnSteps.length ? S.learnSteps : [1];
+    if (c.s === 'new') { c.s = 'learn'; c.step = 0; }
+    if (r === 1) { c.step = 0; c.due = now + steps[0] * MIN; }
+    else if (r === 2) {
+      const d = (c.step === 0 && steps.length > 1) ? (steps[0] + steps[1]) / 2 : (steps[c.step] ?? steps[steps.length - 1]);
+      c.due = now + d * MIN;
+    }
+    else if (r === 3) { c.step++; if (c.step >= steps.length) setReview(c, S.gradIvl); else c.due = now + steps[c.step] * MIN; }
+    else setReview(c, S.easyIvl);
+  } else if (c.s === 'review') {
+    const ivl = c.ivl || 1, late = Math.max(0, today() - c.dueDay);
+    if (r === 1) {
+      c.lapses = (c.lapses || 0) + 1; c.ease = Math.max(1.3, c.ease - 0.2); c.ivl = 1;
+      if (S.relearnSteps.length) { c.s = 'relearn'; c.step = 0; c.due = now + S.relearnSteps[0] * MIN; delete c.dueDay; }
+      else setReview(c, 1);
+    } else {
+      const hard = Math.max(ivl + 1, ivl * S.hardMult);
+      const good = Math.max(hard + 1, (ivl + late / 2) * c.ease);
+      const easy = Math.max(good + 1, (ivl + late) * c.ease * S.easyBonus);
+      if (r === 2) { c.ease = Math.max(1.3, c.ease - 0.15); setReview(c, hard); }
+      else if (r === 3) setReview(c, good);
+      else { c.ease += 0.15; setReview(c, easy); }
+    }
+  } else { // relearn
+    const rs = S.relearnSteps.length ? S.relearnSteps : [10];
+    if (r === 1) { c.step = 0; c.due = now + rs[0] * MIN; }
+    else if (r === 2) c.due = now + (rs[c.step] ?? rs[rs.length - 1]) * MIN;
+    else if (r === 3) { c.step++; if (c.step >= rs.length) setReview(c, c.ivl || 1); else c.due = now + rs[c.step] * MIN; }
+    else setReview(c, (c.ivl || 1) + 1);
+  }
+  return c;
+}
+
+function fmtMs(ms) {
+  const m = ms / MIN;
+  if (m < 1) return '<1m';
+  if (m < 60) return Math.round(m) + 'm';
+  if (m < 1440) return Math.round(m / 60) + 'h';
+  return fmtDays(m / 1440);
+}
+function fmtDays(d) {
+  if (d < 30) return Math.round(d) + 'd';
+  if (d < 365) return (+(d / 30).toFixed(1)) + 'mo';
+  return (+(d / 365).toFixed(1)) + 'y';
+}
+function preview(id, card, r) {
+  const now = Date.now(), ns = schedule(prog(id).cards[card.key] || null, r, now);
+  return ns.s === 'review' ? fmtDays(ns.ivl) : fmtMs(ns.due - now);
+}
+
+function counts(id) {
+  const p = prog(id), t = today(), cutoff = nextDayStart(), S = ST();
+  let nNew = 0, nLearn = 0, nDue = 0;
+  for (const c of decks[id].cards) {
+    const x = p.cards[c.key];
+    if (!x) nNew++;
+    else if (x.s === 'learn' || x.s === 'relearn') { if (x.due < cutoff) nLearn++; }
+    else if (x.dueDay <= t) nDue++;
+  }
+  return {
+    new: Math.max(0, Math.min(nNew, S.newPerDay - p.newDone)),
+    learn: nLearn,
+    due: Math.max(0, Math.min(nDue, S.revPerDay - p.revDone)),
+    newTotal: nNew
+  };
+}
+function cardType(id, card) {
+  const x = prog(id).cards[card.key];
+  return !x ? 'new' : (x.s === 'review' ? 'due' : 'learn');
+}
+function nextCard(id) {
+  const p = prog(id), S = ST(), now = Date.now(), t = today();
+  let learnNow = null, learnSoon = null; const rev = [], news = [];
+  for (const c of decks[id].cards) {
+    const x = p.cards[c.key];
+    if (!x) { news.push(c); continue; }
+    if (x.s === 'learn' || x.s === 'relearn') {
+      if (x.due <= now) { if (!learnNow || x.due < p.cards[learnNow.key].due) learnNow = c; }
+      else if (x.due <= now + LEARN_AHEAD) { if (!learnSoon || x.due < p.cards[learnSoon.key].due) learnSoon = c; }
+    } else if (x.dueDay <= t) rev.push(c);
+  }
+  if (learnNow) return learnNow;
+  if (rev.length && p.revDone < S.revPerDay) {
+    rev.sort((a, b) => p.cards[a.key].dueDay - p.cards[b.key].dueDay || hash(a.key + t).localeCompare(hash(b.key + t)));
+    return rev[0];
+  }
+  if (news.length && p.newDone < S.newPerDay) return news[0];
+  return learnSoon;
+}
+function nextDueInfo(id) {
+  const p = prog(id), t = today(), now = Date.now();
+  let learnMs = Infinity, revDay = Infinity;
+  for (const c of decks[id].cards) {
+    const x = p.cards[c.key]; if (!x) continue;
+    if (x.s === 'review') { if (x.dueDay > t) revDay = Math.min(revDay, x.dueDay); }
+    else learnMs = Math.min(learnMs, x.due);
+  }
+  if (learnMs < Infinity) return {ms: learnMs, text: `A learning card is due in ${fmtMs(Math.max(0, learnMs - now)).replace('<1m', 'less than a minute')}.`};
+  if (revDay < Infinity) { const d = revDay - t; return {text: d === 1 ? 'Next reviews are due tomorrow.' : `Next reviews are due in ${d} days.`}; }
+  return null;
+}
+function statusTag(id, c) {
+  const x = prog(id).cards[c.key], t = today();
+  if (!x) return '<span class="tag new">New</span>';
+  if (x.s !== 'review') return '<span class="tag learn">Learning</span>';
+  return x.dueDay <= t ? '<span class="tag due">Due</span>' : `<span class="tag">in ${fmtDays(x.dueDay - t)}</span>`;
+}
+
+/* ---------------- UI helpers ---------------- */
+function iconBtn(svg, label, fn) {
+  const b = document.createElement('button');
+  b.className = 'icon'; b.innerHTML = svg; b.title = label; b.setAttribute('aria-label', label); b.onclick = fn;
+  return b;
+}
+function setBar(title, back, actions = []) {
+  $('#title').textContent = title;
+  const bb = $('#backBtn');
+  bb.style.visibility = back ? 'visible' : 'hidden';
+  bb.onclick = () => { location.hash = back; };
+  const a = $('#actions'); a.innerHTML = ''; actions.forEach(x => x && a.append(x));
+}
+function hideBar() { bar.hidden = true; bar.innerHTML = ''; setBarH(); }
+function setBarH() { document.documentElement.style.setProperty('--barH', (bar.hidden ? 0 : bar.offsetHeight) + 'px'); }
+let toastT;
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 1700); }
+function typeset(el) {
+  if (!window.renderMathInElement || !el) return;
+  try {
+    renderMathInElement(el, {
+      delimiters: [{left: '$$', right: '$$', display: true}, {left: '\\[', right: '\\]', display: true}, {left: '\\(', right: '\\)', display: false}],
+      throwOnError: false
+    });
+  } catch (e) {}
+}
+const fmt = s => `<div class="field">${s}</div>`;
+function applyTheme() {
+  const t = ST().theme === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : ST().theme;
+  document.documentElement.dataset.theme = t;
+  document.querySelector('meta[name=theme-color]').content = t === 'dark' ? '#17171a' : '#f4f4f6';
+}
+const settingsBtn = () => iconBtn(ICON.gear, 'Settings', openSettings);
+
+/* ---------------- views ---------------- */
+let session = null, undoStack = [], timer = null;
+
+function route() {
+  clearTimeout(timer);
+  const parts = location.hash.replace(/^#\/?/, '').split('/');
+  const view = parts[0], id = parts.length > 1 ? decodeURIComponent(parts.slice(1).join('/')) : null;
+  if (id && decks[id]) {
+    if (view === 'deck') return overview(id);
+    if (view === 'study') return study(id, false);
+    if (view === 'practice') return study(id, true);
+    if (view === 'browse') return browse(id);
+  }
+  deckList();
+}
+
+function deckList() {
+  session = null; hideBar();
+  setBar('Decks', null, [
+    iconBtn(ICON.folder, 'Open card files from this device', () => $('#fileInput').click()),
+    iconBtn(ICON.reload, 'Reload decks', () => { main.innerHTML = '<p class="note">Loading decks…</p>'; loadDecks(true).then(() => { route(); toast('Decks updated'); }); }),
+    settingsBtn()
+  ]);
+  const ids = Object.keys(decks).sort((a, b) => decks[a].name.localeCompare(decks[b].name, undefined, {numeric: true, sensitivity: 'base'}));
+  const msgs = loadMsgs.map(m => `<div class="msg">${m}</div>`).join('');
+  if (!ids.length) {
+    main.innerHTML = msgs + `<section class="panel help">
+      <h3>No decks yet</h3>
+      <p>Add a <code>.csv</code> file to the <code>${esc(CONFIG.folder)}</code> folder on GitHub. Write one card per line as <code>front,back</code>. Every file becomes its own deck.</p>
+      <p>Opened this page straight from your computer? Tap the folder icon to try a card file locally.</p>
+    </section>`;
+    return;
+  }
+  const L = db.log.day === today() ? db.log : {n: 0, ms: 0};
+  main.innerHTML = msgs + `<section class="panel decklist">
+      <div class="row head"><span>Deck</span><span>New</span><span>Learn</span><span>Due</span></div>
+      ${ids.map(id => { const c = counts(id); return `<a class="row deck" href="#/deck/${enc(id)}">
+        <span class="name">${esc(decks[id].name)}${decks[id].local ? '<span class="badge">local</span>' : ''}</span>
+        <span class="n new ${c.new ? '' : 'zero'}">${c.new}</span>
+        <span class="n learn ${c.learn ? '' : 'zero'}">${c.learn}</span>
+        <span class="n due ${c.due ? '' : 'zero'}">${c.due}</span></a>`; }).join('')}
+    </section>
+    <p class="note">Studied ${L.n} card${L.n === 1 ? '' : 's'} in ${Math.round(L.ms / MIN)} minute${Math.round(L.ms / MIN) === 1 ? '' : 's'} today.</p>`;
+}
+
+function overview(id) {
+  session = null; hideBar();
+  const d = decks[id], c = counts(id), any = c.new + c.learn + c.due > 0, info = nextDueInfo(id);
+  setBar('', '#/', [iconBtn(ICON.list, 'Browse cards', () => { location.hash = '#/browse/' + enc(id); }), settingsBtn()]);
+  main.innerHTML = `<section class="panel overview">
+      <h2>${esc(d.name)}</h2>
+      <div class="stats">
+        <span>New</span><b class="new">${c.new}</b>
+        <span>Learning</span><b class="learn">${c.learn}</b>
+        <span>To review</span><b class="due">${c.due}</b>
+      </div>
+      ${any ? '' : `<p class="sub">You have finished this deck for now.${info ? '<br>' + info.text : ''}</p>`}
+      <div class="btns">
+        <a class="btn ${any ? 'primary' : ''}" href="#/study/${enc(id)}">Study Now</a>
+        <a class="btn ${any ? '' : 'primary'}" href="#/practice/${enc(id)}">Practice all</a>
+      </div>
+      <p class="meta">${d.cards.length} cards · ${c.newTotal} not seen yet · <button class="link danger" id="resetDeck">Reset progress</button></p>
+    </section>
+    <p class="note">“Practice all” goes through every card once in random order and doesn't change your schedule. Good before an exam.</p>`;
+  $('#resetDeck').onclick = () => {
+    if (confirm(`Reset all progress for “${d.name}”? This can't be undone.`)) {
+      delete db.decks[id]; undoStack = undoStack.filter(u => u.id !== id); save(); overview(id); toast('Progress reset');
+    }
+  };
+}
+
+function study(id, practice) {
+  session = {id, practice, card: null, revealed: false, shownAt: 0, queue: null, total: 0};
+  if (practice) {
+    const q = decks[id].cards.slice();
+    for (let i = q.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [q[i], q[j]] = [q[j], q[i]]; }
+    session.queue = q; session.total = q.length;
+  }
+  setBar(decks[id].name, '#/deck/' + enc(id), practice ? [] : [undoAction()]);
+  next();
+}
+function undoAction() {
+  const b = iconBtn(ICON.undo, 'Undo (Ctrl/Cmd+Z)', undo);
+  b.id = 'undoBtn';
+  return b;
+}
+function updateUndo() {
+  const b = $('#undoBtn');
+  if (b) b.style.visibility = (session && undoStack.length && undoStack[undoStack.length - 1].id === session.id) ? 'visible' : 'hidden';
+}
+
+function next() {
+  const s = session; clearTimeout(timer);
+  s.revealed = false;
+  s.card = s.practice ? (s.queue[0] || null) : nextCard(s.id);
+  if (!s.card) return finished();
+  s.shownAt = Date.now();
+  draw();
+  window.scrollTo(0, 0);
+}
+function draw() {
+  const s = session, c = s.card;
+  main.innerHTML = `<article class="cardview ${s.revealed ? '' : 'clickable'}" id="cardview">
+      <div class="front">${fmt(c.front)}</div>
+      ${s.revealed ? `<hr id="answer"><div class="back">${fmt(c.back)}</div>` : ''}
+    </article>`;
+  typeset(main);
+  $('#cardview').onclick = e => { if (!s.revealed && !e.target.closest('a')) reveal(); };
+  drawBar(); updateUndo();
+}
+function drawBar() {
+  const s = session;
+  let cnt;
+  if (s.practice) cnt = `<span>${s.queue.length} of ${s.total} left</span>`;
+  else {
+    const c = counts(s.id), t = cardType(s.id, s.card);
+    cnt = `<span class="new ${t === 'new' ? 'cur' : ''}">${c.new}</span> + <span class="learn ${t === 'learn' ? 'cur' : ''}">${c.learn}</span> + <span class="due ${t === 'due' ? 'cur' : ''}">${c.due}</span>`;
+  }
+  if (!s.revealed) {
+    bar.innerHTML = `<div class="inner"><div class="counts">${cnt}</div><button class="show" id="showBtn">Show Answer</button><div class="keys">Space to show answer</div></div>`;
+    $('#showBtn').onclick = reveal;
+  } else {
+    const btns = s.practice ? [[1, 'Again', 'repeat'], [3, 'Good', 'done']] : [1, 2, 3, 4].map(r => [r, LABELS[r], preview(s.id, s.card, r)]);
+    bar.innerHTML = `<div class="inner"><div class="counts">${cnt}</div>
+      <div class="ease ${s.practice ? 'two' : ''}">${btns.map(([r, l, sub]) => `<button class="r${r}" data-r="${r}"><small>${esc(sub)}</small><span>${l}</span></button>`).join('')}</div>
+      <div class="keys">${s.practice ? '1 Again · Space Good' : '1 Again · 2 Hard · 3 or Space Good · 4 Easy · Ctrl/Cmd+Z Undo'}</div></div>`;
+    bar.querySelectorAll('[data-r]').forEach(b => b.onclick = () => rate(+b.dataset.r));
+  }
+  bar.hidden = false; setBarH();
+}
+function reveal() {
+  if (!session || !session.card || session.revealed) return;
+  session.revealed = true; draw();
+  const a = $('#answer');
+  if (a && a.getBoundingClientRect().top > innerHeight * 0.55) a.scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+function rate(r) {
+  const s = session; if (!s || !s.card || !s.revealed) return;
+  const now = Date.now(), dt = Math.min(now - s.shownAt, 60000);
+  logToday(dt);
+  if (s.practice) {
+    const c = s.queue.shift();
+    if (r === 1) s.queue.splice(Math.min(s.queue.length, 3 + Math.floor(Math.random() * 3)), 0, c);
+    save(); return next();
+  }
+  const p = prog(s.id), prev = p.cards[s.card.key] || null;
+  undoStack.push({id: s.id, key: s.card.key, prev: prev ? {...prev} : null, newDone: p.newDone, revDone: p.revDone, dt});
+  if (undoStack.length > 100) undoStack.shift();
+  p.cards[s.card.key] = schedule(prev, r, now);
+  if (!prev) p.newDone++; else if (prev.s === 'review') p.revDone++;
+  save(); next();
+}
+function undo() {
+  const s = session; if (!s || s.practice) return;
+  const u = undoStack[undoStack.length - 1]; if (!u || u.id !== s.id) return;
+  undoStack.pop();
+  const p = prog(u.id);
+  if (u.prev) p.cards[u.key] = u.prev; else delete p.cards[u.key];
+  p.newDone = u.newDone; p.revDone = u.revDone;
+  logToday(u.dt, -1); save();
+  const card = decks[u.id].cards.find(c => c.key === u.key);
+  if (!card) return next();
+  s.card = card; s.revealed = false; s.shownAt = Date.now();
+  draw(); toast('Undone');
+}
+function finished() {
+  const s = session, id = s.id;
+  s.card = null; hideBar(); updateUndo();
+  const info = s.practice ? null : nextDueInfo(id);
+  main.innerHTML = `<section class="panel done">${ICON.check}
+      <h2>${s.practice ? 'Practice complete' : 'Congratulations!'}</h2>
+      <p>${s.practice ? `You went through all ${s.total} cards.` : 'You have finished this deck for now.'}${info ? '<br>' + info.text : ''}</p>
+      <div class="btns"><a class="btn primary" href="#/">Decks</a><a class="btn" href="#/practice/${enc(id)}">${s.practice ? 'Practice again' : 'Practice all'}</a></div>
+    </section>`;
+  if (info && info.ms) {
+    const wait = Math.max(1000, info.ms - LEARN_AHEAD - Date.now() + 500);
+    if (wait < 2 ** 31 - 1) timer = setTimeout(() => { if (session && session.id === id && !session.card) next(); }, wait);
+  }
+}
+
+function browse(id) {
+  session = null; hideBar();
+  const d = decks[id];
+  setBar('Browse', '#/deck/' + enc(id), [settingsBtn()]);
+  main.innerHTML = `<input class="search" id="q" type="search" placeholder="Search ${d.cards.length} cards in ${esc(d.name)}" autocomplete="off"><section class="panel" id="blist"></section>`;
+  const paint = () => {
+    const q = $('#q').value.trim().toLowerCase();
+    const list = d.cards.filter(c => !q || (c.front + ' ' + c.back).toLowerCase().includes(q));
+    $('#blist').innerHTML = list.length
+      ? list.map(c => `<div class="brow"><div class="f">${c.front}</div><div class="b">${c.back}</div>${statusTag(id, c)}</div>`).join('')
+      : '<p class="note">No cards match.</p>';
+    typeset($('#blist'));
+  };
+  $('#q').oninput = paint; paint();
+}
+
+/* ---------------- settings ---------------- */
+const dlg = $('#settings');
+function openSettings() {
+  const S = ST();
+  $('#sNew').value = S.newPerDay; $('#sRev').value = S.revPerDay;
+  $('#sSteps').value = S.learnSteps.join(' '); $('#sRelearn').value = S.relearnSteps.join(' ');
+  $('#sGrad').value = S.gradIvl; $('#sEasy').value = S.easyIvl; $('#sTheme').value = S.theme;
+  dlg.showModal();
+}
+const steps = v => v.split(/[\s,;]+/).map(Number).filter(n => n > 0 && isFinite(n));
+dlg.addEventListener('close', () => {
+  if (dlg.returnValue !== 'save') return;
+  const S = ST(), int = (v, d) => { const n = parseInt(v, 10); return isFinite(n) && n >= 0 ? n : d; };
+  S.newPerDay = int($('#sNew').value, S.newPerDay);
+  S.revPerDay = int($('#sRev').value, S.revPerDay);
+  S.learnSteps = steps($('#sSteps').value); if (!S.learnSteps.length) S.learnSteps = [1];
+  S.relearnSteps = steps($('#sRelearn').value);
+  S.gradIvl = Math.max(1, int($('#sGrad').value, S.gradIvl));
+  S.easyIvl = Math.max(1, int($('#sEasy').value, S.easyIvl));
+  S.theme = $('#sTheme').value;
+  save(); applyTheme(); toast('Settings saved');
+  if (session && session.card) drawBar(); else if (!session) route();
+});
+$('#exportBtn').onclick = () => {
+  const blob = new Blob([JSON.stringify({settings: db.settings, decks: db.decks, log: db.log})], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `flashcards-progress-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+};
+$('#importBtn').onclick = () => $('#importInput').click();
+$('#importInput').onchange = e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  f.text().then(t => {
+    const j = JSON.parse(t);
+    if (!j || typeof j.decks !== 'object') throw new Error();
+    db.decks = j.decks; db.settings = Object.assign({}, DEFAULTS, j.settings || {}); db.log = j.log || db.log;
+    undoStack = []; save(); applyTheme(); dlg.close(); toast('Progress imported'); route();
+  }).catch(() => toast('That file is not a progress export'));
+};
+$('#resetAllBtn').onclick = () => {
+  if (confirm('Reset progress for ALL decks? This can\'t be undone.')) {
+    db.decks = {}; db.log = {day: 0, n: 0, ms: 0}; undoStack = []; save(); dlg.close(); toast('All progress reset'); route();
+  }
+};
+$('#fileInput').onchange = e => { if (e.target.files.length) addLocalFiles(e.target.files); e.target.value = ''; };
+
+/* ---------------- keyboard and events ---------------- */
+document.addEventListener('keydown', e => {
+  if (dlg.open || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  const s = session;
+  if (!s) return;
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
+  if (e.metaKey || e.ctrlKey || e.altKey || !s.card) return;
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!s.revealed) reveal(); else rate(3); }
+  else if (s.revealed && /^[1-4]$/.test(e.key)) { e.preventDefault(); const r = +e.key; rate(s.practice ? (r === 1 ? 1 : 3) : r); }
+  else if (e.key === 'Escape') location.hash = '#/deck/' + enc(s.id);
+});
+document.addEventListener('click', e => {             // clicking a link to the page you're on restarts it
+  const a = e.target.closest('a[href^="#"]');
+  if (a && a.getAttribute('href') === location.hash) { e.preventDefault(); route(); }
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  if (!session) route();
+  else if (!session.card) next();
+});
+window.addEventListener('hashchange', route);
+window.addEventListener('resize', setBarH);
+window.addEventListener('load', () => typeset(main));
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
+
+/* ---------------- start ---------------- */
+applyTheme();
+setBar('Decks', null, []);
+main.innerHTML = '<p class="note">Loading decks…</p>';
+loadDecks().then(route);
+</script>
+</body>
+</html>

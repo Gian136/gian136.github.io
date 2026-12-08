@@ -1,0 +1,22 @@
+# Test deck. Lines starting with # are ignored.
+# Format: one card per line, front,back
+# Put a field in "double quotes" if it contains a comma or a line break.
+# Formulas: write \( ... \) inline or $$ ... $$ for a centered formula.
+# Formulas with a comma inside (like \, for a small space) also need quotes.
+# Simple HTML works too, like <b>bold</b> or <i>italic</i>.
+What is the capital of Switzerland?,Bern (officially the "federal city")
+What does PWR stand for?,Pressurized Water Reactor
+Reactor with \(k_{eff} = 1\) is called?,<b>Critical</b>. The neutron population stays constant.
+Hooke's law in 1D,"\(\sigma = E\,\varepsilon\)"
+Ideal gas law,$$pV = nRT$$
+Carnot efficiency,"$$\eta_C = 1 - \frac{T_C}{T_H}$$
+Temperatures in Kelvin!"
+Bending stress in a beam,"\(\sigma = \dfrac{M\,y}{I}\), with \(I\) the second moment of area"
+Name the four steps of the Carnot cycle,"1. Isothermal expansion
+2. Adiabatic expansion
+3. Isothermal compression
+4. Adiabatic compression"
+"A question with a comma, does it work?","Yes, as long as the field is in quotes"
+"How do I write ""quotes"" in a card?","Double them, ""like this"""
+Was ist die Einheit der elektrischen Spannung?,Volt (V)
+Euler's identity,$$e^{i\pi} + 1 = 0$$
