@@ -94,6 +94,7 @@
   .scredit{position:absolute;right:8px;bottom:8px;max-width:33%;background:rgba(0,0,0,.5);padding:3px 8px;border-radius:6px;font-size:.68rem;color:#fff;text-decoration:none;opacity:.85}
   .sbar{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px}
   .sans{background:var(--green);border-radius:14px;padding:8px 34px;font-weight:900;font-size:clamp(2rem,5.4vw,4.6rem);line-height:1.15;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.25);animation:pop .4s .25s ease both}
+  .sans small{display:block;font-size:.55em;font-weight:700;line-height:1.2;padding-bottom:4px}
   .sbar .right{display:flex;justify-content:flex-end}
 
   /* results */
@@ -238,7 +239,7 @@
 /* =========================================================
    THE QUESTIONS
    img = picture on the answer slide, emoji = shown instead if
-   the picture can't load. Every question ends with a comma!
+   the picture can't load, also = same answer in an easier unit. Every question ends with a comma!
    ========================================================= */
 const LONGEST_NAME = "Rhoshandiatellyneshiaunneveshenkescianneshaimondrischlyndasaccarnaerenquellenendrasamecashaunettethalemeicoleshiwhalhinive’onchellecaundenesheaalausondrilynnejeanetrimyranaekuesaundrilynnezekeriakenvaunetradevonneyavondalatarneskcaevontaepreonkeinesceellaviavelzadawnefriendsettajessicannelesciajoyvaelloydietteyvettesparklenesceaundrieaquenttaekatilyaevea’shauwneoraliaevaekizzieshiyjuanewandalecciannereneitheliapreciousnesceverroneccaloveliatyronevekacarrionnehenriettaescecleonpatrarutheliacharsalynnmeokcamonaeloiesalynnecsiannemerciadellesciaustillaparissalondonveshadenequamonecaalexetiozetiaquaniaenglaundneshiafrancethosharomeshaunnehawaineakowethauandavernellchishankcarlinaaddoneillesciachristondrafawndrealaotrelleoctavionnemiariasarahtashabnequckagailenaxeteshiataharadaponsadeloriakoentescacraigneckadellanierstellavonnemyiatangoneshiadianacorvettinagodtawndrashirlenescekilokoneyasharrontannamyantoniaaquinettesequioadaurilessiaquatandamerceddiamaebellecescajamesauwnneltomecapolotyoajohnyaetheodoradilcyana";
 const QUESTIONS = [
@@ -248,7 +249,7 @@ const QUESTIONS = [
   { text: "Wie oft sagte Donald Trump zwischen 2015 und November 2026 das Wort «great»?", answer: 75386, unit: "",
     img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Make_America_Great_Again_hat_%2827149010964%29_%28cropped%29.jpg/1280px-Make_America_Great_Again_hat_%2827149010964%29_%28cropped%29.jpg",
     credit: "Gage Skidmore, CC BY-SA 2.0", page: "https://commons.wikimedia.org/wiki/File:Make_America_Great_Again_hat_(27149010964)_(cropped).jpg", emoji: "🧢" },
-  { text: "Wie lange überlebte das Weltrekord-Huhn Mike, nachdem ihm der Kopf abgeschlagen worden war?", answer: 47300000, unit: "Sekunden",
+  { text: "Wie lange überlebte das Weltrekord-Huhn Mike, nachdem ihm der Kopf abgeschlagen worden war?", answer: 47300000, unit: "Sekunden", also: "18 Monate",
     img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Polish_chicken_%2818016157706%29.jpg/1280px-Polish_chicken_%2818016157706%29.jpg",
     credit: "Esin Üstün, CC BY 2.0", page: "https://commons.wikimedia.org/wiki/File:Polish_chicken_(18016157706).jpg", emoji: "🐔" },
   { text: "Wie viele Orangen hat der Weltrekordhalter innerhalb von drei Minuten geschält und gegessen?", answer: 7, unit: "",
@@ -334,7 +335,7 @@ function renderQList(){
   QUESTIONS.forEach((q, i) => {
     const row = document.createElement("div"); row.className = "qrow";
     row.innerHTML = `<span class="qi">${i + 1}</span><span class="qt">${esc(q.text)}</span>
-      <span class="qa">${esc(answerText(q))}</span><button class="btn small blue qs">View slide</button>`;
+      <span class="qa">${esc(answerText(q))}${q.also ? "<br>≈ " + esc(q.also) : ""}</span><button class="btn small blue qs">View slide</button>`;
     row.querySelector(".qs").onclick = () => openPreview(i);
     el.appendChild(row);
   });
@@ -366,6 +367,7 @@ function renderSlide(i){
   const q = QUESTIONS[i], pic = $("#sPic");
   $("#sText").textContent = q.text;
   $("#sAnswer").textContent = answerText(q);
+  if (q.also) { const a = document.createElement("small"); a.textContent = "≈ " + q.also; $("#sAnswer").appendChild(a); }
   pic.innerHTML = "";
   const add = (cls, tag = "div") => { const e = document.createElement(tag); e.className = cls; pic.appendChild(e); return e; };
   if (q.longname) { add("longname").textContent = q.longname; return; }
@@ -665,7 +667,8 @@ function renderResults(anim){
   const qi = game.qIndex, q = game.questions[qi];
   $("#rNum").textContent = `Question ${qi + 1} of ${game.questions.length}`;
   $("#rText").textContent = q.text;
-  $("#rAnswer").textContent = answerText(q);
+  const also = QUESTIONS[qi].also;
+  $("#rAnswer").textContent = answerText(q) + (also ? " ≈ " + also : "");
   const all = Object.values(game.players);
   $("#stillIn").textContent = `${all.filter(p => !p.out).length} of ${all.length} still in.`;
   const rows = ranking(qi), el = $("#ranking");
