@@ -45,14 +45,9 @@
   .setrow input{font:inherit;width:90px;padding:8px;border:2px solid #ddd;border-radius:8px}
   .qbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
   #qEditor{margin-top:18px}
-  .qrow{display:grid;grid-template-columns:34px 1fr 150px 90px 38px 38px;gap:8px;align-items:center;margin-bottom:8px}
-  .qrow input{font:inherit;padding:10px;border:2px solid #e2e2e8;border-radius:8px;min-width:0}
-  .qrow input:focus{outline:none;border-color:var(--blue)}
-  .qrow input.bad{border-color:var(--red);background:#fff0f2}
+  .qrow{display:grid;grid-template-columns:34px 1fr 190px 120px;gap:12px;align-items:center;padding:9px 0;border-top:1px solid #ececf1}
   .qrow .qi{font-weight:900;color:var(--purple);text-align:center}
-  .iconbtn{font:inherit;border:0;background:#eee;border-radius:8px;height:40px;cursor:pointer;font-weight:700}
-  .iconbtn:hover{background:#ddd}
-  .qhead{display:grid;grid-template-columns:34px 1fr 150px 90px 84px;gap:8px;font-size:.8rem;color:var(--gray);font-weight:700;text-transform:uppercase;margin-bottom:6px}
+  .qrow .qa{font-weight:700;text-align:right}
   .warn{background:var(--red);color:#fff;padding:12px 16px;border-radius:10px;margin-bottom:16px;font-weight:700}
 
   /* lobby */
@@ -82,6 +77,24 @@
   .timer.low{color:#ffd0d6}
   .answered{text-align:center;font-size:1.6rem;font-weight:700}
   .answered b{font-size:2.4rem}
+
+  /* answer slide (fills the whole window, never scrolls) */
+  body.slide-on{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+  body.slide-on #topbar{flex:none}
+  #screen-slide{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;padding:16px 24px 18px;width:100%}
+  .sq{flex:none;text-align:center;font-weight:700;font-size:clamp(1rem,2vw,1.7rem);line-height:1.25}
+  .spic{flex:1;min-height:0;position:relative;border-radius:14px;overflow:hidden;background:var(--purple2);box-shadow:0 6px 0 rgba(0,0,0,.22)}
+  .spic .blur{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(26px) brightness(.55)}
+  .spic img.main{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:pop .35s ease}
+  .spic .tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(4,1fr);gap:4px;background:#fff}
+  .spic .tiles div{background-size:cover;background-position:center;animation:pop .3s ease both}
+  .spic .longname{position:absolute;inset:0;padding:10px 16px;background:#fff;color:var(--purple);font-weight:700;line-height:1.16;word-break:break-all;overflow:hidden}
+  .spic .emoji{position:absolute;inset:0;display:grid;place-items:center;font-size:min(34vh,34vw)}
+  .scap{position:absolute;left:12px;bottom:12px;max-width:65%;background:rgba(0,0,0,.65);padding:7px 13px;border-radius:8px;font-weight:700;font-size:clamp(.8rem,1.3vw,1.15rem)}
+  .scredit{position:absolute;right:8px;bottom:8px;max-width:33%;background:rgba(0,0,0,.5);padding:3px 8px;border-radius:6px;font-size:.68rem;color:#fff;text-decoration:none;opacity:.85}
+  .sbar{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px}
+  .sans{background:var(--green);border-radius:14px;padding:8px 34px;font-weight:900;font-size:clamp(2rem,5.4vw,4.6rem);line-height:1.15;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.25);animation:pop .4s .25s ease both}
+  .sbar .right{display:flex;justify-content:flex-end}
 
   /* results */
   .correct{text-align:center;font-size:clamp(1.4rem,3vw,2.2rem);font-weight:700;margin:6px 0 4px}
@@ -114,7 +127,8 @@
 
   @media (max-width:800px){
     .lobby{grid-template-columns:1fr}
-    .qrow{grid-template-columns:26px 1fr 90px 38px 38px}.qrow .qu{display:none}.qhead{display:none}
+    .qrow{grid-template-columns:26px 1fr auto}.qrow .qs{grid-column:2/-1;justify-self:start}
+    .sbar{grid-template-columns:1fr;justify-items:center;gap:12px}.sbar .right{justify-content:center}
     .rrow{grid-template-columns:44px 1fr 110px 90px;font-size:1rem}.rrow .df{display:none}
   }
 </style>
@@ -131,7 +145,7 @@
 <!-- SETUP -->
 <section id="screen-setup" class="screen">
   <h1 class="title">Guess It!</h1>
-  <p class="sub">Set up your questions. Players only see a question once you post it.</p>
+  <p class="sub">Players only see a question once you post it.</p>
   <div id="fileWarn" class="warn hidden">You opened this file locally. Open it from your GitHub Pages address, otherwise phones can't reach the join link.</div>
   <div class="card">
     <div class="setrow">
@@ -142,12 +156,7 @@
       <button id="toggleQ" class="btn small ghost">Show questions</button>
     </div>
     <div id="qEditor" class="hidden">
-    <div class="qhead"><span>#</span><span>Question</span><span>Correct answer</span><span>Unit</span><span></span></div>
     <div id="qList"></div>
-    <div class="actions" style="justify-content:flex-start;margin-top:14px">
-      <button id="addQ" class="btn blue">+ Add question</button>
-      <button id="resetQ" class="btn ghost">Restore example questions</button>
-    </div>
     </div>
   </div>
   <div class="actions">
@@ -183,6 +192,17 @@
   <div class="actions"><button id="stopNow" class="btn red">Stop timer now</button></div>
 </section>
 
+<!-- ANSWER SLIDE -->
+<section id="screen-slide" class="hidden">
+  <div class="sq" id="sText"></div>
+  <div class="spic" id="sPic"></div>
+  <div class="sbar">
+    <div><button id="slideClose" class="btn ghost light hidden">Close preview</button></div>
+    <div class="sans" id="sAnswer"></div>
+    <div class="right"><button id="slideNext" class="btn green big">Show ranking →</button></div>
+  </div>
+</section>
+
 <!-- RESULTS -->
 <section id="screen-results" class="screen hidden">
   <div class="qnum" id="rNum"></div>
@@ -216,44 +236,81 @@
 
 <script>
 /* =========================================================
-   EDIT YOUR DEFAULT QUESTIONS HERE (you can also edit them
-   on the setup screen, those edits are saved in the browser)
+   THE QUESTIONS
+   img = picture on the answer slide, emoji = shown instead if
+   the picture can't load. Every question ends with a comma!
    ========================================================= */
-const DEFAULT_QUESTIONS = [
-  { text: "Vor wie vielen Jahren wurde Jesus Christus geboren?", answer: 2026, unit: "Jahre" },
-  { text: "Wie oft sagte Donald Trump zwischen 2015 und November 2026 das Wort «great»?", answer: 75386, unit: "" },
-  { text: "Wie lange überlebte das Weltrekord-Huhn Mike, nachdem ihm der Kopf abgeschlagen worden war?", answer: 47300000, unit: "Sekunden" },
-  { text: "Wie viele Orangen hat der Weltrekordhalter innerhalb von drei Minuten geschält und gegessen?", answer: 7, unit: "" },
-  { text: "Wie viele lebende Riesenschnecken entdeckte der amerikanische Zoll 2024 im Gepäck eines einzigen Flugpassagiers?", answer: 90, unit: "" },
-  { text: "Wie hoch war der grösste jemals gefällte und geschmückte Christbaum?", answer: 64.6, unit: "m" },
-  { text: "Wie viele Menschen sterben weltweit jährlich durch herunterfallende Kokosnüsse?", answer: 150, unit: "" },
-  { text: "Gegen wie viele Emus rückte das australische Militär 1932 im sogenannten Emu-Krieg aus?", answer: 20000, unit: "" },
-  { text: "Wie viele Menschen sahen sich am 1. April 1957 eine BBC-Dokumentation, in der behauptet wurde, dass im Tessin Spaghetti auf Bäumen wachsen?", answer: 8000000, unit: "" },
-  { text: "Wie viele Badeenten fielen 1992 von einem Frachtschiff in den Pazifik und trieben anschliessend jahrelang durch die Weltmeere?", answer: 28800, unit: "" },
-  { text: "Wie vielen Kunden verkaufte Burger King einen «Linkshänder-Burger»?", answer: 32000000, unit: "" },
-  { text: "Wie hoch war das höchste jemals versehentlich per Kartenzahlung bezahlte Trinkgeld?", answer: 1115000, unit: "CHF" },
-  { text: "Wie viele Teslas bestellte ein Deutscher versehentlich, weil er dachte, seine Onlinebestellung hätte nicht funktioniert?", answer: 28, unit: "" }
-
-  { text: "Wie viel bezahlte die amerikanische Luftwaffe 2018 für eine beheizbare Kaffeetasse?", answer: 1280, unit: "USD" },
-  { text: "Wie viele Führerscheinprüfungen absolvierte die Frau mit den meisten Prüfungsversuchen, bis sie ihren Führerschein erhielt?", answer: 960, unit: "" },
-  { text: "Wie viele Kilometer legte der Personenwagen mit der weltweit höchsten dokumentierten Laufleistung bis zu seinem Rekordeintrag 2013 zurück?", answer: 4828032, unit: "km" },
-  { text: "Wie viele Buchstaben hat der längste Vorname der Welt?", answer: 1019, unit: "" },
-  { text: "Wie viele Kinder brachte die Frau mit den meisten Kindern der Welt zur Welt?", answer: 69, unit: "" },
-  { text: "Wie viele Kinder weltweit glauben an den Weihnachtsmann?", answer: 400000000, unit: "" },
+const LONGEST_NAME = "Rhoshandiatellyneshiaunneveshenkescianneshaimondrischlyndasaccarnaerenquellenendrasamecashaunettethalemeicoleshiwhalhinive’onchellecaundenesheaalausondrilynnejeanetrimyranaekuesaundrilynnezekeriakenvaunetradevonneyavondalatarneskcaevontaepreonkeinesceellaviavelzadawnefriendsettajessicannelesciajoyvaelloydietteyvettesparklenesceaundrieaquenttaekatilyaevea’shauwneoraliaevaekizzieshiyjuanewandalecciannereneitheliapreciousnesceverroneccaloveliatyronevekacarrionnehenriettaescecleonpatrarutheliacharsalynnmeokcamonaeloiesalynnecsiannemerciadellesciaustillaparissalondonveshadenequamonecaalexetiozetiaquaniaenglaundneshiafrancethosharomeshaunnehawaineakowethauandavernellchishankcarlinaaddoneillesciachristondrafawndrealaotrelleoctavionnemiariasarahtashabnequckagailenaxeteshiataharadaponsadeloriakoentescacraigneckadellanierstellavonnemyiatangoneshiadianacorvettinagodtawndrashirlenescekilokoneyasharrontannamyantoniaaquinettesequioadaurilessiaquatandamerceddiamaebellecescajamesauwnneltomecapolotyoajohnyaetheodoradilcyana";
+const QUESTIONS = [
+  { text: "Vor wie vielen Jahren wurde Jesus Christus geboren?", answer: 2026, unit: "Jahre",
+    img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Weihnachtskrippe_in_Wirtzfeld.jpg/1280px-Weihnachtskrippe_in_Wirtzfeld.jpg",
+    credit: "Duhon, CC BY 3.0", page: "https://commons.wikimedia.org/wiki/File:Weihnachtskrippe_in_Wirtzfeld.jpg", emoji: "👶" },
+  { text: "Wie oft sagte Donald Trump zwischen 2015 und November 2026 das Wort «great»?", answer: 75386, unit: "",
+    img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Make_America_Great_Again_hat_%2827149010964%29_%28cropped%29.jpg/1280px-Make_America_Great_Again_hat_%2827149010964%29_%28cropped%29.jpg",
+    credit: "Gage Skidmore, CC BY-SA 2.0", page: "https://commons.wikimedia.org/wiki/File:Make_America_Great_Again_hat_(27149010964)_(cropped).jpg", emoji: "🧢" },
+  { text: "Wie lange überlebte das Weltrekord-Huhn Mike, nachdem ihm der Kopf abgeschlagen worden war?", answer: 47300000, unit: "Sekunden",
+    img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Polish_chicken_%2818016157706%29.jpg/1280px-Polish_chicken_%2818016157706%29.jpg",
+    credit: "Esin Üstün, CC BY 2.0", page: "https://commons.wikimedia.org/wiki/File:Polish_chicken_(18016157706).jpg", emoji: "🐔" },
+  { text: "Wie viele Orangen hat der Weltrekordhalter innerhalb von drei Minuten geschält und gegessen?", answer: 7, unit: "",
+    img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Orange_Fruit_peel.jpg/1280px-Orange_Fruit_peel.jpg",
+    credit: "Md. Asad-Uz-Zaman Shakil, CC BY-SA 4.0", page: "https://commons.wikimedia.org/wiki/File:Orange_Fruit_peel.jpg", emoji: "🍊" },
+  { text: "Wie viele lebende Riesenschnecken entdeckte der amerikanische Zoll 2024 im Gepäck eines einzigen Flugpassagiers?", answer: 90, unit: "",
+    img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Giant_African_land_snail_%28Achatina_fulica%29_Ranomafana.jpg/1280px-Giant_African_land_snail_%28Achatina_fulica%29_Ranomafana.jpg",
+    credit: "Charles J. Sharp, CC BY-SA 4.0", page: "https://commons.wikimedia.org/wiki/File:Giant_African_land_snail_(Achatina_fulica)_Ranomafana.jpg", emoji: "🐌" },
+  { text: "Wie hoch war der grösste jemals gefällte und geschmückte Christbaum?", answer: 64.6, unit: "m",
+    img: "https://upload.wikimedia.org/wikipedia/commons/8/84/Rockefeller_Center_christmas_tree.jpg",
+    credit: "Lechhansl, CC BY-SA 3.0", page: "https://commons.wikimedia.org/wiki/File:Rockefeller_Center_christmas_tree.jpg", emoji: "🎄",
+    caption: "Symbolbild aus New York. Der Rekordbaum stand 1950 in Seattle." },
+  { text: "Wie viele Menschen sterben weltweit jährlich durch herunterfallende Kokosnüsse?", answer: 150, unit: "",
+    img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/%27BEWARE_FALLING_COCONUTS%27_sign_in_Honolulu%2C_Hawaii.JPG/1280px-%27BEWARE_FALLING_COCONUTS%27_sign_in_Honolulu%2C_Hawaii.JPG",
+    credit: "Wmpearl, CC0", page: "https://commons.wikimedia.org/wiki/File:%27BEWARE_FALLING_COCONUTS%27_sign_in_Honolulu,_Hawaii.JPG", emoji: "🥥" },
+  { text: "Gegen wie viele Emus rückte das australische Militär 1932 im sogenannten Emu-Krieg aus?", answer: 20000, unit: "",
+    img: "https://upload.wikimedia.org/wikipedia/commons/b/b1/Emu_portrait_-_Lindale_Farm.jpg",
+    credit: "Pseudopanax, Public Domain", page: "https://commons.wikimedia.org/wiki/File:Emu_portrait_-_Lindale_Farm.jpg", emoji: "🐦" },
+  { text: "Wie viele Menschen sahen sich am 1. April 1957 eine BBC-Dokumentation, in der behauptet wurde, dass im Tessin Spaghetti auf Bäumen wachsen?", answer: 8000000, unit: "",
+    img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Sunny_april_morning_spaghetti_tree_harvest_%287036208493%29.jpg/1280px-Sunny_april_morning_spaghetti_tree_harvest_%287036208493%29.jpg",
+    credit: "Robert Couse-Baker, CC BY 2.0", page: "https://commons.wikimedia.org/wiki/File:Sunny_april_morning_spaghetti_tree_harvest_(7036208493).jpg", emoji: "🍝" },
+  { text: "Wie viele Badeenten fielen 1992 von einem Frachtschiff in den Pazifik und trieben anschliessend jahrelang durch die Weltmeere?", answer: 28800, unit: "",
+    img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Yellow_rubber_ducks.jpg/1280px-Yellow_rubber_ducks.jpg",
+    credit: "Artem.G, CC BY 4.0", page: "https://commons.wikimedia.org/wiki/File:Yellow_rubber_ducks.jpg", emoji: "🦆" },
+  { text: "Wie vielen Kunden verkaufte Burger King einen «Linkshänder-Burger»?", answer: 32000000, unit: "",
+    img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/WHOPPER_with_Cheese%2C_at_Burger_King_%282014.05.04%29.jpg/1280px-WHOPPER_with_Cheese%2C_at_Burger_King_%282014.05.04%29.jpg",
+    credit: "Lombroso, CC BY-SA 3.0", page: "https://commons.wikimedia.org/wiki/File:WHOPPER_with_Cheese,_at_Burger_King_(2014.05.04).jpg", emoji: "🍔" },
+  { text: "Wie hoch war das höchste jemals versehentlich per Kartenzahlung bezahlte Trinkgeld?", answer: 1115000, unit: "CHF",
+    img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Swiss_Franc_Currency_-_Switzerland_Money.jpg/1280px-Swiss_Franc_Currency_-_Switzerland_Money.jpg",
+    credit: "Tony Webster, CC BY 2.0", page: "https://commons.wikimedia.org/wiki/File:Swiss_Franc_Currency_-_Switzerland_Money.jpg", emoji: "💸" },
+  { text: "Wie viele Teslas bestellte ein Deutscher versehentlich, weil er dachte, seine Onlinebestellung hätte nicht funktioniert?", answer: 28, unit: "",
+    img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Tesla_Model_3_%282023%29_Autofr%C3%BChling_Ulm_IMG_9282.jpg/1280px-Tesla_Model_3_%282023%29_Autofr%C3%BChling_Ulm_IMG_9282.jpg",
+    credit: "Alexander-93, CC BY-SA 4.0", page: "https://commons.wikimedia.org/wiki/File:Tesla_Model_3_(2023)_Autofr%C3%BChling_Ulm_IMG_9282.jpg", emoji: "🚗", tiles: 28 },
+  { text: "Wie viel bezahlte die amerikanische Luftwaffe 2018 für eine beheizbare Kaffeetasse?", answer: 1280, unit: "USD",
+    img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Coffee_steaming_in_a_mug.jpg/1280px-Coffee_steaming_in_a_mug.jpg",
+    credit: "PedanticNarrativeController, CC0", page: "https://commons.wikimedia.org/wiki/File:Coffee_steaming_in_a_mug.jpg", emoji: "☕" },
+  { text: "Wie viele Führerscheinprüfungen absolvierte die Frau mit den meisten Prüfungsversuchen, bis sie ihren Führerschein erhielt?", answer: 960, unit: "",
+    img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Nokcheon_Driving_School_using_Hyundai_Venue.jpg/1280px-Nokcheon_Driving_School_using_Hyundai_Venue.jpg",
+    credit: "Ox1997cow, CC BY-SA 3.0", page: "https://commons.wikimedia.org/wiki/File:Nokcheon_Driving_School_using_Hyundai_Venue.jpg", emoji: "🚦",
+    caption: "Fahrschulauto in Südkorea, dem Land der Rekordhalterin" },
+  { text: "Wie viele Kilometer legte der Personenwagen mit der weltweit höchsten dokumentierten Laufleistung bis zu seinem Rekordeintrag 2013 zurück?", answer: 4828032, unit: "km",
+    img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/WOV24_10_-_Volvo_P1800.jpg/1280px-WOV24_10_-_Volvo_P1800.jpg",
+    credit: "Herranderssvensson, CC0", page: "https://commons.wikimedia.org/wiki/File:WOV24_10_-_Volvo_P1800.jpg", emoji: "🚙",
+    caption: "Das Original: Irv Gordons Volvo P1800 von 1966" },
+  { text: "Wie viele Buchstaben hat der längste Vorname der Welt?", answer: 1019, unit: "",
+    longname: LONGEST_NAME },
+  { text: "Wie viele Kinder brachte die Frau mit den meisten Kindern der Welt zur Welt?", answer: 69, unit: "",
+    img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Many_matryoshka_dolls.jpg/1280px-Many_matryoshka_dolls.jpg",
+    credit: "LR0725, CC BY-SA 4.0", page: "https://commons.wikimedia.org/wiki/File:Many_matryoshka_dolls.jpg", emoji: "🪆",
+    caption: "Matrjoschkas, denn die Rekordmutter lebte in Russland" },
+  { text: "Wie viele Kinder weltweit glauben an den Weihnachtsmann?", answer: 400000000, unit: "",
+    img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Jonathan_G_Meath_portrays_Santa_Claus.jpg/1280px-Jonathan_G_Meath_portrays_Santa_Claus.jpg",
+    credit: "Jonathan Meath, CC BY-SA 2.5", page: "https://commons.wikimedia.org/wiki/File:Jonathan_G_Meath_portrays_Santa_Claus.jpg", emoji: "🎅" },
 ];
 
 const PREFIX = "guessit-v1-";          // must match play.html
-const LS_Q = "guessit-questions", LS_SEC = "guessit-seconds", LS_GAME = "guessit-game";
+const LS_SEC = "guessit-seconds", LS_GAME = "guessit-game";
 const GRACE_MS = 800;                   // late answers still accepted after timer hits 0
 
 const $ = s => document.querySelector(s);
-function parseNum(s){
-  if (typeof s === "number") return s;
-  const t = String(s ?? "").trim().replace(/[\s'’`_]/g, "").replace(",", ".");
-  if (t === "" || t === "-" || t === ".") return NaN;
-  return Number(t);
-}
 function fmt(n){ return Number.isFinite(n) ? n.toLocaleString("de-CH", { maximumFractionDigits: 4 }) : "–"; }
+function answerText(q){ return fmt(q.answer) + (q.unit ? " " + q.unit : ""); }
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function randomCode(){
   const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = "";
@@ -261,11 +318,8 @@ function randomCode(){
   return s;
 }
 
-/* ---------------- questions (setup) ---------------- */
-let questions = null;
-try { questions = JSON.parse(localStorage.getItem(LS_Q)); } catch (e) {}
-if (!Array.isArray(questions) || !questions.length) questions = DEFAULT_QUESTIONS.map(q => ({ ...q }));
-function saveQuestions(){ localStorage.setItem(LS_Q, JSON.stringify(questions)); }
+/* ---------------- setup ---------------- */
+localStorage.removeItem("guessit-questions");   // left over from the old question editor
 
 // questions are always hidden when the page opens, so nothing is spoiled on the projector
 function showQuestions(on){
@@ -276,40 +330,15 @@ $("#toggleQ").onclick = () => showQuestions($("#qEditor").classList.contains("hi
 
 function renderQList(){
   const el = $("#qList"); el.innerHTML = "";
-  $("#qCount").textContent = questions.length;
-  questions.forEach((q, i) => {
+  $("#qCount").textContent = QUESTIONS.length;
+  QUESTIONS.forEach((q, i) => {
     const row = document.createElement("div"); row.className = "qrow";
-    row.innerHTML = `<span class="qi">${i + 1}</span>
-      <input class="qt" placeholder="Question">
-      <input class="qa" placeholder="Answer" inputmode="decimal">
-      <input class="qu" placeholder="Unit">
-      <button class="iconbtn up" title="Move up">↑</button>
-      <button class="iconbtn del" title="Delete">✕</button>`;
-    const qt = row.querySelector(".qt"), qa = row.querySelector(".qa"), qu = row.querySelector(".qu");
-    qt.value = q.text || ""; qa.value = q.answer ?? ""; qu.value = q.unit || "";
-    qt.oninput = () => { q.text = qt.value; qt.classList.remove("bad"); saveQuestions(); };
-    qa.oninput = () => { q.answer = qa.value; qa.classList.remove("bad"); saveQuestions(); };
-    qu.oninput = () => { q.unit = qu.value; saveQuestions(); };
-    row.querySelector(".up").onclick = () => {
-      if (i === 0) return;
-      [questions[i - 1], questions[i]] = [questions[i], questions[i - 1]];
-      saveQuestions(); renderQList();
-    };
-    row.querySelector(".del").onclick = () => {
-      if ((q.text || "").trim() && !confirm("Delete this question?")) return;
-      questions.splice(i, 1); saveQuestions(); renderQList();
-    };
+    row.innerHTML = `<span class="qi">${i + 1}</span><span class="qt">${esc(q.text)}</span>
+      <span class="qa">${esc(answerText(q))}</span><button class="btn small blue qs">View slide</button>`;
+    row.querySelector(".qs").onclick = () => openPreview(i);
     el.appendChild(row);
   });
 }
-$("#addQ").onclick = () => {
-  questions.push({ text: "", answer: "", unit: "" }); saveQuestions(); renderQList();
-  const inputs = document.querySelectorAll("#qList .qt"); inputs[inputs.length - 1].focus();
-};
-$("#resetQ").onclick = () => {
-  if (!confirm("Replace your list with the example questions?")) return;
-  questions = DEFAULT_QUESTIONS.map(q => ({ ...q })); saveQuestions(); renderQList();
-};
 $("#secInput").value = localStorage.getItem(LS_SEC) || 30;
 $("#secInput").onchange = () => localStorage.setItem(LS_SEC, $("#secInput").value);
 if (location.protocol === "file:") $("#fileWarn").classList.remove("hidden");
@@ -323,27 +352,93 @@ const conns = {};     // playerId -> DataConnection
 function save(){ if (game) localStorage.setItem(LS_GAME, JSON.stringify(game)); }
 
 function show(name){
-  document.querySelectorAll(".screen").forEach(s => s.classList.add("hidden"));
+  document.querySelectorAll(".screen, #screen-slide").forEach(s => s.classList.add("hidden"));
   $("#screen-" + name).classList.remove("hidden");
-  $("#topbar").classList.toggle("hidden", name === "setup");
+  $("#topbar").classList.toggle("hidden", name === "setup" || previewIndex >= 0);
+  document.body.classList.toggle("slide-on", name === "slide");
+  window.scrollTo(0, 0);
+}
+
+/* ---------------- answer slides ---------------- */
+let previewIndex = -1;          // >= 0 while looking at a slide from the setup screen
+
+function renderSlide(i){
+  const q = QUESTIONS[i], pic = $("#sPic");
+  $("#sText").textContent = q.text;
+  $("#sAnswer").textContent = answerText(q);
+  pic.innerHTML = "";
+  const add = (cls, tag = "div") => { const e = document.createElement(tag); e.className = cls; pic.appendChild(e); return e; };
+  if (q.longname) { add("longname").textContent = q.longname; return; }
+  const bg = `url("${q.img}")`;
+  if (q.tiles) {
+    const t = add("tiles");
+    for (let k = 0; k < q.tiles; k++) {
+      const d = document.createElement("div");
+      d.style.backgroundImage = bg; d.style.animationDelay = (k * 0.05) + "s";
+      t.appendChild(d);
+    }
+  } else {
+    add("blur").style.backgroundImage = bg;
+    const im = add("main", "img"); im.alt = ""; im.src = q.img;
+  }
+  if (q.caption) add("scap").textContent = q.caption;
+  const c = add("scredit", "a");
+  c.textContent = "Foto: " + q.credit; c.href = q.page; c.target = "_blank"; c.rel = "noopener";
+  // no internet or picture gone: show a big emoji instead
+  const test = new Image();
+  test.onerror = () => { if (pic.contains(c)) { pic.innerHTML = ""; add("emoji").textContent = q.emoji; } };
+  test.src = q.img;
+}
+// makes the 1000-letter name as big as possible while still fitting on the slide
+function fitName(){
+  const el = $("#sPic .longname"); if (!el) return;
+  let lo = 6, hi = 200;
+  while (hi - lo > 0.25) {
+    const mid = (lo + hi) / 2; el.style.fontSize = mid + "px";
+    if (el.scrollHeight <= el.clientHeight) lo = mid; else hi = mid;
+  }
+  el.style.fontSize = lo + "px";
+}
+window.addEventListener("resize", fitName);
+if (document.fonts) document.fonts.ready.then(fitName);
+
+function showSlide(i){ renderSlide(i); show("slide"); fitName(); }
+function gameSlide(){
+  $("#slideClose").classList.add("hidden");
+  $("#slideNext").textContent = "Show ranking →";
+  showSlide(game.qIndex);
+}
+function showRanking(){ game.view = "ranking"; save(); renderResults(true); show("results"); }
+
+function openPreview(i){
+  previewIndex = i;
+  $("#slideClose").classList.remove("hidden");
+  $("#slideNext").textContent = i + 1 < QUESTIONS.length ? "Next slide →" : "Done";
+  showSlide(i);
+}
+function closePreview(){ previewIndex = -1; show("setup"); }
+function slideForward(){
+  if (previewIndex < 0) showRanking();
+  else if (previewIndex + 1 < QUESTIONS.length) openPreview(previewIndex + 1);
+  else closePreview();
+}
+$("#slideNext").onclick = slideForward;
+$("#slideClose").onclick = closePreview;
+
+// load all pictures in advance so the slides appear instantly
+const preloaded = [];
+function preloadPictures(){
+  if (preloaded.length) return;
+  QUESTIONS.forEach(q => { if (q.img) { const im = new Image(); im.src = q.img; preloaded.push(im); } });
 }
 
 function newGame(){
-  const qs = questions.map(q => ({ text: (q.text || "").trim(), answer: parseNum(q.answer), unit: (q.unit || "").trim() }));
-  if (!qs.length) { alert("Add at least one question."); return; }
-  let firstBad = -1;
-  document.querySelectorAll("#qList .qrow").forEach((row, i) => {
-    const badT = !qs[i].text, badA = !Number.isFinite(qs[i].answer);
-    row.querySelector(".qt").classList.toggle("bad", badT);
-    row.querySelector(".qa").classList.toggle("bad", badA);
-    if ((badT || badA) && firstBad < 0) firstBad = i;
-  });
-  if (firstBad >= 0) { alert(`Question ${firstBad + 1} needs a text and a number as answer. Press "Show questions" to fix it.`); return; }
+  const qs = QUESTIONS.map(q => ({ text: q.text, answer: q.answer, unit: q.unit }));
   const sec = Math.max(5, Math.min(600, parseInt($("#secInput").value, 10) || 30));
   game = { room: randomCode(), phase: "lobby", qIndex: -1, seconds: sec, questions: qs,
            players: {}, answers: {}, banned: {}, deadline: 0 };
   save();
-  showQuestions(false);
+  showQuestions(false); preloadPictures();
   connect(); renderJoin(); renderPlayers(); show("lobby");
 }
 
@@ -539,8 +634,8 @@ function updateAnswered(){
 function closeQuestion(){
   if (game.phase !== "question") return;
   clearInterval(tick);
-  game.phase = "results"; save();
-  renderResults(true); show("results");
+  game.phase = "results"; game.view = "slide"; save();
+  gameSlide();
   Object.keys(conns).forEach(id => send(id, resultMsg(id)));
 }
 
@@ -570,7 +665,7 @@ function renderResults(anim){
   const qi = game.qIndex, q = game.questions[qi];
   $("#rNum").textContent = `Question ${qi + 1} of ${game.questions.length}`;
   $("#rText").textContent = q.text;
-  $("#rAnswer").textContent = fmt(q.answer) + (q.unit ? " " + q.unit : "");
+  $("#rAnswer").textContent = answerText(q);
   const all = Object.values(game.players);
   $("#stillIn").textContent = `${all.filter(p => !p.out).length} of ${all.length} still in.`;
   const rows = ranking(qi), el = $("#ranking");
@@ -639,12 +734,18 @@ $("#qrBtn").onclick = () => $("#qrOverlay").classList.remove("hidden");
 $("#closeQr").onclick = () => $("#qrOverlay").classList.add("hidden");
 $("#qrOverlay").onclick = e => { if (e.target.id === "qrOverlay") $("#qrOverlay").classList.add("hidden"); };
 
-// presenter clicker / arrow keys advance in lobby and results
+// presenter clicker / arrow keys advance in lobby, answer slide and results
 document.addEventListener("keydown", e => {
+  if (previewIndex >= 0) {
+    if (e.key === "ArrowRight" || e.key === "PageDown") slideForward();
+    else if ((e.key === "ArrowLeft" || e.key === "PageUp") && previewIndex > 0) openPreview(previewIndex - 1);
+    else if (e.key === "Escape") closePreview();
+    return;
+  }
   if (!game || e.target.tagName === "INPUT") return;
   if (e.key === "ArrowRight" || e.key === "PageDown") {
     if (game.phase === "lobby") $("#startGame").click();
-    else if (game.phase === "results") nextQuestion();
+    else if (game.phase === "results") { if (game.view === "slide") showRanking(); else nextQuestion(); }
   }
   if (e.key === "Escape") $("#qrOverlay").classList.add("hidden");
 });
@@ -656,7 +757,10 @@ window.addEventListener("beforeunload", e => {
 renderQList();
 let saved = null;
 try { saved = JSON.parse(localStorage.getItem(LS_GAME)); } catch (e) {}
-if (saved && saved.room && saved.phase && saved.phase !== "end") {
+// only offer to resume a game that was played with exactly these questions
+const sameQuestions = saved && Array.isArray(saved.questions) && saved.questions.length === QUESTIONS.length
+  && saved.questions.every((q, i) => q.text === QUESTIONS[i].text && q.answer === QUESTIONS[i].answer);
+if (sameQuestions && saved.room && saved.phase && saved.phase !== "end") {
   const b = $("#resumeBtn");
   b.textContent = `Resume game ${saved.room}` + (saved.qIndex >= 0 ? ` (question ${saved.qIndex + 1}/${saved.questions.length})` : "");
   b.classList.remove("hidden");
@@ -664,9 +768,10 @@ if (saved && saved.room && saved.phase && saved.phase !== "end") {
     game = saved;
     game.banned = game.banned || {};
     Object.values(game.players).forEach(p => p.online = false);
-    connect(); renderJoin(); renderPlayers();
+    preloadPictures(); connect(); renderJoin(); renderPlayers();
     if (game.phase === "lobby") show("lobby");
     else if (game.phase === "question") { renderQuestion(); show("question"); startTick(); }
+    else if (game.view === "slide") gameSlide();
     else { renderResults(false); show("results"); }
   };
 }
