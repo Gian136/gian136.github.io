@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wild West Loop 2027 · Denver → Black Hills → Yellowstone → Denver</title>
+<meta name="description" content="14-day overlanding road trip plan: Denver, Black Hills, Badlands, North Dakota, Montana, Cody, Yellowstone, Grand Teton.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Inter:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{
+  --ink:#1f1d1a; --ink2:#5b5650; --paper:#fbf6ee; --sand:#f1e6d3; --rust:#c2551f; --rust2:#e07b39;
+  --sky:#1a73e8; --pine:#2f6b3f; --line:#e6dccb; --card:#ffffff; --shadow:0 1px 2px rgba(60,40,20,.08),0 8px 24px rgba(60,40,20,.08);
+  --r:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--paper);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--rust)}
+img{max-width:100%}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+/* NAV */
+.nav{position:sticky;top:0;z-index:2000;background:rgba(251,246,238,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:18px;height:58px}
+.brand{font-family:Rye,serif;font-size:20px;color:var(--rust);text-decoration:none;white-space:nowrap}
+.nav ul{display:flex;gap:4px;list-style:none;margin:0 0 0 auto;padding:0;overflow-x:auto;scrollbar-width:none}
+.nav ul::-webkit-scrollbar{display:none}
+.nav a.l{display:block;padding:7px 12px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
+.nav a.l:hover{background:var(--sand)}
+
+/* HERO */
+.hero{position:relative;min-height:560px;overflow:hidden;color:#fff;display:flex;align-items:flex-end;background:#2a1a12}
+.hero svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.hero .photo{position:absolute;inset:0;background-size:cover;background-position:center 40%;opacity:0;transition:opacity 1.6s ease}
+.hero .photo.on{opacity:1}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,10,5,.15) 0%,rgba(20,10,5,.25) 45%,rgba(20,10,5,.82) 100%)}
+.hero .inner{position:relative;padding:120px 20px 46px;width:100%}
+.kicker{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);padding:6px 12px;border-radius:999px;font-weight:600;font-size:13px;letter-spacing:.02em}
+.hero h1{font-family:Rye,serif;font-weight:400;font-size:clamp(40px,7vw,86px);line-height:1;margin:16px 0 10px;text-shadow:0 3px 18px rgba(0,0,0,.35)}
+.hero p.lead{font-size:clamp(16px,2vw,20px);max-width:720px;margin:0 0 26px;opacity:.95}
+.route-line{font-weight:600;letter-spacing:.01em;opacity:.95;margin:0 0 26px;font-size:15px}
+.route-line span{opacity:.6;margin:0 6px}
+.stats{display:flex;flex-wrap:wrap;gap:12px}
+.stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px);border-radius:14px;padding:12px 16px;min-width:120px}
+.stat b{display:block;font-size:26px;line-height:1.1}
+.stat small{opacity:.8;font-size:12.5px;font-weight:500}
+.count{margin-top:22px;font-size:14px;opacity:.9}
+.count b{font-variant-numeric:tabular-nums}
+
+section{padding:70px 0;scroll-margin-top:58px}
+#maps{scroll-margin-top:58px}
+.sh{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:26px;flex-wrap:wrap}
+.sh h2{font-family:Rye,serif;font-weight:400;font-size:clamp(28px,4vw,40px);margin:0;line-height:1.1;color:var(--ink)}
+.sh p{margin:6px 0 0;color:var(--ink2);max-width:640px}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--rust)}
+
+/* ========== GOOGLE-MAPS-LIKE ========== */
+#maps{padding:0;background:#e8eaed}
+.gm{position:relative;height:min(86vh,820px);min-height:560px;font-family:Roboto,Arial,sans-serif;color:#202124}
+#map{position:absolute;inset:0;background:#e5e3df}
+.gm-panel{position:absolute;z-index:1000;top:12px;left:12px;bottom:12px;width:408px;background:#fff;border-radius:12px;box-shadow:0 2px 6px rgba(60,64,67,.3),0 6px 20px rgba(60,64,67,.15);display:flex;flex-direction:column;overflow:hidden}
+.gm-search{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #e8eaed}
+.gm-search .menu{width:22px;height:22px;flex:none;display:grid;place-items:center;color:#5f6368}
+.gm-search .q{flex:1;font-size:15px;color:#202124;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gm-search .q small{color:#70757a}
+.gm-search .ic{color:#1a73e8;flex:none}
+.gm-tabs{display:flex;gap:6px;padding:10px 14px 8px;border-bottom:1px solid #e8eaed;overflow-x:auto;scrollbar-width:none}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid #dadce0;border-radius:999px;background:#fff;font:500 13px Roboto,sans-serif;color:#3c4043;cursor:pointer;white-space:nowrap;transition:.15s}
+.chip:hover{background:#f1f3f4}
+.chip.on{background:#e8f0fe;border-color:#e8f0fe;color:#1967d2}
+.chip.winter.on{background:#e3f2fd;color:#0b57d0}
+.gm-body{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.gm-body::-webkit-scrollbar{width:8px}.gm-body::-webkit-scrollbar-thumb{background:#dadce0;border-radius:8px}
+.ov-head{padding:16px 18px 6px}
+.ov-head .big{font-size:22px;color:#188038;font-weight:500}
+.ov-head .big span{color:#70757a;font-size:15px}
+.ov-head .via{color:#70757a;font-size:13.5px;margin-top:2px}
+.ov-note{margin:8px 18px 4px;padding:9px 12px;background:#fef7e0;border-radius:8px;font-size:12.5px;color:#5f4b00}
+.ov-note.snow{background:#e8f0fe;color:#174ea6}
+.steps{list-style:none;margin:6px 0 14px;padding:0}
+.step{display:flex;gap:14px;padding:12px 18px;cursor:pointer;border-top:1px solid #f1f3f4;align-items:flex-start}
+.step:hover{background:#f8f9fa}
+.step .dot{flex:none;width:28px;height:28px;border-radius:50%;background:#1a73e8;color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;margin-top:2px;box-shadow:0 0 0 3px #fff,0 0 0 4px #c6dafc}
+.step .t{font-weight:500;font-size:14.5px;color:#202124}
+.step .s{font-size:12.5px;color:#70757a}
+.step .meta{margin-left:auto;text-align:right;font-size:12.5px;color:#188038;white-space:nowrap;padding-left:8px}
+.step .meta small{display:block;color:#70757a}
+.loadbar{display:flex;align-items:center;gap:8px;font-size:12px;color:#5f6368;padding:6px 18px}
+.loadbar i{flex:1;height:3px;background:#e8eaed;border-radius:3px;overflow:hidden;position:relative}
+.loadbar i b{position:absolute;left:0;top:0;bottom:0;background:#1a73e8;width:0;transition:width .3s}
+
+/* place card */
+.pc-photo{position:relative;height:230px;background:#e8eaed;overflow:hidden}
+.pc-photo .slides{display:flex;height:100%;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.pc-photo .slides img{flex:none;width:100%;height:100%;object-fit:cover;display:block}
+.pc-photo .ph-empty{height:100%;display:grid;place-items:center;color:#9aa0a6;font-size:13px;background:linear-gradient(135deg,#f1e6d3,#e3d3b8)}
+.pc-photo .nav-b{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:pointer;font-size:18px;line-height:1;display:grid;place-items:center}
+.pc-photo .nav-b.p{left:10px}.pc-photo .nav-b.n{right:10px}
+.pc-photo .cnt{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:3px 8px;border-radius:999px}
+.pc-photo .cred{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.5);color:#fff;font-size:10.5px;padding:2px 7px;border-radius:999px;text-decoration:none}
+.pc-back{position:absolute;top:10px;left:10px;z-index:3;width:36px;height:36px;border-radius:50%;border:0;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:pointer;font-size:18px;display:grid;place-items:center}
+.pc-main{padding:16px 18px 6px}
+.pc-main h3{margin:0;font:400 22px Roboto,sans-serif;color:#202124}
+.pc-main .sub{color:#70757a;font-size:14px;margin-top:2px}
+.pc-actions{display:flex;gap:6px;justify-content:space-around;padding:10px 8px 14px;border-bottom:1px solid #e8eaed}
+.pc-act{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;cursor:pointer;color:#1a73e8;font:500 12px Roboto,sans-serif;text-decoration:none;min-width:64px}
+.pc-act i{width:40px;height:40px;border-radius:50%;border:1px solid #dadce0;display:grid;place-items:center;font-style:normal;font-size:17px}
+.pc-act.primary i{background:#1a73e8;border-color:#1a73e8;color:#fff}
+.pc-row{display:flex;gap:14px;padding:11px 18px;font-size:14px;color:#3c4043;align-items:flex-start}
+.pc-row .ri{width:22px;flex:none;text-align:center;color:#1a73e8}
+.pc-plan{padding:4px 18px 10px}
+.pc-plan .pp{display:grid;grid-template-columns:86px 1fr;gap:10px;padding:8px 0;border-bottom:1px dashed #e8eaed;font-size:13.5px}
+.pc-plan .pp b{color:#1967d2;font-weight:500}
+.pc-pois{display:flex;gap:10px;overflow-x:auto;padding:6px 18px 18px;scrollbar-width:thin}
+.pc-poi{flex:none;width:140px;cursor:pointer;border-radius:10px;overflow:hidden;border:1px solid #e8eaed;background:#fff}
+.pc-poi .im{height:86px;background:#e8eaed center/cover}
+.pc-poi div.n{padding:6px 8px;font-size:12.5px;font-weight:500;line-height:1.3}
+.sec-t{padding:12px 18px 2px;font:500 15px Roboto,sans-serif}
+
+/* floating controls */
+.gm-float{position:absolute;z-index:1000;display:flex;gap:8px}
+.gm-top{top:12px;left:432px;right:12px;flex-wrap:wrap}
+.fbtn{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;background:#fff;border:0;border-radius:999px;box-shadow:0 1px 4px rgba(60,64,67,.3);font:500 13.5px Roboto,sans-serif;color:#3c4043;cursor:pointer;white-space:nowrap}
+.fbtn:hover{background:#f8f9fa}
+.fbtn.on{background:#1a73e8;color:#fff}
+.layers{position:absolute;z-index:1000;left:432px;bottom:24px;display:flex;gap:8px;align-items:flex-end}
+.lay{width:74px;height:74px;border-radius:10px;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35);cursor:pointer;background:#ccc center/cover;position:relative;overflow:hidden;padding:0}
+.lay span{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.65));color:#fff;font:500 11.5px Roboto,sans-serif;padding:14px 4px 4px;text-align:center}
+.lay.on{border-color:#1a73e8}
+.lay-map{background:linear-gradient(135deg,#f2efe9 0 40%,#aadaff 40% 55%,#c8e6c9 55%)}
+.lay-sat{background:linear-gradient(135deg,#3d5a3a,#6b7a4f 40%,#8a7d5a 60%,#3b4a5a)}
+.lay-ter{background:linear-gradient(135deg,#e7dfc9,#c9d9b0 45%,#b9a88a 70%,#f4f1e8)}
+.player{position:absolute;z-index:1000;left:50%;bottom:24px;transform:translateX(calc(-50% + 210px));background:#fff;border-radius:999px;box-shadow:0 2px 8px rgba(60,64,67,.35);display:flex;align-items:center;gap:10px;padding:6px 8px 6px 6px;font:500 13px Roboto,sans-serif}
+.player button{border:0;background:#1a73e8;color:#fff;width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:15px}
+.player button.sec{background:#f1f3f4;color:#3c4043;width:auto;padding:0 12px;border-radius:999px;font:500 12.5px Roboto,sans-serif}
+.player .pl-info{min-width:150px;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#3c4043}
+.player .bar{width:120px;height:4px;background:#e8eaed;border-radius:4px;overflow:hidden}
+.player .bar b{display:block;height:100%;width:0;background:#1a73e8}
+.winter-banner{position:absolute;z-index:999;top:60px;left:432px;max-width:520px;background:rgba(11,87,208,.95);color:#fff;border-radius:12px;padding:12px 16px;font:400 13.5px/1.45 Roboto,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);display:none}
+.winter .winter-banner{display:block}
+.winter #map .leaflet-tile-pane{filter:saturate(.25) brightness(1.12) contrast(.95) hue-rotate(170deg)}
+.snow{position:absolute;inset:0;z-index:600;pointer-events:none;display:none;overflow:hidden}
+.winter .snow{display:block}
+.snow i{position:absolute;top:-10px;width:6px;height:6px;background:#fff;border-radius:50%;opacity:.85;animation:fall linear infinite;box-shadow:0 0 4px rgba(255,255,255,.8)}
+@keyframes fall{to{transform:translate3d(30px,900px,0)}}
+
+/* Leaflet markers */
+.pin{width:30px;height:40px;position:relative}
+.pin .pb{position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#ea4335;box-shadow:0 2px 4px rgba(0,0,0,.35);border:2px solid rgba(0,0,0,.15)}
+.pin .pe{position:absolute;left:0;top:0;width:30px;height:30px;display:grid;place-items:center;font-size:15px}
+.cat-park .pb{background:#34a853}.cat-track .pb{background:#e8710a}.cat-sight .pb{background:#ea4335}.cat-town .pb{background:#9334e6}.cat-drive .pb{background:#12a4af}.cat-camp .pb{background:#8d6e63}
+.daymk{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid #1a73e8;color:#1a73e8;font:700 12px Roboto,sans-serif;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.daymk.start{background:#188038;border-color:#fff;color:#fff;width:34px;height:34px;font-size:15px}
+.closemk{font-size:20px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+.jeep{font-size:28px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));transform:scaleX(-1)}
+.leaflet-tooltip.gt{background:#fff;border:0;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.25);font:500 12.5px Roboto,sans-serif;color:#202124;padding:6px 10px}
+.leaflet-tooltip.gt.red{color:#b3261e}
+.leaflet-container{font-family:Roboto,sans-serif}
+
+/* ========== PLANNER ========== */
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.dc{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;cursor:pointer;transition:transform .2s, box-shadow .2s;display:flex;flex-direction:column;border:1px solid transparent}
+.dc:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(60,40,20,.08),0 16px 32px rgba(60,40,20,.14)}
+.dc .top{height:120px;background:linear-gradient(135deg,var(--rust),#7a2e10) center/cover;position:relative}
+.dc .top .num{position:absolute;left:14px;top:12px;background:rgba(255,255,255,.95);color:var(--ink);border-radius:10px;padding:4px 10px;font-weight:800;font-size:13px}
+.dc .top .date{position:absolute;right:14px;top:12px;background:rgba(0,0,0,.55);color:#fff;border-radius:10px;padding:4px 10px;font-weight:600;font-size:12px}
+.dc .bd{padding:14px 16px 16px;flex:1;display:flex;flex-direction:column}
+.dc h3{margin:0 0 4px;font-size:17px;line-height:1.3}
+.dc .sub{color:var(--ink2);font-size:13.5px;flex:1}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tag{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--sand);color:#6d4a26}
+.tag.g{background:#e6f4ea;color:#137333}
+/* modal */
+.modal{position:fixed;inset:0;z-index:5000;background:rgba(25,15,8,.55);display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px)}
+.modal.on{display:flex}
+.mbox{background:#fff;border-radius:20px;max-width:860px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.35);position:relative;animation:pop .25s ease}
+@keyframes pop{from{transform:translateY(16px) scale(.98);opacity:0}}
+.mbox .gal{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:150px 150px;gap:4px;background:#eee}
+.mbox .gal div{background:#e9e1d4 center/cover;position:relative}
+.mbox .gal div:first-child{grid-row:span 2}
+.mbox .gal div a{position:absolute;inset:0}
+.mclose{position:absolute;top:12px;right:12px;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;font-size:18px}
+.mbody{padding:22px 26px 26px}
+.mbody h3{font-family:Rye,serif;font-weight:400;font-size:30px;margin:4px 0 6px;line-height:1.15}
+.mmeta{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+.tl{border-left:3px solid var(--sand);margin:0 0 18px 8px;padding-left:18px}
+.tl .it{position:relative;padding:4px 0 14px}
+.tl .it:before{content:"";position:absolute;left:-26px;top:9px;width:13px;height:13px;border-radius:50%;background:var(--rust);box-shadow:0 0 0 3px #fff}
+.tl .it b{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--rust)}
+.mrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
+.box b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin-bottom:2px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:0;font:600 14px Inter,sans-serif;cursor:pointer;text-decoration:none;background:var(--rust);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.blue{background:#1a73e8}
+.btn:hover{filter:brightness(1.06)}
+.mnav{display:flex;justify-content:space-between;margin-top:18px}
+
+/* TRACKS */
+.tracks{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.tc{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.tc .im{height:160px;background:linear-gradient(135deg,#e9d8bd,#d9b98f) center/cover;display:grid;place-items:center;font-size:44px}
+.tc .bd{padding:16px}
+.tc h3{margin:0 0 6px;font-size:18px}
+.lvl{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#6d4a26;margin-bottom:8px}
+.lvl .seg{display:flex;gap:3px}
+.lvl .seg i{width:16px;height:6px;border-radius:3px;background:#eadfcd}
+.lvl .seg i.f{background:var(--rust2)}
+.tc ul{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--ink2)}
+.warn{background:#fff4e5;border:1px solid #ffd8a8;border-radius:var(--r);padding:16px 18px;margin-top:20px;font-size:14.5px}
+.warn b{color:#a14b0b}
+
+/* VEHICLES */
+.host{display:flex;gap:18px;align-items:center;background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:18px 20px;margin-bottom:20px;flex-wrap:wrap}
+.host .av{width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,var(--rust2),var(--rust));color:#fff;display:grid;place-items:center;font:400 26px Rye,serif;flex:none}
+.host h3{margin:0;font-size:19px}
+.host p{margin:2px 0 0;color:var(--ink2);font-size:14px}
+.host .btns{margin-left:auto}
+.cars{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px}
+.car{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.car .carousel{position:relative;height:270px;background:#ddd;overflow:hidden}
+.car .carousel .slides{display:flex;height:100%;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.car .carousel img{flex:none;width:100%;height:100%;object-fit:cover}
+.car .carousel .dots{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:6px}
+.car .carousel .dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.55);cursor:pointer}
+.car .carousel .dots i.on{background:#fff}
+.car .carousel .nav-b{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.9);cursor:pointer;font-size:18px}
+.car .carousel .nav-b.p{left:10px}.car .carousel .nav-b.n{right:10px}
+.car .badge{position:absolute;top:12px;left:12px;background:var(--rust);color:#fff;font-weight:700;font-size:12px;padding:5px 10px;border-radius:999px}
+.car .bd{padding:18px 20px 20px}
+.car h3{margin:0;font-size:21px}
+.car .price{font-size:14px;color:var(--ink2);margin:4px 0 12px}
+.car .price b{font-size:22px;color:var(--ink)}
+.spec{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 14px}
+.spec div{background:var(--paper);border-radius:10px;padding:8px 10px;font-size:13px}
+.spec div b{display:block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink2)}
+.car p.d{font-size:14px;color:var(--ink2);margin:0 0 14px}
+.alt{display:flex;gap:16px;align-items:center;background:#fff;border-radius:var(--r);box-shadow:var(--shadow);margin-top:20px;overflow:hidden;flex-wrap:wrap}
+.alt img{width:240px;height:160px;object-fit:cover;flex:none}
+.alt .bd{padding:14px 18px;flex:1;min-width:240px}
+.mile{margin-top:24px;background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:20px}
+.mile table{width:100%;border-collapse:collapse;font-size:14.5px}
+.mile td{padding:9px 6px;border-bottom:1px solid var(--line)}
+.mile td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.mile input[type=range]{width:100%;accent-color:var(--rust)}
+
+/* CHECKLIST */
+.ck-top{display:flex;gap:20px;align-items:center;background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:18px 22px;margin-bottom:20px;flex-wrap:wrap}
+.ring{width:84px;height:84px;flex:none;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:19px}
+.ck-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px}
+.ckg{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:6px 0 8px}
+.ckg h3{margin:0;padding:14px 18px 8px;font-size:16px;display:flex;align-items:center;gap:8px}
+.ck{display:flex;gap:12px;padding:10px 18px;border-top:1px solid #f3ece0;align-items:flex-start}
+.ck input{appearance:none;width:22px;height:22px;border:2px solid #cbbba3;border-radius:7px;flex:none;margin-top:1px;cursor:pointer;display:grid;place-items:center;transition:.15s}
+.ck input:checked{background:var(--pine);border-color:var(--pine)}
+.ck input:checked:after{content:"✓";color:#fff;font-weight:800;font-size:14px}
+.ck .tx{flex:1;font-size:14.5px}
+.ck .tx b{font-weight:600}
+.ck.done .tx b{text-decoration:line-through;color:#8a8075}
+.ck .tx small{display:block;color:var(--ink2);font-size:13px;margin-top:2px}
+.ck .tx .when{display:inline-block;font-size:11px;font-weight:700;background:var(--sand);color:#6d4a26;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:1px}
+.ck details{margin-top:4px;font-size:13px;color:var(--ink2)}
+.ck details summary{cursor:pointer;color:var(--rust);font-weight:600}
+.ck details ol{margin:6px 0 0;padding-left:18px}
+
+/* BUDGET */
+.budget{display:grid;grid-template-columns:1.1fr 1fr;gap:20px}
+.bin,.bout{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:20px 22px}
+.bin label{display:grid;grid-template-columns:1fr 110px;gap:10px;align-items:center;font-size:14px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.bin input{width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;font:600 14px Inter,sans-serif;text-align:right;background:var(--paper)}
+.bout .pp{font-family:Rye,serif;font-size:46px;color:var(--rust);line-height:1}
+.bout table{width:100%;border-collapse:collapse;font-size:14px;margin-top:14px}
+.bout td{padding:7px 0;border-bottom:1px solid var(--line)}
+.bout td:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.bar2{display:flex;height:12px;border-radius:8px;overflow:hidden;margin:14px 0 4px}
+
+footer{background:#2a1a12;color:#e9dccb;padding:46px 0;font-size:14px}
+footer a{color:#ffb98a}
+footer .cols{display:grid;grid-template-columns:2fr 1fr;gap:30px}
+footer h4{font-family:Rye,serif;font-weight:400;font-size:22px;margin:0 0 8px;color:#fff}
+
+@media (max-width:860px){
+  .gm{height:auto;min-height:0}
+  #map{position:relative;height:62vh}
+  .gm-panel{position:relative;top:0;left:0;bottom:auto;width:auto;border-radius:0;max-height:none;box-shadow:none}
+  .gm-body{max-height:none}
+  .gm-top{left:12px;right:12px;top:12px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .gm-top::-webkit-scrollbar{display:none}
+  .fbtn{padding:7px 11px;font-size:12.5px}
+  .layers{left:12px;bottom:auto;top:calc(62vh - 70px)}
+  .player{left:50%;transform:translateX(-50%);bottom:auto;top:calc(62vh - 128px)}
+  .player .bar{display:none}
+  .winter-banner{left:12px;right:12px;top:60px}
+  .budget{grid-template-columns:1fr}
+  .mrow{grid-template-columns:1fr}
+  .mbox .gal{grid-template-rows:110px 110px}
+  footer .cols{grid-template-columns:1fr}
+  .layers .lay{width:52px;height:52px}
+  .lay span{font-size:10px;padding:10px 2px 3px}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="#top">Wild West Loop ’27</a>
+  <ul>
+    <li><a class="l" href="#maps">🗺️ Map</a></li>
+    <li><a class="l" href="#days">📅 Day plan</a></li>
+    <li><a class="l" href="#tracks">🛞 Tracks</a></li>
+    <li><a class="l" href="#rigs">🚙 Jeeps</a></li>
+    <li><a class="l" href="#todo">✅ Checklist</a></li>
+    <li><a class="l" href="#budget">💵 Budget</a></li>
+  </ul>
+</div></nav>
+
+<header class="hero" id="top">
+  <svg class="bg" viewBox="0 0 1440 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1b3d"/><stop offset=".45" stop-color="#c2551f"/><stop offset=".75" stop-color="#f4a259"/><stop offset="1" stop-color="#f7d08a"/></linearGradient>
+    </defs>
+    <rect width="1440" height="600" fill="url(#sk)"/>
+    <circle cx="1040" cy="330" r="70" fill="#ffe2a8" opacity=".9"/>
+    <path d="M0 380 L120 300 L210 350 L330 230 L440 330 L560 250 L690 340 L820 210 L930 310 L1060 240 L1180 330 L1300 260 L1440 320 V600 H0Z" fill="#7a3a24" opacity=".75"/>
+    <path d="M0 450 L160 360 L280 420 L400 340 L520 430 L660 350 L790 440 L930 360 L1080 440 L1220 370 L1440 430 V600 H0Z" fill="#4e2417"/>
+    <path d="M0 520 C200 480 380 540 600 500 C820 460 1000 530 1200 495 C1320 475 1400 490 1440 500 V600 H0Z" fill="#2a1a12"/>
+  </svg>
+  <div class="photo" id="heroPhoto"></div>
+  <div class="shade"></div>
+  <div class="inner"><div class="wrap">
+    <span class="kicker">🤠 September 2027 · overlanding with friends</span>
+    <h1>Wild West Loop</h1>
+    <p class="lead">Two lifted Jeep Gladiators, 14 days, six states. Forest tracks in the Black Hills, badlands, cowboy towns, the Beartooth Pass and Yellowstone, round trip from Denver.</p>
+    <p class="route-line">Denver<span>→</span>Rocky Mountain NP<span>→</span>Nebraska<span>→</span>Black Hills<span>→</span>Badlands<span>→</span>North Dakota<span>→</span>Montana<span>→</span>Cody<span>→</span>Yellowstone<span>→</span>Grand Teton<span>→</span>Denver</p>
+    <div class="stats">
+      <div class="stat"><b>14</b><small>days</small></div>
+      <div class="stat"><b id="statKm">~4,200</b><small>km on the road</small></div>
+      <div class="stat"><b>6</b><small>states</small></div>
+      <div class="stat"><b>5</b><small>national parks</small></div>
+      <div class="stat"><b>7</b><small>gravel &amp; forest tracks</small></div>
+      <div class="stat"><b>2</b><small>Jeep Gladiators</small></div>
+    </div>
+    <div class="count" id="countdown"></div>
+  </div></div>
+</header>
+
+<!-- ============ MAPS ============ -->
+<section id="maps">
+  <div class="gm" id="gm">
+    <div id="map" aria-label="Interactive route map"></div>
+    <div class="snow" id="snow"></div>
+
+    <aside class="gm-panel">
+      <div class="gm-search">
+        <span class="menu">☰</span>
+        <div class="q">Denver → Black Hills → Yellowstone → Denver <small>· 14 stops</small></div>
+        <svg class="ic" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M21.71 11.29l-9-9a1 1 0 0 0-1.42 0l-9 9a1 1 0 0 0 0 1.42l9 9a1 1 0 0 0 1.42 0l9-9a1 1 0 0 0 0-1.42zM14 14.5V12h-4v3H8v-4a1 1 0 0 1 1-1h5V7.5l3.5 3.5-3.5 3.5z"/></svg>
+      </div>
+      <div class="gm-tabs">
+        <button class="chip on" id="chipSummer">☀️ Summer roads (Sept 2027)</button>
+        <button class="chip winter" id="chipWinter">❄️ Today (winter)</button>
+        <button class="chip" id="chipPois">📍 Stops</button>
+      </div>
+      <div class="gm-body" id="panel"></div>
+    </aside>
+
+    <div class="gm-float gm-top">
+      <button class="fbtn" data-cat="park">🌲 Parks</button>
+      <button class="fbtn" data-cat="track">🛞 Tracks</button>
+      <button class="fbtn" data-cat="sight">📸 Sights</button>
+      <button class="fbtn" data-cat="town">🤠 Towns</button>
+      <button class="fbtn" data-cat="drive">🛣️ Scenic drives</button>
+    </div>
+    <div class="winter-banner"><b>❄️ This is why Google Maps looks different right now.</b><br>In winter the red roads are closed: Beartooth Highway, Chief Joseph Byway, Trail Ridge &amp; Old Fall River Road, Needles Highway and almost all of Yellowstone. Our September route uses all of them.</div>
+
+    <div class="layers">
+      <button class="lay lay-map on" data-l="map"><span>Map</span></button>
+      <button class="lay lay-sat" data-l="sat"><span>Satellite</span></button>
+      <button class="lay lay-ter" data-l="ter"><span>Terrain</span></button>
+    </div>
+
+    <div class="player" id="player">
+      <button id="playBtn" title="Drive the route">▶</button>
+      <div class="pl-info" id="plInfo">Drive the whole trip</div>
+      <div class="bar"><b id="plBar"></b></div>
+      <button class="sec" id="speedBtn">1×</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DAYS ============ -->
+<section id="days"><div class="wrap">
+  <div class="sh"><div><div class="eyebrow">Day by day</div><h2>The 14-day plan</h2><p>Click a day for the detailed plan with photos, or jump straight to it on the map. Drive times are planning budgets including stops and detours.</p></div></div>
+  <div class="days" id="dayGrid"></div>
+</div></section>
+
+<!-- ============ TRACKS ============ -->
+<section id="tracks" style="background:var(--sand)"><div class="wrap">
+  <div class="sh"><div><div class="eyebrow">Off the pavement</div><h2>The actual tracks</h2><p>Gravel and forest roads to check first for the Gladiators, rated on our L0–L6 scale. The Black Hills are the main off-road destination.</p></div></div>
+  <div class="tracks" id="trackGrid"></div>
+  <div class="warn"><b>⚠️ Important restrictions.</b> The Black Hills National Forest separates normal forest roads from designated motorized trails. Many trails are limited to vehicles 50 or 62 inches wide (not full-size pickups) and need a separate permit. Stick to roads on the official Motor Vehicle Use Map.<br><br>
+  Resources: <a href="https://www.blackhillsbadlands.com/motorized-trail-permits/black-hills-forest-service-mvum-maps/" target="_blank" rel="noopener">Black Hills MVUM maps</a> · <a href="https://blackhillsparks.org/ohv-atv-permits-for-black-hills-national-forest/" target="_blank" rel="noopener">Motorized trail permits</a> · <a href="https://www.trailsoffroad.com/" target="_blank" rel="noopener">Trails Offroad</a> · <a href="https://www.onxmaps.com/offroad/app" target="_blank" rel="noopener">onX Offroad</a></div>
+</div></section>
+
+<!-- ============ VEHICLES ============ -->
+<section id="rigs"><div class="wrap">
+  <div class="sh"><div><div class="eyebrow">Our rigs</div><h2>Jimmy’s Gladiators</h2><p>Two lifted Jeep Gladiator truck campers from Jimmy (Superhost on Outdoorsy, Morrison CO). Everything for camping is included, we just add food.</p></div></div>
+  <div class="host">
+    <div class="av">J</div>
+    <div><h3>Jimmy’s Rides · Jimmy Bernat</h3><p>Morrison, Colorado · Outdoorsy host since 2019 · 5.0★ Superhost · also rents on Turo. “Originally from Chicago, avid camper, automotive enthusiast.”</p></div>
+    <div class="btns">
+      <a class="btn" href="https://www.outdoorsy.com/pro/774990" target="_blank" rel="noopener">Jimmy’s Outdoorsy page ↗</a>
+      <a class="btn ghost" href="https://turo.com/us/en/truck-rental/united-states/morrison-co/jeep/gladiator/3127577" target="_blank" rel="noopener">On Turo ↗</a>
+    </div>
+  </div>
+  <div class="cars" id="cars"></div>
+  <div class="alt" id="altCar"></div>
+
+  <div class="mile">
+    <h3 style="margin:0 0 4px">📏 Mileage check (per vehicle)</h3>
+    <p style="margin:0 0 12px;color:var(--ink2);font-size:14px">Listings include 150 miles per day, then $0.35 per mile. Drag to set the distance we expect to drive.</p>
+    <input type="range" id="kmRange" min="3400" max="5200" step="50" value="4350">
+    <table>
+      <tr><td>Planned distance incl. exploring</td><td id="mKm"></td></tr>
+      <tr><td>Included (14 days × 150 mi)</td><td>2,100 mi · 3,380 km</td></tr>
+      <tr><td>Excess distance</td><td id="mEx"></td></tr>
+      <tr><td>Excess fee at $0.35/mi</td><td id="mFee"></td></tr>
+    </table>
+  </div>
+</div></section>
+
+<!-- ============ CHECKLIST ============ -->
+<section id="todo" style="background:var(--sand)"><div class="wrap">
+  <div class="sh"><div><div class="eyebrow">To do</div><h2>Checklist before we go</h2><p>Ticks are saved in your own browser. Use “Copy status” to paste the current state into the group chat.</p></div></div>
+  <div class="ck-top">
+    <div class="ring"><svg width="84" height="84"><circle cx="42" cy="42" r="36" stroke="#eadfcd" stroke-width="9" fill="none"/><circle id="ringC" cx="42" cy="42" r="36" stroke="#2f6b3f" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="226.2" stroke-dashoffset="226.2" style="transition:stroke-dashoffset .5s"/></svg><b id="ringT">0%</b></div>
+    <div style="flex:1;min-width:200px"><b id="ckSum" style="font-size:18px"></b><div style="color:var(--ink2);font-size:14px">The red-flag items have deadlines or sell out early.</div></div>
+    <div class="btns"><button class="btn" id="copyBtn">📋 Copy status</button><button class="btn ghost" id="resetBtn">Reset</button></div>
+  </div>
+  <div class="ck-groups" id="ckGroups"></div>
+</div></section>
+
+<!-- ============ BUDGET ============ -->
+<section id="budget"><div class="wrap">
+  <div class="sh"><div><div class="eyebrow">Money</div><h2>Rough budget per person</h2><p>Change any number, the total updates live. Outdoorsy service fees and insurance are not included, check them in the booking.</p></div></div>
+  <div class="budget">
+    <div class="bin" id="bin"></div>
+    <div class="bout">
+      <div style="color:var(--ink2);font-weight:600;font-size:14px">Estimated per person</div>
+      <div class="pp" id="bPP">$0</div>
+      <div style="color:var(--ink2);font-size:14px;margin-top:4px" id="bTot"></div>
+      <div class="bar2" id="bBar"></div>
+      <table id="bTable"></table>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="wrap cols">
+  <div><h4>Wild West Loop ’27</h4>
+  <p>Trip plan by Gian for the crew. Route and timings are a first draft. Forest-road conditions, Jimmy’s permission for gravel roads, vehicle dimensions, September 2027 road openings and the final scenic route still need checking.</p>
+  <p style="opacity:.75;font-size:12.5px">Map data © OpenStreetMap contributors, © CARTO, Esri, OpenTopoMap. Routing by OSRM. Place photos from Wikimedia Commons (click a photo for author and licence). Vehicle photos from Jimmy’s Outdoorsy listings.</p></div>
+  <div><h4>Key links</h4>
+  <a href="https://esta.cbp.dhs.gov/" target="_blank" rel="noopener">Official ESTA</a><br>
+  <a href="https://www.nps.gov/aboutus/nonresident-fees.htm" target="_blank" rel="noopener">NPS nonresident fees</a><br>
+  <a href="https://www.recreation.gov/timed-entry/10086910" target="_blank" rel="noopener">RMNP timed entry</a><br>
+  <a href="https://www.nps.gov/yell/planyourvisit/parkroads.htm" target="_blank" rel="noopener">Yellowstone road dates</a><br>
+  <a href="https://www.outdoorsy.com/pro/774990" target="_blank" rel="noopener">Jimmy on Outdoorsy</a></div>
+</div></footer>
+
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/* ================= DATA ================= */
+const DATA = {"days":[{"n":1,"title":"Denver → Estes Park","sub":"Pick up the Jeeps, Peak to Peak Byway","drive":"2–3 h","road":"Paved backroads","color":"#e8710a","via":[[39.6536,-105.1911],[39.7555,-105.2211],[40.015,-105.2705],[39.9614,-105.5108],[40.0722,-105.5094],[40.1947,-105.5272],[40.3772,-105.5217]],"plan":[["Morning","Meet Jimmy in Morrison, walkthrough of both rigs (rooftop tents, fridge, awning). Quick stop at Red Rocks Amphitheatre right next door."],["Midday","Big supply run in Golden or Boulder: food for 3–4 days, water jugs, ice, bear spray, firewood rules check."],["Afternoon","Boulder Canyon up to Nederland, then the Peak to Peak Scenic Byway north past Ward and Allenspark. Optional: Rollins Pass East track out-and-back from Rollinsville (L2–L3)."],["Evening","Camp near Rocky Mountain National Park (Olive Ridge or Moraine Park), first night in the tents."]],"camp":"Olive Ridge Campground (USFS) or Moraine Park (RMNP, reserve)","tip":"Check the rooftop tents in daylight on day 1, not at 10 pm in the dark."},{"n":2,"title":"Rocky Mountain NP → Scottsbluff","sub":"Old Fall River Road, Trail Ridge, Pawnee gravel","drive":"5–6 h","road":"Gravel + paved","color":"#d93025","via":[[40.3772,-105.5217],[40.4033,-105.5878],[40.4085,-105.639],[40.4386,-105.7097],[40.4413,-105.7542],[40.3977,-105.6901],[40.3873,-105.6097],[40.366,-105.559],[40.3978,-105.075],[40.5853,-105.0844],[40.6347,-104.3283],[40.8222,-103.9758],[41.2358,-103.663],[41.8666,-103.6672]],"plan":[["Early","Enter RMNP before 9 am (no timed-entry reservation needed then). Drive Old Fall River Road: one-way uphill dirt road, 15 km, switchbacks, Chasm Falls."],["Late morning","Alpine Visitor Center at 3,595 m. Return east on Trail Ridge Road (highest continuous paved road in the US), stop at Forest Canyon and Many Parks Curve."],["Afternoon","Down the Big Thompson Canyon to Fort Collins, then east into the Pawnee National Grassland for the first real gravel: Pawnee Buttes."],["Evening","North into Nebraska and camp near Scottsbluff."]],"camp":"Wildcat Hills SRA or Riverside Campground, Scottsbluff","tip":"Old Fall River Road normally closes to cars in early October, so September is perfect."},{"n":3,"title":"Scottsbluff → Custer","sub":"Scotts Bluff, Toadstool Geologic Park, into the Black Hills","drive":"4–5 h","road":"Rural highways + gravel","color":"#f9ab00","via":[[41.8666,-103.6672],[41.8344,-103.7071],[42.6825,-103.4135],[42.8578,-103.5833],[42.8294,-103.0004],[43.4316,-103.4741],[43.5567,-103.4785],[43.7666,-103.5988]],"plan":[["Morning","Drive up Scotts Bluff summit road for the view over the Oregon Trail country (Chimney Rock is a short detour east)."],["Midday","Long empty Nebraska highway to Crawford, then 25 km of gravel to Toadstool Geologic Park. Walk the 1.6 km loop through the badland 'toadstools'."],["Afternoon","North via Chadron and Hot Springs into the southern Black Hills, through Wind Cave National Park (bison on the road)."],["Evening","Arrive in Custer, dinner in town, camp in the forest."]],"camp":"Black Hills NF dispersed site or Custer State Park campground","tip":"Fill the tanks in Crawford or Chadron, there is not much in between."},{"n":4,"title":"Custer State Park & Mount Rushmore","sub":"Needles Highway, Wildlife Loop, Iron Mountain Road","drive":"3–4 h","road":"Scenic paved","color":"#188038","via":[[43.7666,-103.5988],[43.8464,-103.5594],[43.8448,-103.5468],[43.8433,-103.5355],[43.7608,-103.463],[43.705,-103.44],[43.67,-103.4],[43.7,-103.34],[43.7619,-103.3622],[43.81,-103.395],[43.851,-103.428],[43.8791,-103.4591],[43.9325,-103.5752]],"plan":[["Morning","Sylvan Lake at sunrise, then the Needles Highway: granite spires and the 2.7 m wide Needles Eye Tunnel (fold the mirrors!)."],["Midday","Wildlife Loop Road: bison herds, pronghorn, the famous begging burros."],["Afternoon","Iron Mountain Road with pigtail bridges and tunnels that frame Mount Rushmore, then the memorial itself."],["Evening","Camp near Hill City. Optional: Crazy Horse Memorial night lighting."]],"camp":"Dispersed camping in Black Hills NF near Hill City","tip":"Check the Jeep height with the rooftop tent for the Needles Eye tunnel (about 3.3 m clearance)."},{"n":5,"title":"Black Hills off-road day","sub":"Deerfield, Rochford, forest roads, Deadwood saloon","drive":"4–6 h","road":"Forest roads","color":"#1a73e8","via":[[43.9325,-103.5752],[43.97,-103.7],[44.0128,-103.8072],[44.06,-103.8],[44.1,-103.76],[44.1242,-103.7222],[44.2847,-103.8247],[44.3522,-103.7652],[44.3767,-103.7296]],"plan":[["Morning","Head west from Hill City onto the forest-road network around Deerfield Lake. Gravel, pine forest, meadows."],["Midday","Lunch in Rochford (tiny old mining town with the Moonshine Gulch Saloon), then north on Rochford Road."],["Afternoon","Optional longer tracks: Tinton Road (FS 134) or Boles Canyon (FS 117) near the Wyoming border."],["Evening","Deadwood: Wild West town, Saloon No. 10 (where Wild Bill Hickok was shot), dinner in a saloon."]],"camp":"Dispersed site in the northern Black Hills or a campground in Deadwood","tip":"Stay on roads shown on the official MVUM map. Designated motorized trails are mostly for vehicles under 50/62 inches wide, so not for our Jeeps."},{"n":6,"title":"Deadwood → Badlands","sub":"Minuteman Missile, Badlands Loop, Sage Creek Rim","drive":"3–4 h","road":"Paved + gravel","color":"#9334e6","via":[[44.3767,-103.7296],[44.4097,-103.5091],[44.0805,-103.231],[43.9772,-101.9606],[43.75,-101.941],[43.784,-102.285],[43.871,-102.238],[43.877,-102.39],[43.8907,-102.414]],"plan":[["Morning","Via Sturgis and Rapid City to the Minuteman Missile National Historic Site (Cold War nuclear missile silo)."],["Midday","Badlands Loop Road from Cedar Pass westward: Door Trail, Yellow Mounds, Pinnacles Overlook."],["Afternoon","Sage Creek Rim Road (gravel): prairie dog towns and bison in the open grassland. Wall Drug is 10 min north if you want the classic tourist stop."],["Evening","Camp at Sage Creek (free, primitive). Insane star sky."]],"camp":"Sage Creek Campground (free, first come)","tip":"Day 6 is Labor Day Monday (6 Sep 2027), so expect more people in the parks."},{"n":7,"title":"Badlands → Medora","sub":"Across the Great Plains to Theodore Roosevelt NP","drive":"5–6 h","road":"Rural highways","color":"#e8710a","via":[[43.8907,-102.414],[43.9925,-102.2413],[44.4097,-103.5091],[44.6714,-103.8522],[45.5847,-103.5459],[46.1831,-103.3946],[46.4822,-103.3221],[46.8853,-103.1996],[46.9139,-103.5244]],"plan":[["Morning","Long driving day north through endless prairie (US-85), the real 'Great Plains' feeling."],["Afternoon","Painted Canyon Overlook, then the South Unit Scenic Loop of Theodore Roosevelt NP: wild horses, bison, prairie dogs."],["Evening","Medora, a small cowboy town. The Medora Musical usually runs into early September."]],"camp":"Cottonwood Campground (TRNP) or Sully Creek","tip":"North Dakota is on Mountain Time in the southwest, same as Colorado."},{"n":8,"title":"North Dakota → SE Montana","sub":"Little Missouri National Grassland gravel","drive":"4–6 h","road":"Gravel + rural highways","color":"#d93025","via":[[46.9139,-103.5244],[46.85,-103.53],[46.75,-103.55],[46.597,-103.446],[46.295,-103.9224],[46.045,-104.47]],"plan":[["Morning","South from Medora on gravel through the Little Missouri National Grassland: badlands, ranches, almost no people."],["Midday","Burning Coal Vein / Columnar Juniper area, picnic."],["Afternoon","Via Marmarth into Montana."],["Evening","Camp in Medicine Rocks State Park: wild sandstone towers in the middle of nowhere."]],"camp":"Medicine Rocks State Park","tip":"Gumbo clay roads become impassable after rain. If it rained, stay on the paved alternative."},{"n":9,"title":"Montana → Sheridan → Red Lodge","sub":"Cowboy town, Little Bighorn, Beartooth foothills","drive":"6–7 h","road":"Mixed highways","color":"#f9ab00","via":[[46.045,-104.47],[45.8889,-104.5527],[45.4436,-105.4108],[44.7972,-106.9562],[45.57,-107.428],[45.7833,-108.5007],[45.1858,-109.2468]],"plan":[["Morning","Via Ekalaka and Broadus west to Sheridan, Wyoming."],["Midday","Sheridan: Main Street, King's Saddlery and Museum, Mint Bar. Optional short drive into the Bighorn foothills."],["Afternoon","North on I-90 with a stop at Little Bighorn Battlefield, then via Billings to Red Lodge."],["Evening","Red Lodge: old mining town at the foot of the Beartooths, good food and beer."]],"camp":"Custer Gallatin NF campgrounds above Red Lodge (Rock Creek)","tip":"Longest day of the trip. Start early."},{"n":10,"title":"Beartooth Pass → Cody","sub":"Beartooth Highway and Chief Joseph Scenic Byway","drive":"3–4 h","road":"Mountain roads","color":"#188038","via":[[45.1858,-109.2468],[45.05,-109.4],[44.969,-109.471],[44.944,-109.596],[44.933,-109.73],[44.756,-109.404],[44.66,-109.253],[44.5263,-109.0565]],"plan":[["Morning","Beartooth Highway, one of the most beautiful roads in the US. Switchbacks up to 3,337 m, alpine lakes, often snow walls."],["Midday","Top of the World store, Beartooth Lake, then turn onto the Chief Joseph Scenic Byway (WY-296)."],["Afternoon","Sunlight Basin and Dead Indian Pass overlook, down to Cody."],["Evening","Cody: Buffalo Bill Center of the West, dinner at the Irma Hotel."]],"camp":"Campground in Cody or Shoshone NF along the Wapiti Valley","tip":"Beartooth can get snow already in September. Check MDT road status the morning of."},{"n":11,"title":"Cody → Yellowstone","sub":"East Entrance, Yellowstone Lake, Hayden Valley, Grand Canyon","drive":"3–5 h","road":"National park roads","color":"#1a73e8","via":[[44.5263,-109.0565],[44.501,-109.183],[44.4888,-110.0018],[44.472,-110.145],[44.565,-110.374],[44.65,-110.46],[44.7202,-110.4797],[44.735,-110.489]],"plan":[["Morning","Wapiti Valley ('the most scenic 50 miles in America', Teddy Roosevelt) to the East Entrance and over Sylvan Pass."],["Midday","Yellowstone Lake, Fishing Bridge, mud volcano area."],["Afternoon","Hayden Valley at the golden hour for bison, elk and maybe wolves or grizzlies."],["Evening","Grand Canyon of the Yellowstone: Artist Point and Lower Falls. Camp in Canyon."]],"camp":"Canyon Campground (reserve early)","tip":"Keep 25 m from bison and elk, 100 m from bears and wolves. Bear spray in reach."},{"n":12,"title":"Yellowstone → Grand Teton → Jackson","sub":"Geysers, Teton views, Mormon Row","drive":"3–5 h","road":"National park roads","color":"#9334e6","via":[[44.735,-110.489],[44.7268,-110.7041],[44.645,-110.86],[44.525,-110.838],[44.4605,-110.8281],[44.418,-110.573],[44.1339,-110.666],[43.903,-110.64],[43.752,-110.723],[43.6655,-110.663],[43.4799,-110.7624]],"plan":[["Early","Norris Geyser Basin, then Grand Prismatic Spring (Fairy Falls overlook trail gives the famous top view)."],["Late morning","Old Faithful eruption (about every 90 min, times posted at the visitor center)."],["Afternoon","South Entrance into Grand Teton NP: Jackson Lake, Jenny Lake, Mormon Row barns with the Tetons behind."],["Evening","Jackson town square with the antler arches, Million Dollar Cowboy Bar. Camp outside the park."]],"camp":"Dispersed camping Shadow Mountain or Curtis Canyon (Bridger-Teton NF)","tip":"Sunrise at Mormon Row or Schwabacher Landing is the best photo of the trip."},{"n":13,"title":"Jackson → Casper","sub":"Togwotee Pass and remote Wyoming","drive":"4.5–5.5 h","road":"Two-lane highways","color":"#e8710a","via":[[43.4799,-110.7624],[43.84,-110.51],[43.748,-110.066],[43.5333,-109.6302],[43.025,-108.3801],[43.2361,-108.1101],[43.064,-107.092],[42.8666,-106.3131]],"plan":[["Morning","Over Togwotee Pass with the last Teton views in the mirror."],["Midday","Dubois: tiny western town, National Bighorn Sheep Center."],["Afternoon","Wind River country and the empty high desert, stop at Hell's Half Acre."],["Evening","Casper: last proper dinner out, maybe the Fort Caspar museum."]],"camp":"Casper Mountain or Alcova Reservoir","tip":"Good day to clean the Jeeps a bit before the return."},{"n":14,"title":"Casper → Denver","sub":"Medicine Bow, Laramie, US-287 instead of I-25","drive":"5–6 h","road":"Rural highways","color":"#d93025","via":[[42.8666,-106.3131],[42.3,-106.24],[41.8967,-106.2006],[41.737,-106.0],[41.3114,-105.5911],[40.95,-105.36],[40.5853,-105.0844],[39.6536,-105.1911]],"plan":[["Morning","WY-487 south through Shirley Basin to Medicine Bow (the Virginian Hotel)."],["Midday","Laramie, lunch downtown."],["Afternoon","US-287 south past Virginia Dale into Colorado, then Fort Collins and Morrison."],["Evening","Refuel, clean, return the Jeeps to Jimmy (check the agreed return time)."]],"camp":"Hotel near DEN airport before the flight home","tip":"Return the rigs with full tanks and photos of the condition."}],"pois":[{"id":"redrocks","day":1,"cat":"sight","name":"Red Rocks Park & Amphitheatre","ll":[39.6654,-105.2057],"wiki":"Red_Rocks_Amphitheatre","txt":"Iconic open-air concert venue in Morrison, right next to Jimmy's pickup spot."},{"id":"p2p","day":1,"cat":"drive","name":"Peak to Peak Scenic Byway","ll":[40.0722,-105.5094],"wiki":"Peak_to_Peak_Scenic_Byway","txt":"Oldest scenic byway in Colorado, along the Front Range from Black Hawk to Estes Park."},{"id":"rollins","day":1,"cat":"track","name":"Rollins Pass East (optional)","ll":[39.9375,-105.6505],"wiki":"Rollins_Pass","txt":"L2–L3. About 22 km each way on an old railway grade. Out-and-back only.","link":"https://www.4x4explore.com/rds/r_rds/rollins_ps_e.html"},{"id":"estes","day":1,"cat":"town","name":"Estes Park","ll":[40.3772,-105.5217],"wiki":"Estes_Park,_Colorado","txt":"Gateway town to Rocky Mountain National Park, with the Stanley Hotel (The Shining)."},{"id":"ofrr","day":2,"cat":"track","name":"Old Fall River Road","ll":[40.425,-105.68],"wiki":"Fall_River_Road","txt":"L1–L2. 15 km one-way uphill dirt road to 3,595 m.","link":"https://www.nps.gov/thingstodo/enjoy-a-scenic-drive-on-old-fall-river-road.htm"},{"id":"trailridge","day":2,"cat":"drive","name":"Trail Ridge Road","ll":[40.3977,-105.6901],"wiki":"Trail_Ridge_Road","txt":"Highest continuous paved road in the US, above the treeline for 18 km."},{"id":"romo","day":2,"cat":"park","name":"Rocky Mountain National Park","ll":[40.3428,-105.6836],"wiki":"Rocky_Mountain_National_Park","txt":"Alpine tundra, elk in rut in September (bugling!)."},{"id":"pawnee","day":2,"cat":"track","name":"Pawnee Buttes","ll":[40.8222,-103.9758],"wiki":"Pawnee_Buttes","txt":"Gravel roads through the Pawnee National Grassland to two lonely buttes. Easy L1."},{"id":"scotts","day":3,"cat":"park","name":"Scotts Bluff National Monument","ll":[41.8344,-103.7071],"wiki":"Scotts_Bluff_National_Monument","txt":"Landmark of the Oregon Trail, summit road with a huge view."},{"id":"toadstool","day":3,"cat":"sight","name":"Toadstool Geologic Park","ll":[42.8578,-103.5833],"wiki":"Toadstool_Geologic_Park","txt":"Moon-like badlands reached by gravel road, with fossil trackways."},{"id":"windcave","day":3,"cat":"park","name":"Wind Cave National Park","ll":[43.5567,-103.4785],"wiki":"Wind_Cave_National_Park","txt":"Prairie with bison above one of the longest caves in the world."},{"id":"needles","day":4,"cat":"drive","name":"Needles Highway","ll":[43.8448,-103.5468],"wiki":"Needles_Highway","txt":"Granite spires, Sylvan Lake and the narrow Needles Eye Tunnel."},{"id":"custersp","day":4,"cat":"park","name":"Custer State Park – Wildlife Loop","ll":[43.685,-103.4],"wiki":"Custer_State_Park","txt":"One of the largest free-roaming bison herds in the world."},{"id":"ironmtn","day":4,"cat":"drive","name":"Iron Mountain Road","ll":[43.851,-103.428],"wiki":"Iron_Mountain_Road","txt":"Pigtail bridges and tunnels aligned to frame Mount Rushmore."},{"id":"rushmore","day":4,"cat":"sight","name":"Mount Rushmore","ll":[43.8791,-103.4591],"wiki":"Mount_Rushmore","txt":"The presidents. Parking fee is not covered by the park pass."},{"id":"deerfield","day":5,"cat":"track","name":"Deerfield & Rochford forest roads","ll":[44.0128,-103.8072],"wiki":"Black_Hills_National_Forest","txt":"L1–L2. Big network of forest roads, lakes, old mining settlements, dispersed camping."},{"id":"rochford","day":5,"cat":"town","name":"Rochford","ll":[44.1242,-103.7222],"wiki":"Rochford,_South_Dakota","txt":"Almost-ghost town with the legendary Moonshine Gulch Saloon."},{"id":"tinton","day":5,"cat":"track","name":"Tinton Road (FS 134)","ll":[44.43,-104.0],"wiki":"Tinton,_South_Dakota","txt":"About 42 km of remote forest road, past the Tinton ghost town. Approx. L1–L2."},{"id":"boles","day":5,"cat":"track","name":"Boles Canyon (FS 117)","ll":[44.27,-103.98],"wiki":"Black_Hills","txt":"About 58 km long forest route, great for dispersed camping. Approx. L1–L2."},{"id":"deadwood","day":5,"cat":"town","name":"Deadwood","ll":[44.3767,-103.7296],"wiki":"Deadwood,_South_Dakota","txt":"Gold-rush town of Wild Bill Hickok and Calamity Jane. Dinner in a saloon."},{"id":"minuteman","day":6,"cat":"sight","name":"Minuteman Missile NHS","ll":[43.9772,-101.9606],"wiki":"Minuteman_Missile_National_Historic_Site","txt":"Cold War nuclear missile silo and launch control facility."},{"id":"badlands","day":6,"cat":"park","name":"Badlands National Park","ll":[43.75,-101.941],"wiki":"Badlands_National_Park","txt":"Layered pink and yellow canyons, the Badlands Loop Road and fossil beds."},{"id":"sagecreek","day":6,"cat":"track","name":"Sage Creek Rim Road","ll":[43.877,-102.39],"wiki":"Badlands_Wilderness","txt":"L1–L2 gravel through the badlands. Bison and prairie dogs."},{"id":"walldrug","day":6,"cat":"sight","name":"Wall Drug","ll":[43.9925,-102.2413],"wiki":"Wall_Drug","txt":"Gloriously kitschy roadside stop, free ice water and 5 cent coffee."},{"id":"trnp","day":7,"cat":"park","name":"Theodore Roosevelt National Park","ll":[46.96,-103.48],"wiki":"Theodore_Roosevelt_National_Park","txt":"North Dakota badlands with wild horses and bison."},{"id":"medora","day":7,"cat":"town","name":"Medora","ll":[46.9139,-103.5244],"wiki":"Medora,_North_Dakota","txt":"Small cowboy town at the park entrance."},{"id":"lmng","day":8,"cat":"track","name":"Little Missouri National Grassland","ll":[46.75,-103.55],"wiki":"Little_Missouri_National_Grassland","txt":"L1–L3 depending on the road. Huge network of gravel and dirt roads. Avoid after rain."},{"id":"medrocks","day":8,"cat":"camp","name":"Medicine Rocks State Park","ll":[46.045,-104.47],"wiki":"Medicine_Rocks_State_Park","txt":"Sandstone towers on the prairie, small campground."},{"id":"sheridan","day":9,"cat":"town","name":"Sheridan","ll":[44.7972,-106.9562],"wiki":"Sheridan,_Wyoming","txt":"Real cowboy town at the foot of the Bighorns."},{"id":"littlebighorn","day":9,"cat":"sight","name":"Little Bighorn Battlefield","ll":[45.57,-107.428],"wiki":"Little_Bighorn_Battlefield_National_Monument","txt":"Site of Custer's Last Stand (1876)."},{"id":"redlodge","day":9,"cat":"town","name":"Red Lodge","ll":[45.1858,-109.2468],"wiki":"Red_Lodge,_Montana","txt":"Mountain town and start of the Beartooth Highway."},{"id":"beartooth","day":10,"cat":"drive","name":"Beartooth Highway","ll":[44.969,-109.471],"wiki":"Beartooth_Highway","txt":"Up to 3,337 m. Closed every winter, open only from late May to mid-October."},{"id":"chiefjoseph","day":10,"cat":"drive","name":"Chief Joseph Scenic Byway","ll":[44.756,-109.404],"wiki":"Chief_Joseph_Scenic_Byway","txt":"Sunlight Basin and Dead Indian Pass, wild and empty."},{"id":"cody","day":10,"cat":"town","name":"Cody","ll":[44.5263,-109.0565],"wiki":"Cody,_Wyoming","txt":"Buffalo Bill's town. Buffalo Bill Center of the West, Irma Hotel."},{"id":"ylake","day":11,"cat":"park","name":"Yellowstone Lake","ll":[44.565,-110.374],"wiki":"Yellowstone_Lake","txt":"Largest high-altitude lake in North America."},{"id":"hayden","day":11,"cat":"park","name":"Hayden Valley","ll":[44.65,-110.46],"wiki":"Hayden_Valley","txt":"The best wildlife valley in Yellowstone."},{"id":"gcy","day":11,"cat":"sight","name":"Grand Canyon of the Yellowstone","ll":[44.7202,-110.4797],"wiki":"Grand_Canyon_of_the_Yellowstone","txt":"Yellow canyon walls and the 94 m Lower Falls, seen from Artist Point."},{"id":"prismatic","day":12,"cat":"sight","name":"Grand Prismatic Spring","ll":[44.525,-110.838],"wiki":"Grand_Prismatic_Spring","txt":"Largest hot spring in the US, rainbow colours."},{"id":"oldfaithful","day":12,"cat":"sight","name":"Old Faithful","ll":[44.4605,-110.8281],"wiki":"Old_Faithful","txt":"Erupts roughly every 90 minutes."},{"id":"teton","day":12,"cat":"park","name":"Grand Teton National Park","ll":[43.752,-110.723],"wiki":"Grand_Teton_National_Park","txt":"Jagged peaks rising straight out of the valley, Jenny Lake."},{"id":"mormonrow","day":12,"cat":"sight","name":"Mormon Row","ll":[43.6655,-110.663],"wiki":"Mormon_Row_Historic_District","txt":"The famous barns with the Tetons behind, best at sunrise."},{"id":"jackson","day":12,"cat":"town","name":"Jackson","ll":[43.4799,-110.7624],"wiki":"Jackson,_Wyoming","txt":"Antler arches, Million Dollar Cowboy Bar."},{"id":"togwotee","day":13,"cat":"drive","name":"Togwotee Pass","ll":[43.748,-110.066],"wiki":"Togwotee_Pass","txt":"Continental Divide crossing with views back to the Tetons."},{"id":"hellshalf","day":13,"cat":"sight","name":"Hell's Half Acre","ll":[43.064,-107.092],"wiki":"Hell's_Half_Acre_(Wyoming)","txt":"Small eroded canyon right next to the highway."},{"id":"medbow","day":14,"cat":"town","name":"Medicine Bow","ll":[41.8967,-106.2006],"wiki":"Medicine_Bow,_Wyoming","txt":"Tiny railroad town with the historic Virginian Hotel."},{"id":"laramie","day":14,"cat":"town","name":"Laramie","ll":[41.3114,-105.5911],"wiki":"Laramie,_Wyoming","txt":"University town with a nice historic downtown."}],"closures":[{"name":"Old Fall River Road","season":"Closed to cars from early October until about July 4","via":[[40.4085,-105.639],[40.4386,-105.7097],[40.4413,-105.7542]]},{"name":"Trail Ridge Road","season":"Closed mid-October to late May","via":[[40.4413,-105.7542],[40.3977,-105.6901],[40.3873,-105.6097]]},{"name":"Needles Highway (SD-87)","season":"Closed in winter (about December to April)","via":[[43.8464,-103.5594],[43.8448,-103.5468],[43.8433,-103.5355],[43.7608,-103.463]]},{"name":"Beartooth Highway (US-212)","season":"Closed mid-October to Memorial Day (late May)","via":[[45.1858,-109.2468],[45.05,-109.4],[44.969,-109.471],[44.944,-109.596],[44.933,-109.73]]},{"name":"Chief Joseph Scenic Byway (WY-296)","season":"Seasonal, about late May to mid-October","via":[[44.933,-109.73],[44.756,-109.404],[44.66,-109.253]]},{"name":"Yellowstone East Entrance – Sylvan Pass – Fishing Bridge","season":"Projected open 7 May – 31 Oct 2027, closed to cars in winter","via":[[44.4888,-110.0018],[44.472,-110.145],[44.565,-110.374]]},{"name":"Yellowstone interior roads","season":"Closed to cars about November to April (only North–Northeast stays open)","via":[[44.565,-110.374],[44.65,-110.46],[44.735,-110.489],[44.7268,-110.7041],[44.645,-110.86],[44.525,-110.838],[44.4605,-110.8281],[44.418,-110.573],[44.1339,-110.666]]}]};
+const START = new Date('2027-09-01T09:00:00-06:00'); // Day 1, change when the dates are fixed
+const CAT = {park:{e:'🌲',n:'National / state park'},track:{e:'🛞',n:'Off-road track'},sight:{e:'📸',n:'Sight'},town:{e:'🤠',n:'Western town'},drive:{e:'🛣️',n:'Scenic drive'},camp:{e:'⛺',n:'Camp'}};
+const WIKI_FALLBACK = {ofrr:'Rocky_Mountain_National_Park',sagecreek:'Badlands_National_Park',tinton:'Black_Hills_National_Forest',boles:'Black_Hills_National_Forest',pawnee:'Pawnee_National_Grassland',lmng:'Theodore_Roosevelt_National_Park',hellshalf:'Natrona_County,_Wyoming',medrocks:'Ekalaka,_Montana',rollins:'Moffat_Tunnel',chiefjoseph:'Sunlight_Basin',deerfield:'Black_Hills',p2p:'Nederland,_Colorado'};
+const TRACKS = [
+ {id:'rollins',lvl:[2,3],pts:['About 22 km each way','Rocky former railway route','Excellent mountain scenery','Optional Day 1 detour','Out-and-back only, you cannot drive through the pass']},
+ {id:'ofrr',lvl:[1,2],pts:['15 km','One-way uphill dirt road','Up to 3,595 m','Normally open in September, closes to cars in early October']},
+ {id:'pawnee',lvl:[1,1],pts:['Easy county gravel roads','Pawnee National Grassland, short walk to the buttes','Bonus warm-up on Day 2']},
+ {id:'deerfield',lvl:[1,2],pts:['Extensive network of forest roads','Lakes, pine forests and old mining settlements','Dispersed camping','Perfect relaxed overlanding day']},
+ {id:'tinton',lvl:[1,2],pts:['Forest Service Road 134','About 42 km','Remote forest driving','Listed for passenger cars and high-clearance vehicles']},
+ {id:'boles',lvl:[1,2],pts:['Forest Service Road 117.1','About 58 km','Long, quite remote forest route','Great for dispersed camping']},
+ {id:'sagecreek',lvl:[1,2],pts:['Unpaved road through the badlands','Bison and open grassland','Totally different from the Black Hills']},
+ {id:'lmng',lvl:[1,3],pts:['Huge network of gravel and dirt roads','Remote ranching landscapes','Great for overlanding','Avoid muddy roads after rain']}
+];
+const CARS = [
+ {badge:'Rig #1',name:'Gladiator Rubicon “Tune M1L”',year:'2020 Jeep Gladiator Launch Edition',price:135,deposit:'$800',prep:'$75',sleeps:'4 (1 queen)',seat:5,len:'18 ft',url:'https://www.outdoorsy.com/rv-rental/morrison_co/2020_jeep_gladiator_530625-listing',
+  desc:'2.5″ Mopar Bilstein lift, 37″ all-terrain tyres, Tune Outdoor M1L camper with queen bed and pull-out kitchen, 314 Ah lithium battery with 200 W solar, 30 qt fridge, propane stove, 270° awning. Starlink available (plan extra). Adaptive cruise control and cameras.',
+  imgs:['https://res.cloudinary.com/outdoorsy/image/upload/c_limit,w_2880,h_2160/t_odw,a_exif,q_auto,f_webp,h_1440,w_1440,c_fit,e_gen_restore,e_enhance/v1792935286/p/rentals/530625/images/l91slxb7qaggnitzvxet.jpg','https://res.cloudinary.com/outdoorsy/image/upload/c_limit,w_2880,h_2160/t_odw,a_exif,q_auto,f_webp,h_720,w_720,c_fit,e_gen_restore,e_enhance/v1792547996/p/rentals/530625/images/zzn3hwqsyiba5zoy4acr.jpg','https://res.cloudinary.com/outdoorsy/image/upload/c_limit,w_2880,h_2160/t_odw,a_exif,q_auto,f_webp,h_720,w_720,c_fit,e_gen_restore,e_enhance/v1780181961/p/rentals/530625/images/nkfv3xys3aq13quzxclo.jpg','https://res.cloudinary.com/outdoorsy/image/upload/v1792548008/p/rentals/530625/images/fxnx4omxzw4nvxqzwe65.jpg','https://res.cloudinary.com/outdoorsy/image/upload/c_limit,w_2880,h_2160/t_odw,a_exif,q_auto,f_webp,h_720,w_720,c_fit,e_gen_restore,e_enhance/v1780181349/p/rentals/530625/images/uw35lolkfhdsc1zhlvqt.jpg','https://res.cloudinary.com/outdoorsy/image/upload/c_limit,w_2880,h_2160/t_odw,a_exif,q_auto,f_webp,h_720,w_720,c_fit,e_gen_restore,e_enhance/v1780181961/p/rentals/530625/images/kipvbuduneuniqegcg0n.jpg']},
+ {badge:'Rig #2',name:'Gladiator Mojave Camper',year:'2021 Jeep Gladiator Mojave',price:119,deposit:'$1,500',prep:'–',sleeps:'4 (1 full bed)',seat:5,len:'18.5 ft',url:'https://www.outdoorsy.com/rv-rental/morrison_co/2021_jeep_gladiator_537895-listing',
+  desc:'Mojave with Fox suspension and 37″ tyres, overland pop-top camper with standing room and rooftop sleeping area, cooking gear and camp chairs included. Pickup in Morrison only (no delivery).',
+  imgs:['https://res.cloudinary.com/outdoorsy/image/upload/c_limit,w_2880,h_2160/t_odw,a_exif,q_auto,f_webp,h_1440,w_1440,c_fit,e_gen_restore,e_enhance/v1782265502/p/rentals/537895/images/plgz7gfaqnsnyou5hggj.jpg','https://res.cloudinary.com/outdoorsy/image/upload/c_limit,w_2880,h_2160/t_odw,a_exif,q_auto,f_webp,h_720,w_720,c_fit,e_gen_restore,e_enhance/v1782265510/p/rentals/537895/images/c0ts2dawqn0nwq4i5wle.jpg','https://res.cloudinary.com/outdoorsy/image/upload/c_limit,w_2880,h_2160/t_odw,a_exif,q_auto,f_webp,h_720,w_720,c_fit,e_gen_restore,e_enhance/v1782265518/p/rentals/537895/images/ennr2yo9ezywl1kbfohv.jpg','https://res.cloudinary.com/outdoorsy/image/upload/c_limit,w_2880,h_2160/t_odw,a_exif,q_auto,f_webp,h_720,w_720,c_fit,e_gen_restore,e_enhance/v1782265527/p/rentals/537895/images/rbqm2lghz4zkcfydzyua.jpg','https://res.cloudinary.com/outdoorsy/image/upload/v1782265551/p/rentals/537895/images/fy5zyt1bdmxboqn4u1jj.jpg','https://res.cloudinary.com/outdoorsy/image/upload/v1782265562/p/rentals/537895/images/gyyud1xcy2mzfut6nlad.jpg']}
+];
+const ALT = {name:'Plan B: “Jimmy’s ride” – Ursa Minor J30 Wrangler Rubicon',url:'https://www.outdoorsy.com/rv-rental/morrision_co/2014_jeep_wrangler_481986-listing',img:'https://res.cloudinary.com/outdoorsy/image/upload/c_limit,w_2880,h_2160/t_odw,a_exif,q_auto,f_webp,h_720,w_720,c_fit,e_gen_restore,e_enhance/v1763117328/p/rentals/481986/images/x2g9rcbq4nuvpxc4s8i2.jpg',
+  txt:'2014 Wrangler Unlimited Rubicon with Ursa Minor pop-top, 35″ tyres, sleeps 2, from $87/night, $500 deposit. The one from the original link. Its listing says <b>“No off-roading (travel on maintained forest dirt roads is allowed)”</b>, so we need to ask Jimmy what applies to the Gladiators.'};
+
+const CHECK = [
+ {g:'🛂 Documents',items:[
+  {id:'pass',t:'Passports valid for the whole trip',d:'Biometric passport for everyone, check expiry dates.',w:'now'},
+  {id:'esta',t:'ESTA for everyone',d:'$40.62 per person since 16 Oct 2026, valid 2 years. Only use the official site, apply at least 72 h before (better weeks).',l:'https://esta.cbp.dhs.gov/',w:'by July 2027',red:1},
+  {id:'idp',t:'Driving licence + International Driving Permit',d:'Recommended next to the Swiss licence, available from TCS. Every driver must be 21+ and registered on the booking.',l:'https://www.tcs.ch/',w:'spring 2027'},
+  {id:'ins',t:'Travel & health insurance',d:'US hospital costs are brutal. Check what our existing insurance covers, add travel cancellation.',w:'with flights'},
+  {id:'cc',t:'Credit cards for deposits',d:'Deposits of $800 and $1,500 get blocked on a card, plus fuel and camping.',w:'before pickup'}]},
+ {g:'✈️ Flights & nights',items:[
+  {id:'fly',t:'Book flights Zurich ⇄ Denver',d:'Edelweiss/SWISS nonstop has been seasonal and may not run in September, so compare 1-stop options via Frankfurt, Munich, London or Chicago.',l:'https://www.google.com/travel/flights?q=Flights%20from%20ZRH%20to%20DEN%20on%202027-08-31%20through%202027-09-15',w:'early 2027',red:1},
+  {id:'hotel',t:'Hotel near Denver for arrival and last night',d:'Jet lag night before pickup, and one night before flying home.',w:'with flights'}]},
+ {g:'🚙 Vehicles & Jimmy',items:[
+  {id:'jimmy',t:'Contact Jimmy',d:'Message through Outdoorsy (listings are request-to-book).',l:'https://www.outdoorsy.com/pro/774990',w:'ASAP',red:1,q:['Are both Gladiators free for our 14 days in Sept 2027?','Are maintained gravel and forest roads OK (Pawnee, Black Hills FS roads, Sage Creek, Little Missouri Grassland)?','Any problem driving into SD, ND, MT and WY?','Mileage: confirm $0.35/mi over 150 mi/day, or is there a mileage package?','Pickup/return times, can he meet us at the airport lot?','Additional drivers and insurance through Outdoorsy','Total height with the camper (Needles Eye tunnel is about 3.3 m)','Starlink add-on price']},
+  {id:'book',t:'Book both rigs on Outdoorsy',d:'Check what the protection plan and service fees add to the price.',w:'after Jimmy says yes',red:1},
+  {id:'drivers',t:'Decide who drives which car',d:'Add all drivers to the booking.',w:'with booking'}]},
+ {g:'🏞️ Parks & camping',items:[
+  {id:'atb',t:'America the Beautiful Non-Resident Pass ($250) × 2',d:'One pass covers one private vehicle, so we need one per Jeep. Without it, non-residents pay $100 per person extra at Rocky Mountain, Yellowstone and Grand Teton. Buy online or at the first park gate.',l:'https://www.nps.gov/aboutus/nonresident-fees.htm',w:'before Day 2'},
+  {id:'romo',t:'Rocky Mountain NP timed entry (Day 2)',d:'Needed 9 am–2 pm. In 2026 the September slots opened on 1 August, 8 am MDT ($2). Or just enter before 9 am.',l:'https://www.recreation.gov/timed-entry/10086910',w:'1 Aug 2027'},
+  {id:'camps',t:'Reserve key campgrounds',d:'Canyon (Yellowstone), Moraine Park (RMNP), Custer State Park. Others are first-come or dispersed.',l:'https://www.recreation.gov/',w:'as soon as they open',red:1},
+  {id:'mvum',t:'Download Black Hills MVUM maps',d:'Legal forest roads for full-size vehicles.',l:'https://www.blackhillsbadlands.com/motorized-trail-permits/black-hills-forest-service-mvum-maps/',w:'before trip'}]},
+ {g:'🎒 On the road',items:[
+  {id:'offline',t:'Offline maps',d:'Google Maps offline areas for every region plus onX Offroad or Gaia. No signal in big parts of ND, MT and Yellowstone.',w:'week before'},
+  {id:'esim',t:'US data eSIM',d:'For navigation and road status checks.',w:'week before'},
+  {id:'bear',t:'Bear spray (buy in Denver)',d:'Not allowed on planes. Needed in Yellowstone and Grand Teton, one per car.',w:'Day 1'},
+  {id:'roads',t:'Check road status',d:'Beartooth Highway (Day 10) and Yellowstone roads can close early with snow.',l:'https://www.nps.gov/yell/planyourvisit/parkroads.htm',w:'during trip'},
+  {id:'split',t:'Cost-splitting app for the group',d:'Splitwise or similar, from the first fuel stop.',w:'before trip'}]}
+];
+
+/* ================= HELPERS ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const store = {get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const dayDate = n => { const d = new Date(START); d.setDate(d.getDate()+n-1); return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}); };
+const poisOf = n => DATA.pois.filter(p => p.day === n);
+const poiById = id => DATA.pois.find(p => p.id === id);
+function hav(a,b){const R=6371,t=Math.PI/180,dl=(b[0]-a[0])*t,dn=(b[1]-a[1])*t,x=Math.sin(dl/2)**2+Math.cos(a[0]*t)*Math.cos(b[0]*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function gmapsDir(via){ // real Google Maps link with waypoints (max 9)
+  const p = via.map(v => v[0].toFixed(5)+','+v[1].toFixed(5));
+  let mid = p.slice(1,-1); if (mid.length > 8) { const step = mid.length/8; mid = Array.from({length:8},(_,i)=>mid[Math.floor(i*step)]); }
+  return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+p[0]+'&destination='+p[p.length-1]+(mid.length?'&waypoints='+encodeURIComponent(mid.join('|')):'');
+}
+
+/* ---- Wikipedia / Commons photos (loaded live) ---- */
+const wikiCache = {};
+const BAD = /(map|logo|seal|flag|locator|icon|coat_of_arms|signature|diagram|chart|graph|\.svg|commons-logo|symbol|plaque|blank|stamp|census|population)/i;
+async function wikiImgs(title, max=6){
+  if (!title) return [];
+  if (wikiCache[title]) return wikiCache[title];
+  const base = 'https://en.wikipedia.org/w/api.php?format=json&origin=*&redirects=1&action=query&titles='+encodeURIComponent(title);
+  wikiCache[title] = (async () => {
+    try {
+      const [a,b] = await Promise.all([
+        fetch(base+'&prop=pageimages|extracts&piprop=thumbnail|name&pithumbsize=1200&exintro=1&explaintext=1&exsentences=2').then(r=>r.json()),
+        fetch(base+'&generator=images&gimlimit=50&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=1000').then(r=>r.json())
+      ]);
+      const out = []; let extract = '';
+      const pg = a.query && a.query.pages ? Object.values(a.query.pages)[0] : null;
+      if (pg && pg.thumbnail) out.push({src:pg.thumbnail.source,page:'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(pg.pageimage||'')});
+      if (pg && pg.extract) extract = pg.extract;
+      const imgs = b.query && b.query.pages ? Object.values(b.query.pages) : [];
+      imgs.forEach(im => {
+        const ii = im.imageinfo && im.imageinfo[0]; if (!ii) return;
+        if (ii.mime !== 'image/jpeg' || ii.width < 700 || BAD.test(im.title)) return;
+        if (pg && pg.pageimage && im.title.replace(/^File:/,'').replace(/ /g,'_') === pg.pageimage) return;
+        out.push({src:ii.thumburl||ii.url,page:ii.descriptionurl});
+      });
+      const res = out.slice(0,max); res.extract = extract; return res;
+    } catch(e){ const r=[]; r.extract=''; return r; }
+  })();
+  return wikiCache[title];
+}
+async function poiImgs(p, max=6){
+  let r = await wikiImgs(p.wiki, max);
+  if (r.length < 2 && WIKI_FALLBACK[p.id]) { const f = await wikiImgs(WIKI_FALLBACK[p.id], max); const m=[...r,...f].slice(0,max); m.extract=r.extract||f.extract; r=m; }
+  return r;
+}
+async function dayImgs(n, max=8){
+  const lists = await Promise.all(poisOf(n).map(p => poiImgs(p,4)));
+  const out=[]; for (let i=0;i<4;i++) lists.forEach(l=>{ if(l[i]) out.push(l[i]); });
+  return out.slice(0,max);
+}
+
+/* ---- polyline6 decoder ---- */
+function decodePoly(str, prec=6){let i=0,lat=0,lng=0,c=[],f=Math.pow(10,prec);while(i<str.length){let b,s=0,r=0;do{b=str.charCodeAt(i++)-63;r|=(b&31)<<s;s+=5}while(b>=32);lat+=(r&1)?~(r>>1):(r>>1);s=0;r=0;do{b=str.charCodeAt(i++)-63;r|=(b&31)<<s;s+=5}while(b>=32);lng+=(r&1)?~(r>>1):(r>>1);c.push([lat/f,lng/f])}return c}
+
+/* ================= MAP ================= */
+const map = L.map('map',{zoomControl:false,worldCopyJump:false,preferCanvas:false}).setView([43.6,-105.5],6);
+L.control.zoom({position:'bottomright'}).addTo(map);
+L.control.scale({imperial:false,position:'bottomright'}).addTo(map);
+const LAYERS = {
+  map:L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/">CARTO</a>'}),
+  sat:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery © Esri, Maxar, Earthstar Geographics'}),
+  ter:L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,subdomains:'abc',attribution:'© OpenStreetMap, SRTM | © <a href="https://opentopomap.org">OpenTopoMap</a>'})
+};
+LAYERS.map.addTo(map);
+const satLabels = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,pane:'overlayPane'});
+document.querySelectorAll('.lay').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.lay').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+  Object.values(LAYERS).forEach(l=>map.removeLayer(l)); map.removeLayer(satLabels);
+  LAYERS[b.dataset.l].addTo(map); if (b.dataset.l==='sat') satLabels.addTo(map);
+});
+
+map.createPane('routes'); map.getPane('routes').style.zIndex = 420;
+map.createPane('closed'); map.getPane('closed').style.zIndex = 430;
+
+const routeState = DATA.days.map(d => ({geom:d.via.map(v=>v.slice()), km:null, h:null, snapped:false}));
+const routeLayers = DATA.days.map((d,i) => {
+  const casing = L.polyline(d.via,{pane:'routes',color:'#1557b0',weight:9,opacity:.9,lineJoin:'round'}).addTo(map);
+  const line = L.polyline(d.via,{pane:'routes',color:'#4f8ef7',weight:5.5,opacity:1,dashArray:'2 9',lineJoin:'round'}).addTo(map);
+  const hit = L.polyline(d.via,{pane:'routes',color:'#000',weight:22,opacity:0}).addTo(map);
+  hit.bindTooltip(`<b>Day ${d.n}</b> · ${esc(d.title)}<br><span style="color:#70757a">click for photos & plan</span>`,{sticky:true,className:'gt',direction:'top'});
+  hit.on('click', () => selectDay(d.n, true));
+  hit.on('mouseover', () => { if (selected!==d.n) line.setStyle({color:'#1a73e8',weight:7}); });
+  hit.on('mouseout', () => styleRoutes());
+  return {casing,line,hit};
+});
+let selected = null;
+function styleRoutes(){
+  routeLayers.forEach((r,i) => {
+    const n = i+1, on = selected===n, dim = selected!==null && !on;
+    r.casing.setStyle({color: dim?'#8ab4f8':'#1557b0', weight: on?12:9, opacity: dim?.55:.95});
+    r.line.setStyle({color: on?'#fbbc04':(dim?'#c6dafc':'#4f8ef7'), weight: on?7:5.5, dashArray: routeState[i].snapped?null:'2 9'});
+    if (on) { r.casing.bringToFront(); r.line.bringToFront(); r.hit.bringToFront(); }
+  });
+}
+
+/* overnight markers */
+const startIcon = L.divIcon({className:'',html:'<div class="daymk start">🏁</div>',iconSize:[34,34],iconAnchor:[17,17]});
+L.marker([39.6536,-105.1911],{icon:startIcon,zIndexOffset:900}).addTo(map).bindTooltip('<b>Start & finish</b> · Morrison (Jimmy)',{className:'gt',direction:'top'}).on('click',()=>selectDay(1,true));
+DATA.days.forEach(d => {
+  if (d.n===14) return;
+  const end = d.via[d.via.length-1];
+  L.marker(end,{icon:L.divIcon({className:'',html:`<div class="daymk">${d.n}</div>`,iconSize:[26,26],iconAnchor:[13,13]}),zIndexOffset:800}).addTo(map)
+   .bindTooltip(`<b>Night ${d.n}</b> · ${esc(d.camp)}`,{className:'gt',direction:'top'}).on('click',()=>selectDay(d.n,true));
+});
+
+/* POI markers */
+const poiLayer = L.layerGroup().addTo(map);
+const poiMarkers = {};
+const catOn = {park:true,track:true,sight:true,town:true,drive:true,camp:true};
+DATA.pois.forEach(p => {
+  const ic = L.divIcon({className:'',html:`<div class="pin cat-${p.cat}"><div class="pb"></div><div class="pe">${CAT[p.cat].e}</div></div>`,iconSize:[30,40],iconAnchor:[15,38]});
+  const m = L.marker(p.ll,{icon:ic,riseOnHover:true}).bindTooltip(`<b>${esc(p.name)}</b><br><span style="color:#70757a">Day ${p.day} · ${CAT[p.cat].n}</span>`,{className:'gt',direction:'top',offset:[0,-34]});
+  m.on('click', () => openPoi(p.id));
+  poiMarkers[p.id] = m; m.addTo(poiLayer);
+});
+function refreshPois(){
+  DATA.pois.forEach(p => { const m = poiMarkers[p.id]; const show = catOn[p.cat] && map.getZoom() >= 6; if (show && !poiLayer.hasLayer(m)) poiLayer.addLayer(m); if (!show && poiLayer.hasLayer(m)) poiLayer.removeLayer(m); });
+}
+map.on('zoomend', refreshPois);
+document.querySelectorAll('.fbtn[data-cat]').forEach(b => {
+  b.onclick = () => {
+    const c = b.dataset.cat;
+    const allOn = Object.keys(catOn).every(k => catOn[k]);
+    if (allOn) { Object.keys(catOn).forEach(k => catOn[k] = (k===c)); }
+    else if (catOn[c] && Object.keys(catOn).filter(k=>catOn[k]).length===1) { Object.keys(catOn).forEach(k => catOn[k]=true); }
+    else catOn[c] = !catOn[c];
+    document.querySelectorAll('.fbtn[data-cat]').forEach(x => x.classList.toggle('on', !Object.keys(catOn).every(k=>catOn[k]) && catOn[x.dataset.cat]));
+    refreshPois();
+  };
+});
+
+/* closures (winter mode) */
+const closedLayer = L.layerGroup();
+const closureState = DATA.closures.map(c => ({geom:c.via}));
+const closureLines = DATA.closures.map((c,i) => {
+  const l = L.polyline(c.via,{pane:'closed',color:'#d93025',weight:7,opacity:.95,dashArray:'10 8'}).bindTooltip(`<b>⛔ ${esc(c.name)}</b><br>${esc(c.season)}`,{sticky:true,className:'gt red'});
+  const mid = c.via[Math.floor(c.via.length/2)];
+  const mk = L.marker(mid,{icon:L.divIcon({className:'',html:'<div class="closemk">⛔</div>',iconSize:[22,22],iconAnchor:[11,11]})}).bindTooltip(`<b>${esc(c.name)}</b><br>${esc(c.season)}`,{className:'gt red',direction:'top'});
+  closedLayer.addLayer(l); closedLayer.addLayer(mk); return l;
+});
+
+/* ---- snap the route to real roads with OSRM (cached) ---- */
+const OSRM = 'https://router.project-osrm.org/route/v1/driving/';
+const CACHE_V = 'wwl27-osrm-v1-';
+async function snap(via){
+  const key = CACHE_V + via.map(v=>v[0].toFixed(4)+','+v[1].toFixed(4)).join(';');
+  const c = store.get(key,null); if (c) return {geom:decodePoly(c.g),km:c.km,h:c.h,cached:true};
+  const url = OSRM + via.map(v=>v[1]+','+v[0]).join(';') + '?overview=full&geometries=polyline6&continue_straight=true';
+  const r = await fetch(url); if (!r.ok) throw new Error('osrm '+r.status);
+  const j = await r.json(); if (j.code!=='Ok' || !j.routes || !j.routes[0]) throw new Error('osrm '+j.code);
+  const rt = j.routes[0]; store.set(key,{g:rt.geometry,km:rt.distance/1000,h:rt.duration/3600});
+  return {geom:decodePoly(rt.geometry),km:rt.distance/1000,h:rt.duration/3600,cached:false};
+}
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+let snappedCount = 0;
+async function snapAll(){
+  for (let i=0;i<DATA.days.length;i++){
+    try {
+      const s = await snap(DATA.days[i].via);
+      Object.assign(routeState[i], {geom:s.geom, km:s.km, h:s.h, snapped:true});
+      ['casing','line','hit'].forEach(k => routeLayers[i][k].setLatLngs(s.geom));
+      snappedCount++; styleRoutes(); updateLoad(); if (!s.cached) await sleep(1100);
+    } catch(e){ updateLoad(true); await sleep(1500); }
+  }
+  updateTotals(); if (panelMode==='overview') renderOverview();
+  for (let i=0;i<DATA.closures.length;i++){
+    try { const s = await snap(DATA.closures[i].via); closureLines[i].setLatLngs(s.geom); closureState[i].geom = s.geom; if(!s.cached) await sleep(1100); } catch(e){}
+  }
+}
+function updateLoad(err){
+  const el = $('#loadbar'); if (!el) return;
+  if (snappedCount >= DATA.days.length) { el.style.display='none'; return; }
+  el.querySelector('span').textContent = err && !snappedCount ? 'Road routing unavailable, showing straight connections' : `Snapping route to real roads… ${snappedCount}/14`;
+  el.querySelector('b').style.width = (snappedCount/14*100)+'%';
+}
+function totals(){
+  const snapped = routeState.every(r=>r.km!=null);
+  const km = snapped ? routeState.reduce((a,r)=>a+r.km,0) : 3916;
+  const h = snapped ? routeState.reduce((a,r)=>a+r.h,0) : 40.8;
+  return {km,h,snapped};
+}
+function updateTotals(){ const t = totals(); $('#statKm').textContent = '~'+fmt(Math.round(t.km/50)*50); }
+
+/* ================= PANEL ================= */
+let panelMode = 'overview';
+const panel = $('#panel');
+function renderOverview(){
+  panelMode = 'overview'; selected = null; styleRoutes();
+  const t = totals();
+  const winter = document.getElementById('gm').classList.contains('winter');
+  panel.innerHTML = `
+    <div class="ov-head">
+      <div class="big">${Math.floor(t.h)} h ${Math.round((t.h%1)*60)} min <span>(${fmt(t.km)} km)</span></div>
+      <div class="via">pure driving${t.snapped?'':' (baseline estimate)'} · via Black Hills, Beartooth Pass and Yellowstone</div>
+    </div>
+    <div class="loadbar" id="loadbar"><span>Snapping route to real roads… ${snappedCount}/14</span><i><b style="width:${snappedCount/14*100}%"></b></i></div>
+    ${winter ? `<div class="ov-note snow">❄️ <b>Winter view.</b> Red dashed roads are closed right now. In September 2027 they are open, so this route only works in summer.</div>`
+             : `<div class="ov-note">☀️ <b>Summer route.</b> Uses seasonal roads that Google Maps avoids in winter. Click any part of the blue line for photos and the day plan.</div>`}
+    <ul class="steps">${DATA.days.map((d,i) => `
+      <li class="step" data-d="${d.n}">
+        <div class="dot">${d.n}</div>
+        <div><div class="t">${esc(d.title)}</div><div class="s">${dayDate(d.n)} · ${esc(d.sub)}</div></div>
+        <div class="meta">${routeState[i].km?fmt(routeState[i].km)+' km':esc(d.drive)}<small>${esc(d.road)}</small></div>
+      </li>`).join('')}</ul>`;
+  updateLoad();
+  panel.querySelectorAll('.step').forEach(s => s.onclick = () => selectDay(+s.dataset.d, true));
+  panel.scrollTop = 0;
+}
+function carousel(el, imgs){
+  if (!imgs.length) { el.innerHTML = '<div class="ph-empty">📷 no photos found</div>'; return; }
+  let i = 0;
+  el.innerHTML = `<div class="slides">${imgs.map(im=>`<img loading="lazy" src="${esc(im.src)}" alt="">`).join('')}</div>
+    ${imgs.length>1?'<button class="nav-b p">‹</button><button class="nav-b n">›</button>':''}
+    <span class="cnt">1 / ${imgs.length}</span><a class="cred" target="_blank" rel="noopener" href="${esc(imgs[0].page||'#')}">Wikimedia Commons ↗</a>`;
+  const sl = el.querySelector('.slides'), cnt = el.querySelector('.cnt'), cred = el.querySelector('.cred');
+  const go = k => { i = (k+imgs.length)%imgs.length; sl.style.transform = `translateX(${-i*100}%)`; cnt.textContent = `${i+1} / ${imgs.length}`; cred.href = imgs[i].page||'#'; };
+  const p = el.querySelector('.p'), n = el.querySelector('.n');
+  if (p) { p.onclick = e => {e.stopPropagation(); go(i-1)}; n.onclick = e => {e.stopPropagation(); go(i+1)}; }
+  let x0=null; el.ontouchstart = e => x0 = e.touches[0].clientX; el.ontouchend = e => { if (x0==null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx)>40) go(i+(dx<0?1:-1)); x0=null; };
+}
+function fitDay(n){
+  const g = routeState[n-1].geom; const b = L.latLngBounds(g);
+  poisOf(n).forEach(p => b.extend(p.ll));
+  const wide = window.innerWidth > 860;
+  map.flyToBounds(b,{paddingTopLeft:[wide?440:30,70],paddingBottomRight:[40,90],duration:.9,maxZoom:10});
+}
+function selectDay(n, fly){
+  const d = DATA.days[n-1], st = routeState[n-1];
+  selected = n; panelMode = 'day'; styleRoutes();
+  if (fly) fitDay(n);
+  panel.innerHTML = `
+    <div style="position:relative"><button class="pc-back" id="pcBack" title="Back to route">←</button><div class="pc-photo" id="pcPh"><div class="ph-empty">loading photos…</div></div></div>
+    <div class="pc-main"><h3>Day ${d.n} · ${esc(d.title)}</h3><div class="sub">${dayDate(d.n)} · ${esc(d.sub)}</div></div>
+    <div class="pc-actions">
+      <a class="pc-act primary" href="${gmapsDir(d.via)}" target="_blank" rel="noopener"><i>➦</i>Directions</a>
+      <button class="pc-act" id="pcPlan"><i>📅</i>Day plan</button>
+      <button class="pc-act" id="pcPrev" ${n===1?'disabled style="opacity:.35"':''}><i>‹</i>Day ${n-1||''}</button>
+      <button class="pc-act" id="pcNext" ${n===14?'disabled style="opacity:.35"':''}><i>›</i>Day ${n<14?n+1:''}</button>
+    </div>
+    <div class="pc-row"><span class="ri">🕒</span><div><b>${esc(d.drive)}</b> driving budget${st.km?` · ${fmt(st.km)} km, ${st.h.toFixed(1)} h pure driving`:''}</div></div>
+    <div class="pc-row"><span class="ri">🛣️</span><div>${esc(d.road)}</div></div>
+    <div class="pc-row"><span class="ri">⛺</span><div>${esc(d.camp)}</div></div>
+    <div class="pc-row"><span class="ri">💡</span><div>${esc(d.tip)}</div></div>
+    <div class="sec-t">Plan</div>
+    <div class="pc-plan">${d.plan.map(p=>`<div class="pp"><b>${esc(p[0])}</b><span>${esc(p[1])}</span></div>`).join('')}</div>
+    <div class="sec-t">Stops on this day</div>
+    <div class="pc-pois">${poisOf(n).map(p=>`<div class="pc-poi" data-p="${p.id}"><div class="im" data-im="${p.id}"></div><div class="n">${CAT[p.cat].e} ${esc(p.name)}</div></div>`).join('')}</div>`;
+  $('#pcBack').onclick = renderOverview;
+  $('#pcPlan').onclick = () => openDayModal(n);
+  if (n>1) $('#pcPrev').onclick = () => selectDay(n-1,true);
+  if (n<14) $('#pcNext').onclick = () => selectDay(n+1,true);
+  panel.querySelectorAll('.pc-poi').forEach(el => el.onclick = () => openPoi(el.dataset.p));
+  panel.scrollTop = 0;
+  dayImgs(n).then(imgs => { if (selected===n && panelMode==='day') carousel($('#pcPh'), imgs); });
+  poisOf(n).forEach(p => poiImgs(p,1).then(im => { const el = panel.querySelector(`[data-im="${p.id}"]`); if (el && im[0]) el.style.backgroundImage = `url("${im[0].src}")`; }));
+}
+function openPoi(id){
+  const p = poiById(id); if (!p) return;
+  panelMode = 'poi'; selected = p.day; styleRoutes();
+  const wide = window.innerWidth > 860;
+  map.flyTo(p.ll, Math.max(map.getZoom(), 10), {duration:.8});
+  if (wide) setTimeout(()=>map.panBy([-200,0]), 850);
+  poiMarkers[id].openTooltip();
+  panel.innerHTML = `
+    <div style="position:relative"><button class="pc-back" id="pcBack" title="Back">←</button><div class="pc-photo" id="pcPh"><div class="ph-empty">loading photos…</div></div></div>
+    <div class="pc-main"><h3>${esc(p.name)}</h3><div class="sub">${CAT[p.cat].e} ${CAT[p.cat].n} · Day ${p.day}</div></div>
+    <div class="pc-actions">
+      <a class="pc-act primary" href="https://www.google.com/maps/search/?api=1&query=${p.ll[0]},${p.ll[1]}" target="_blank" rel="noopener"><i>📍</i>Google Maps</a>
+      <button class="pc-act" id="pcDay"><i>📅</i>Day ${p.day}</button>
+      <a class="pc-act" href="https://en.wikipedia.org/wiki/${encodeURIComponent(p.wiki)}" target="_blank" rel="noopener"><i>📖</i>Wikipedia</a>
+      ${p.link?`<a class="pc-act" href="${esc(p.link)}" target="_blank" rel="noopener"><i>🔗</i>Track info</a>`:''}
+    </div>
+    <div class="pc-row"><span class="ri">ℹ️</span><div>${esc(p.txt)}</div></div>
+    <div class="pc-row" id="pcExtract" style="color:#5f6368;font-size:13.5px"></div>`;
+  $('#pcBack').onclick = () => selectDay(p.day, true);
+  $('#pcDay').onclick = () => selectDay(p.day, true);
+  panel.scrollTop = 0;
+  poiImgs(p,8).then(imgs => { if (panelMode==='poi') { carousel($('#pcPh'), imgs); if (imgs.extract) $('#pcExtract').innerHTML = `<span class="ri">📖</span><div>${esc(imgs.extract)}</div>`; } });
+}
+$('#chipPois').onclick = () => {
+  panelMode='pois'; selected=null; styleRoutes();
+  panel.innerHTML = `<div class="ov-head"><div class="big" style="color:#202124">${DATA.pois.length} stops</div><div class="via">parks, tracks, sights and western towns along the way</div></div>
+   <ul class="steps">${DATA.pois.map(p=>`<li class="step" data-p="${p.id}"><div class="dot" style="background:#fff;box-shadow:0 0 0 1px #dadce0;font-size:15px">${CAT[p.cat].e}</div><div><div class="t">${esc(p.name)}</div><div class="s">${esc(p.txt)}</div></div><div class="meta" style="color:#70757a">Day ${p.day}</div></li>`).join('')}</ul>`;
+  panel.querySelectorAll('.step').forEach(s => s.onclick = () => openPoi(s.dataset.p));
+  panel.scrollTop=0; map.flyToBounds(L.latLngBounds(DATA.pois.map(p=>p.ll)),{paddingTopLeft:[window.innerWidth>860?440:20,60],paddingBottomRight:[40,80]});
+};
+
+/* summer / winter */
+function setSeason(w){
+  $('#gm').classList.toggle('winter', w);
+  $('#chipWinter').classList.toggle('on', w); $('#chipSummer').classList.toggle('on', !w);
+  if (w) { closedLayer.addTo(map); map.flyToBounds(L.latLngBounds(DATA.closures.flatMap(c=>c.via)).pad(.3),{paddingTopLeft:[window.innerWidth>860?440:20,120],duration:.9}); }
+  else map.removeLayer(closedLayer);
+  if (panelMode==='overview') renderOverview();
+}
+$('#chipWinter').onclick = () => setSeason(true);
+$('#chipSummer').onclick = () => setSeason(false);
+(function makeSnow(){ const s = $('#snow'); let h=''; for (let i=0;i<70;i++){ const l=Math.random()*100, d=6+Math.random()*10, dl=-Math.random()*16, z=2+Math.random()*5; h+=`<i style="left:${l}%;width:${z}px;height:${z}px;animation-duration:${d}s;animation-delay:${dl}s"></i>`; } s.innerHTML=h; })();
+
+/* ---- drive the route (animation) ---- */
+const jeep = L.marker([39.6536,-105.1911],{icon:L.divIcon({className:'',html:'<div class="jeep">🚙</div>',iconSize:[30,30],iconAnchor:[15,20]}),zIndexOffset:2000,interactive:false});
+let anim = {on:false,t:0,last:0,speed:1,path:null};
+function buildPath(){
+  const pts=[], cum=[0], dayIdx=[]; let tot=0;
+  routeState.forEach((r,i) => r.geom.forEach((p,j) => {
+    if (pts.length) { const dd = hav(pts[pts.length-1],p); if (dd===0 && j===0) return; tot += dd; cum.push(tot); }
+    pts.push(p); dayIdx.push(i+1);
+  }));
+  return {pts,cum,dayIdx,tot};
+}
+function posAt(path, dist){
+  let lo=0, hi=path.cum.length-1;
+  while (lo<hi-1){ const m=(lo+hi)>>1; if (path.cum[m] <= dist) lo=m; else hi=m; }
+  const a=path.pts[lo], b=path.pts[hi]||a, seg=(path.cum[hi]-path.cum[lo])||1, f=Math.min(1,Math.max(0,(dist-path.cum[lo])/seg));
+  return {ll:[a[0]+(b[0]-a[0])*f, a[1]+(b[1]-a[1])*f], day:path.dayIdx[lo]};
+}
+const BASE_SEC = 90; // whole trip in 90 s at 1x
+let lastDayShown = 0, followCnt = 0;
+function frame(ts){
+  if (!anim.on) return;
+  const dt = anim.last ? (ts-anim.last)/1000 : 0; anim.last = ts;
+  anim.t += dt/BASE_SEC*anim.speed;
+  if (anim.t >= 1) { anim.t = 1; stopAnim(true); }
+  const p = posAt(anim.path, anim.t*anim.path.tot);
+  jeep.setLatLng(p.ll);
+  if (++followCnt % 3 === 0) map.panTo(p.ll,{animate:false});
+  $('#plBar').style.width = (anim.t*100)+'%';
+  const d = DATA.days[p.day-1];
+  $('#plInfo').textContent = `Day ${d.n} · ${d.title}`;
+  if (p.day !== lastDayShown) { lastDayShown = p.day; selectDay(p.day,false); }
+  if (anim.on) requestAnimationFrame(frame);
+}
+function startAnim(){
+  if (anim.t >= 1 || !anim.path) { anim.t = 0; lastDayShown = 0; }
+  anim.path = buildPath(); anim.on = true; anim.last = 0; jeep.addTo(map);
+  $('#playBtn').textContent = '❚❚';
+  if (map.getZoom() < 7) map.setZoom(7);
+  requestAnimationFrame(frame);
+}
+function stopAnim(done){ anim.on = false; $('#playBtn').textContent = done ? '↺' : '▶'; if (done) $('#plInfo').textContent = 'Back in Denver! 🎉'; }
+$('#playBtn').onclick = () => anim.on ? stopAnim(false) : startAnim();
+$('#speedBtn').onclick = () => { anim.speed = anim.speed===1?2:anim.speed===2?4:anim.speed===4?0.5:1; $('#speedBtn').textContent = anim.speed+'×'; };
+
+/* ================= DAY PLANNER ================= */
+function renderDays(){
+  $('#dayGrid').innerHTML = DATA.days.map(d => `
+    <article class="dc" data-d="${d.n}">
+      <div class="top" data-top="${d.n}"><span class="num">DAY ${d.n}</span><span class="date">${dayDate(d.n)}</span></div>
+      <div class="bd"><h3>${esc(d.title)}</h3><div class="sub">${esc(d.sub)}</div>
+      <div class="tags"><span class="tag">🕒 ${esc(d.drive)}</span><span class="tag ${/gravel|forest/i.test(d.road)?'':'g'}">${/gravel|forest/i.test(d.road)?'🛞':'🛣️'} ${esc(d.road)}</span></div></div>
+    </article>`).join('');
+  document.querySelectorAll('.dc').forEach(c => c.onclick = () => openDayModal(+c.dataset.d));
+  // lazy photos for the cards
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); loadTop(e.target); } }),{rootMargin:'200px'}) : null;
+  document.querySelectorAll('[data-top]').forEach(el => io ? io.observe(el) : loadTop(el));
+}
+function loadTop(el){ const n=+el.dataset.top; dayImgs(n,1).then(im => { if (im[0]) el.style.backgroundImage = `linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.25)),url("${im[0].src}")`; }); }
+function openDayModal(n){
+  const d = DATA.days[n-1], st = routeState[n-1];
+  $('#mbox').innerHTML = `
+    <button class="mclose" id="mclose">✕</button>
+    <div class="gal" id="mgal">${'<div></div>'.repeat(5)}</div>
+    <div class="mbody">
+      <div class="eyebrow">Day ${d.n} · ${dayDate(d.n)}</div>
+      <h3>${esc(d.title)}</h3>
+      <div style="color:var(--ink2)">${esc(d.sub)}</div>
+      <div class="mmeta"><span class="tag">🕒 ${esc(d.drive)}</span><span class="tag">🛣️ ${esc(d.road)}</span>${st.km?`<span class="tag g">📏 ${fmt(st.km)} km routed</span>`:''}</div>
+      <div class="tl">${d.plan.map(p=>`<div class="it"><b>${esc(p[0])}</b>${esc(p[1])}</div>`).join('')}</div>
+      <div class="mrow"><div class="box"><b>⛺ Sleep</b>${esc(d.camp)}</div><div class="box"><b>💡 Tip</b>${esc(d.tip)}</div></div>
+      <div class="box" style="margin-bottom:16px"><b>📍 Stops</b>${poisOf(n).map(p=>`${CAT[p.cat].e} ${esc(p.name)}`).join(' · ')}</div>
+      <div class="btns">
+        <button class="btn blue" id="mMap">🗺️ Show on the map</button>
+        <a class="btn ghost" href="${gmapsDir(d.via)}" target="_blank" rel="noopener">Open in Google Maps ↗</a>
+      </div>
+      <div class="mnav">
+        <button class="btn ghost" id="mPrev" ${n===1?'style="visibility:hidden"':''}>‹ Day ${n-1}</button>
+        <button class="btn ghost" id="mNext" ${n===14?'style="visibility:hidden"':''}>Day ${n+1} ›</button>
+      </div>
+    </div>`;
+  $('#modal').classList.add('on'); document.body.style.overflow='hidden';
+  $('#mclose').onclick = closeModal;
+  $('#mMap').onclick = () => { closeModal(); document.getElementById('maps').scrollIntoView({behavior:'smooth'}); setTimeout(()=>selectDay(n,true),400); };
+  if (n>1) $('#mPrev').onclick = () => openDayModal(n-1);
+  if (n<14) $('#mNext').onclick = () => openDayModal(n+1);
+  dayImgs(n,5).then(imgs => { const cells = document.querySelectorAll('#mgal div'); imgs.forEach((im,i) => { if (cells[i]) { cells[i].style.backgroundImage = `url("${im.src}")`; cells[i].innerHTML = `<a href="${esc(im.page||'#')}" target="_blank" rel="noopener" title="Photo on Wikimedia Commons"></a>`; } }); });
+}
+function closeModal(){ $('#modal').classList.remove('on'); document.body.style.overflow=''; }
+$('#modal').onclick = e => { if (e.target.id==='modal') closeModal(); };
+document.addEventListener('keydown', e => { if (e.key==='Escape') closeModal(); });
+
+/* ================= TRACKS ================= */
+$('#trackGrid').innerHTML = TRACKS.map(t => { const p = poiById(t.id); return `
+  <article class="tc"><div class="im" data-tim="${t.id}">🛞</div><div class="bd">
+    <div class="lvl"><span>L${t.lvl[0]}${t.lvl[1]!==t.lvl[0]?'–L'+t.lvl[1]:''}</span><span class="seg">${[1,2,3,4,5,6].map(k=>`<i class="${k<=t.lvl[1]?'f':''}"></i>`).join('')}</span><span style="margin-left:auto;color:var(--ink2);font-weight:600">Day ${p.day}</span></div>
+    <h3>${esc(p.name)}</h3>
+    <ul>${t.pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+    <div class="btns" style="margin-top:12px"><button class="btn ghost" data-tmap="${t.id}">🗺️ On map</button>${p.link?`<a class="btn ghost" href="${esc(p.link)}" target="_blank" rel="noopener">Info ↗</a>`:''}</div>
+  </div></article>`; }).join('');
+document.querySelectorAll('[data-tmap]').forEach(b => b.onclick = () => { document.getElementById('maps').scrollIntoView({behavior:'smooth'}); setTimeout(()=>openPoi(b.dataset.tmap),400); });
+TRACKS.forEach(t => poiImgs(poiById(t.id),1).then(im => { const el = document.querySelector(`[data-tim="${t.id}"]`); if (el && im[0]) { el.style.backgroundImage = `url("${im[0].src}")`; el.textContent=''; } }));
+
+/* ================= CARS ================= */
+function carCarousel(el, imgs){
+  let i=0;
+  el.insertAdjacentHTML('beforeend', `<div class="slides">${imgs.map(s=>`<img loading="lazy" src="${s}" alt="">`).join('')}</div><button class="nav-b p">‹</button><button class="nav-b n">›</button><div class="dots">${imgs.map((_,k)=>`<i data-k="${k}" class="${k?'':'on'}"></i>`).join('')}</div>`);
+  const sl=el.querySelector('.slides'), dots=el.querySelectorAll('.dots i');
+  const go=k=>{ i=(k+imgs.length)%imgs.length; sl.style.transform=`translateX(${-i*100}%)`; dots.forEach((d,j)=>d.classList.toggle('on',j===i)); };
+  el.querySelector('.p').onclick=()=>go(i-1); el.querySelector('.n').onclick=()=>go(i+1); dots.forEach(d=>d.onclick=()=>go(+d.dataset.k));
+  let x0=null; el.ontouchstart=e=>x0=e.touches[0].clientX; el.ontouchend=e=>{ if(x0==null)return; const dx=e.changedTouches[0].clientX-x0; if(Math.abs(dx)>40) go(i+(dx<0?1:-1)); x0=null; };
+}
+$('#cars').innerHTML = CARS.map((c,k) => `
+  <article class="car"><div class="carousel" id="car${k}"><span class="badge" style="z-index:2">${c.badge}</span></div>
+  <div class="bd"><h3>${esc(c.name)}</h3><div style="color:var(--ink2);font-size:14px">${esc(c.year)}</div>
+  <div class="price"><b>$${c.price}</b> / night base · 10% weekly discount · ≈ <b style="font-size:15px">$${fmt(c.price*14*0.9)}</b> for 14 nights</div>
+  <div class="spec"><div><b>Sleeps</b>${c.sleeps}</div><div><b>Seatbelts</b>${c.seat}</div><div><b>Length</b>${c.len}</div><div><b>Deposit</b>${c.deposit}</div><div><b>Mileage</b>150 mi/day incl., then $0.35/mi</div><div><b>Renter age</b>21+</div></div>
+  <p class="d">${esc(c.desc)}</p>
+  <a class="btn" href="${c.url}" target="_blank" rel="noopener">View listing on Outdoorsy ↗</a></div></article>`).join('');
+CARS.forEach((c,k) => carCarousel(document.getElementById('car'+k), c.imgs));
+$('#altCar').innerHTML = `<img src="${ALT.img}" alt="Ursa Minor Wrangler"><div class="bd"><h3 style="margin:0 0 6px;font-size:17px">${ALT.name}</h3><p style="margin:0 0 10px;font-size:14px;color:var(--ink2)">${ALT.txt}</p><a class="btn ghost" href="${ALT.url}" target="_blank" rel="noopener">Listing ↗</a></div>`;
+function updMile(){ const km=+$('#kmRange').value, mi=km/1.609344, ex=Math.max(0,mi-2100); $('#mKm').textContent = `${fmt(km)} km · ${fmt(mi)} mi`; $('#mEx').textContent = `${fmt(ex)} mi · ${fmt(ex*1.609344)} km`; $('#mFee').textContent = `$${fmt(ex*0.35)} per car · $${fmt(ex*0.7)} both`; }
+$('#kmRange').oninput = updMile; updMile();
+
+/* ================= CHECKLIST ================= */
+let ck = store.get('wwl27-check',{});
+function renderCheck(){
+  $('#ckGroups').innerHTML = CHECK.map(g => `<div class="ckg"><h3>${g.g}</h3>${g.items.map(it => `
+    <label class="ck ${ck[it.id]?'done':''}" data-id="${it.id}"><input type="checkbox" ${ck[it.id]?'checked':''}>
+    <div class="tx"><b>${it.red?'🚩 ':''}${esc(it.t)}</b><span class="when">${esc(it.w)}</span><small>${esc(it.d)}${it.l?` <a href="${it.l}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Link ↗</a>`:''}</small>
+    ${it.q?`<details onclick="event.stopPropagation()"><summary>Questions for Jimmy (${it.q.length})</summary><ol>${it.q.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details>`:''}</div></label>`).join('')}</div>`).join('');
+  document.querySelectorAll('.ck input').forEach(inp => inp.onchange = () => { const id = inp.closest('.ck').dataset.id; ck[id] = inp.checked; store.set('wwl27-check',ck); inp.closest('.ck').classList.toggle('done',inp.checked); updRing(); });
+  updRing();
+}
+function updRing(){
+  const all = CHECK.flatMap(g=>g.items), done = all.filter(i=>ck[i.id]).length, pc = Math.round(done/all.length*100);
+  $('#ringC').style.strokeDashoffset = 226.2*(1-done/all.length); $('#ringT').textContent = pc+'%';
+  $('#ckSum').textContent = `${done} of ${all.length} done`;
+}
+$('#copyBtn').onclick = async () => {
+  const txt = '🤠 Wild West Loop 2027 – checklist\n' + CHECK.map(g => '\n'+g.g+'\n'+g.items.map(i => (ck[i.id]?'✅ ':'⬜ ')+i.t).join('\n')).join('\n');
+  try { await navigator.clipboard.writeText(txt); $('#copyBtn').textContent='✓ Copied'; }
+  catch(e){ const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy'); $('#copyBtn').textContent='✓ Copied';}catch(_){} ta.remove(); }
+  setTimeout(()=>$('#copyBtn').textContent='📋 Copy status',1800);
+};
+$('#resetBtn').onclick = () => { ck={}; store.set('wwl27-check',ck); renderCheck(); };
+
+/* ================= BUDGET ================= */
+const BIN = [
+ ['people','People',4,1],['flight','Flight ZRH⇄DEN per person ($)',1100,10],['r1','Rig #1 per night ($)',135,1],['r2','Rig #2 per night ($)',119,1],
+ ['km','Total km per car',4350,50],['mpg','Fuel use (mpg, lifted + camper)',15,1],['gas','Fuel price ($/gallon)',3.6,0.1],
+ ['camp','Camping per car per night ($)',25,1],['food','Food & drinks per person per day ($)',40,1],['fun','Activities & extras per person ($)',150,10]
+];
+let B = store.get('wwl27-budget',{});
+$('#bin').innerHTML = BIN.map(b=>`<label>${b[1]}<input type="number" step="${b[3]}" data-k="${b[0]}" value="${B[b[0]]??b[2]}"></label>`).join('') + `<p style="font-size:12.5px;color:var(--ink2);margin:12px 0 0">Fixed: 2 × $250 park passes, ESTA $40.62 pp, rental prep fee $75, 10% weekly discount, $0.35/mi over 2,100 mi per car, 3 hotel nights near Denver at ~$140/room.</p>`;
+function calcBudget(){
+  const v = k => { const el = document.querySelector(`[data-k="${k}"]`); const x = parseFloat(el.value); return isNaN(x)?0:x; };
+  BIN.forEach(b=>B[b[0]]=v(b[0])); store.set('wwl27-budget',B);
+  const P = Math.max(1,v('people')), mi = v('km')/1.609344;
+  const items = [
+    ['✈️ Flights', v('flight')*P, '#1a73e8'],
+    ['🚙 Rentals', (v('r1')+v('r2'))*14*0.9 + 75, '#c2551f'],
+    ['📏 Excess miles', 2*Math.max(0,mi-2100)*0.35, '#e07b39'],
+    ['⛽ Fuel', 2*mi/Math.max(1,v('mpg'))*v('gas'), '#f9ab00'],
+    ['⛺ Camping', 2*13*v('camp'), '#2f6b3f'],
+    ['🏨 Hotels Denver', 3*140*Math.ceil(P/2), '#8d6e63'],
+    ['🏞️ Park passes', 500, '#34a853'],
+    ['🛂 ESTA', 40.62*P, '#9334e6'],
+    ['🍔 Food', v('food')*14*P, '#d93025'],
+    ['🎟️ Extras', v('fun')*P, '#12a4af']
+  ];
+  const tot = items.reduce((a,i)=>a+i[1],0);
+  $('#bPP').textContent = '$'+fmt(tot/P); $('#bTot').textContent = `$${fmt(tot)} total for ${P} people`;
+  $('#bBar').innerHTML = items.map(i=>`<i style="flex:${i[1]};background:${i[2]}" title="${i[0]}"></i>`).join('');
+  $('#bTable').innerHTML = items.map(i=>`<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${i[2]};margin-right:8px"></span>${i[0]}</td><td>$${fmt(i[1]/P)} pp</td></tr>`).join('');
+}
+document.querySelectorAll('#bin input').forEach(i=>i.oninput=calcBudget); calcBudget();
+
+/* ================= HERO ================= */
+function tick(){
+  const ms = START - new Date();
+  if (ms <= 0) { $('#countdown').innerHTML = '🚙 We are on the road!'; return; }
+  const d = Math.floor(ms/864e5), h = Math.floor(ms/36e5)%24, m = Math.floor(ms/6e4)%60;
+  $('#countdown').innerHTML = `⏳ Departure in <b>${d}</b> days <b>${h}</b> h <b>${m}</b> min (Day 1: ${START.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})})`;
+}
+tick(); setInterval(tick, 30000);
+wikiImgs('Mormon_Row_Historic_District',1).then(im => { if (im[0]) { const img = new Image(); img.onload = () => { $('#heroPhoto').style.backgroundImage = `url("${im[0].src}")`; $('#heroPhoto').classList.add('on'); }; img.src = im[0].src; } });
+
+/* ================= GO ================= */
+renderOverview(); renderDays(); renderCheck(); styleRoutes();
+map.fitBounds(L.latLngBounds(DATA.days.flatMap(d=>d.via)),{paddingTopLeft:[window.innerWidth>860?430:20,60],paddingBottomRight:[30,80]});
+refreshPois();
+snapAll();
+</script>
+</body>
+</html>
