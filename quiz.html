@@ -123,6 +123,12 @@
   /* end */
   .endgrid h2{margin:28px 0 12px}
 
+  /* overall scores */
+  .winner{text-align:center;font-size:clamp(1.8rem,4.5vw,3.2rem);font-weight:900;margin:0 0 22px;animation:pop .5s ease both}
+  .rrow.srow{grid-template-columns:64px 1fr 190px 170px}
+  .srow .an{text-align:right;color:var(--gray);font-weight:500;font-size:1rem}
+  .srow .pt{text-align:right;font-weight:900}
+
   /* overlay */
   .overlay{position:fixed;inset:0;background:rgba(20,5,45,.85);display:grid;place-items:center;z-index:10}
 
@@ -131,6 +137,7 @@
     .qrow{grid-template-columns:26px 1fr auto}.qrow .qs{grid-column:2/-1;justify-self:start}
     .sbar{grid-template-columns:1fr;justify-items:center;gap:12px}.sbar .right{justify-content:center}
     .rrow{grid-template-columns:44px 1fr 110px 90px;font-size:1rem}.rrow .df{display:none}
+    .rrow.srow{grid-template-columns:44px 1fr 110px}.srow .an{display:none}
   }
 </style>
 </head>
@@ -212,6 +219,15 @@
   <div class="hint">Press <b>Tick out</b> to take someone out (press again to bring them back). <span id="stillIn"></span></div>
   <div id="ranking" class="ranking"></div>
   <div class="actions"><button id="nextQ" class="btn green big">Next question →</button></div>
+</section>
+
+<!-- OVERALL SCORES -->
+<section id="screen-scores" class="screen hidden">
+  <h1 class="title">Overall scores</h1>
+  <p class="sub" id="scoreSub"></p>
+  <div class="winner" id="winner"></div>
+  <div id="scoreboard" class="ranking"></div>
+  <div class="actions"><button id="finishGame" class="btn green big">Finish game →</button></div>
 </section>
 
 <!-- END -->
@@ -308,6 +324,19 @@ const QUESTIONS = [
 const PREFIX = "guessit-v1-";          // must match play.html
 const LS_SEC = "guessit-seconds", LS_GAME = "guessit-game";
 const GRACE_MS = 800;                   // late answers still accepted after timer hits 0
+
+/* ---------------- scoring ----------------
+   Logarithmic: what counts is how many orders of magnitude ("decades") you are off.
+   exact = 100, off by 2x = 85, off by 10x = 50, off by 100x or more = 0.
+   e.g. answer 1000, guess 80 -> 45 points.
+   Change POINTS_PER_DECADE to make it stricter (bigger) or friendlier (smaller). */
+const POINTS_MAX = 100;
+const POINTS_PER_DECADE = 50;
+function points(value, answer){
+  if (!Number.isFinite(value) || value <= 0 || !(answer > 0)) return 0;
+  const decades = Math.abs(Math.log10(value / answer));
+  return Math.max(0, Math.round(POINTS_MAX - POINTS_PER_DECADE * decades));
+}
 
 const $ = s => document.querySelector(s);
 function fmt(n){ return Number.isFinite(n) ? n.toLocaleString("de-CH", { maximumFractionDigits: 4 }) : "–"; }
@@ -595,7 +624,7 @@ function kick(id){
 
 /* ---------------- question flow ---------------- */
 function nextQuestion(){
-  if (game.qIndex + 1 >= game.questions.length) { endGame(); return; }
+  if (game.qIndex + 1 >= game.questions.length) { showScores(); return; }
   game.qIndex++;
   game.phase = "question";
   game.deadline = Date.now() + game.seconds * 1000;
@@ -691,13 +720,57 @@ function renderResults(anim){
     d.querySelector(".tkbtn").onclick = () => toggleOut(r.id);
     el.appendChild(d);
   });
-  $("#nextQ").textContent = qi + 1 >= game.questions.length ? "Finish game →" : "Next question →";
+  $("#nextQ").textContent = qi + 1 >= game.questions.length ? "Overall scores →" : "Next question →";
 }
 function toggleOut(id){
   const p = game.players[id]; if (!p) return;
   p.out = !p.out; save();
   renderResults(false);
   send(id, { t: "out", out: p.out });
+}
+
+/* ---------------- overall scores ---------------- */
+// adds up the points of every question played so far, from the saved answers
+function totals(){
+  const rows = Object.entries(game.players).map(([id, p]) => {
+    let pts = 0, answered = 0;
+    for (let qi = 0; qi <= game.qIndex; qi++) {
+      const a = (game.answers[qi] || {})[id];
+      if (a) { answered++; pts += points(a.value, game.questions[qi].answer); }
+    }
+    return { id, name: p.name, pts, answered };
+  });
+  rows.sort((a, b) => (b.pts - a.pts) || a.name.localeCompare(b.name));
+  let rank = 0, prev = null;
+  rows.forEach((r, i) => { if (r.pts !== prev) { rank = i + 1; prev = r.pts; } r.rank = rank; });
+  return rows;
+}
+function renderScores(){
+  const rows = totals(), el = $("#scoreboard"), n = game.questions.length;
+  $("#scoreSub").textContent = `${n} questions · up to ${POINTS_MAX} points each · max ${(n * POINTS_MAX).toLocaleString("de-CH")} points`;
+  el.innerHTML = "";
+  const step = 0.18, total = rows.length;
+  rows.forEach((r, i) => {
+    const d = document.createElement("div");
+    const medal = r.rank === 1 ? " gold" : r.rank === 2 ? " silver" : r.rank === 3 ? " bronze" : "";
+    d.className = "rrow srow anim" + medal;
+    d.style.animationDelay = ((total - 1 - i) * step) + "s";   // last place appears first, winner last
+    d.innerHTML = `<div class="rk">${r.rank}</div>
+      <div class="nm">${esc(r.name)}</div>
+      <div class="an">${r.answered} / ${game.qIndex + 1} answered</div>
+      <div class="pt">${r.pts.toLocaleString("de-CH")} pts</div>`;
+    el.appendChild(d);
+  });
+  const top = rows.filter(r => r.rank === 1), w = $("#winner");
+  w.innerHTML = top.length
+    ? `🏆 ${top.map(r => esc(r.name)).join(" & ")} ${top.length > 1 ? "win" : "wins"}! 🏆`
+    : '<span class="empty" style="color:#ddd">No players</span>';
+  w.style.animation = "none"; void w.offsetWidth; w.style.animation = "";
+  w.style.animationDelay = (total * step + 0.3) + "s";
+}
+function showScores(){
+  game.view = "scores"; save();
+  renderScores(); show("scores");
 }
 
 function endGame(){
@@ -725,6 +798,7 @@ $("#startGame").onclick = () => {
 };
 $("#stopNow").onclick = () => { if (game && game.phase === "question") game.deadline = Math.min(game.deadline, Date.now()); };
 $("#nextQ").onclick = nextQuestion;
+$("#finishGame").onclick = endGame;
 $("#backSetup").onclick = () => {
   if (!confirm("Close this game and go back to setup?")) return;
   Object.keys(conns).forEach(id => { try { conns[id].close(); } catch (e) {} delete conns[id]; });
@@ -737,7 +811,7 @@ $("#qrBtn").onclick = () => $("#qrOverlay").classList.remove("hidden");
 $("#closeQr").onclick = () => $("#qrOverlay").classList.add("hidden");
 $("#qrOverlay").onclick = e => { if (e.target.id === "qrOverlay") $("#qrOverlay").classList.add("hidden"); };
 
-// presenter clicker / arrow keys advance in lobby, answer slide and results
+// presenter clicker / arrow keys advance in lobby, answer slide, results and overall scores
 document.addEventListener("keydown", e => {
   if (previewIndex >= 0) {
     if (e.key === "ArrowRight" || e.key === "PageDown") slideForward();
@@ -748,7 +822,11 @@ document.addEventListener("keydown", e => {
   if (!game || e.target.tagName === "INPUT") return;
   if (e.key === "ArrowRight" || e.key === "PageDown") {
     if (game.phase === "lobby") $("#startGame").click();
-    else if (game.phase === "results") { if (game.view === "slide") showRanking(); else nextQuestion(); }
+    else if (game.phase === "results") {
+      if (game.view === "slide") showRanking();
+      else if (game.view === "scores") endGame();
+      else nextQuestion();
+    }
   }
   if (e.key === "Escape") $("#qrOverlay").classList.add("hidden");
 });
@@ -775,6 +853,7 @@ if (sameQuestions && saved.room && saved.phase && saved.phase !== "end") {
     if (game.phase === "lobby") show("lobby");
     else if (game.phase === "question") { renderQuestion(); show("question"); startTick(); }
     else if (game.view === "slide") gameSlide();
+    else if (game.view === "scores") { renderScores(); show("scores"); }
     else { renderResults(false); show("results"); }
   };
 }
