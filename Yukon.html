@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yukon Wild Loop 2027 · Whitehorse, Dawson, Dempster, Tombstone &amp; Kluane</title>
+<meta name="description" content="14-day Jeep and rooftop-tent trip through the Yukon from Whitehorse: Yukon River canoe, Dawson City gold rush, Dempster Highway, Tombstone, Kluane icefields, grizzlies, Dall sheep and northern lights.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Inter:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{
+  --ink:#18211c; --ink2:#55605a; --paper:#f6f8f3; --sand:#e8efe4; --rust:#2b5d7d; --rust2:#3fbf8f;
+  --sky:#1a73e8; --pine:#2f6b3f; --line:#d9e3d4; --card:#ffffff; --shadow:0 1px 2px rgba(20,45,30,.08),0 8px 24px rgba(20,45,30,.08);
+  --r:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--paper);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--rust)}
+img{max-width:100%}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+/* NAV */
+.nav{position:sticky;top:0;z-index:2000;background:rgba(246,248,243,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:18px;height:58px}
+.brand{font-family:Rye,serif;font-size:20px;color:var(--rust);text-decoration:none;white-space:nowrap}
+.nav ul{display:flex;gap:4px;list-style:none;margin:0 0 0 auto;padding:0;overflow-x:auto;scrollbar-width:none}
+.nav ul::-webkit-scrollbar{display:none}
+.nav a.l{display:block;padding:7px 12px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
+.nav a.l:hover{background:var(--sand)}
+
+/* HERO */
+.hero{position:relative;min-height:560px;overflow:hidden;color:#fff;display:flex;align-items:flex-end;background:#0f241d}
+.hero svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.hero .photo{position:absolute;inset:0;background-size:cover;background-position:center 40%;opacity:0;transition:opacity 1.6s ease}
+.hero .photo.on{opacity:1}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,18,12,.15) 0%,rgba(5,18,12,.25) 45%,rgba(5,18,12,.82) 100%)}
+.hero .inner{position:relative;padding:120px 20px 46px;width:100%}
+.kicker{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);padding:6px 12px;border-radius:999px;font-weight:600;font-size:13px;letter-spacing:.02em}
+.hero h1{font-family:Rye,serif;font-weight:400;font-size:clamp(40px,7vw,86px);line-height:1;margin:16px 0 10px;text-shadow:0 3px 18px rgba(0,0,0,.35)}
+.hero p.lead{font-size:clamp(16px,2vw,20px);max-width:720px;margin:0 0 26px;opacity:.95}
+.route-line{font-weight:600;letter-spacing:.01em;opacity:.95;margin:0 0 26px;font-size:15px}
+.route-line span{opacity:.6;margin:0 6px}
+.stats{display:flex;flex-wrap:wrap;gap:12px}
+.stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px);border-radius:14px;padding:12px 16px;min-width:120px}
+.stat b{display:block;font-size:26px;line-height:1.1}
+.stat small{opacity:.8;font-size:12.5px;font-weight:500}
+.count{margin-top:22px;font-size:14px;opacity:.9}
+.count b{font-variant-numeric:tabular-nums}
+
+section{padding:70px 0;scroll-margin-top:58px}
+#maps{scroll-margin-top:58px}
+.sh{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:26px;flex-wrap:wrap}
+.sh h2{font-family:Rye,serif;font-weight:400;font-size:clamp(28px,4vw,40px);margin:0;line-height:1.1;color:var(--ink)}
+.sh p{margin:6px 0 0;color:var(--ink2);max-width:640px}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--rust)}
+
+/* ========== ROUTE MAP ========== */
+#maps{padding:0;background:#e8eaed}
+.gm{position:relative;height:min(88vh,860px);min-height:600px;font-family:Roboto,Arial,sans-serif;color:#202124;overflow:hidden}
+#map{position:absolute;inset:0;background:#dfe3e6}
+.gm-panel{position:absolute;z-index:1000;top:12px;left:12px;bottom:12px;width:384px;background:#fff;border-radius:14px;box-shadow:0 2px 6px rgba(60,64,67,.28),0 8px 24px rgba(60,64,67,.16);display:flex;flex-direction:column;overflow:hidden;transition:transform .3s ease}
+.gm.collapsed .gm-panel{transform:translateX(calc(-100% - 20px))}
+.gm-fold{position:absolute;z-index:1001;top:22px;left:396px;width:26px;height:48px;border:0;border-radius:0 10px 10px 0;background:#fff;box-shadow:2px 1px 5px rgba(60,64,67,.25);cursor:pointer;color:#5f6368;font-size:14px;transition:left .3s ease}
+.gm.collapsed .gm-fold{left:0}
+.gm-head{padding:14px 18px 0}
+.gm-head .ttl{font:500 16px Roboto,sans-serif;color:#202124}
+.gm-head .ttl small{display:block;font-size:12.5px;color:#70757a;font-weight:400;margin-top:1px}
+.gm-tabs{display:flex;gap:4px;padding:10px 12px 0;border-bottom:1px solid #e8eaed}
+.gm-tab{flex:1;border:0;background:none;padding:9px 6px 10px;font:500 13.5px Roboto,sans-serif;color:#5f6368;cursor:pointer;border-bottom:3px solid transparent}
+.gm-tab.on{color:#1a73e8;border-bottom-color:#1a73e8}
+.gm-body{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.gm-body::-webkit-scrollbar{width:8px}.gm-body::-webkit-scrollbar-thumb{background:#dadce0;border-radius:8px}
+
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px 16px 4px}
+.sum div{background:#f8f9fa;border-radius:10px;padding:9px 10px}
+.sum b{display:block;font:500 19px Roboto,sans-serif;color:#188038;font-variant-numeric:tabular-nums}
+.sum small{color:#5f6368;font-size:11.5px}
+.season{margin:10px 16px 4px;padding:11px 13px;border-radius:10px;background:#fef7e0;color:#5f4b00;font-size:12.8px;line-height:1.45}
+.season b{color:#3c2f00}
+.season .sbtn{margin-top:8px;display:inline-flex;align-items:center;gap:6px;border:1px solid #e6c34b;background:#fff;border-radius:999px;padding:5px 11px;font:500 12.5px Roboto,sans-serif;color:#5f4b00;cursor:pointer}
+.season .sbtn.on{background:#5f4b00;border-color:#5f4b00;color:#fff}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;padding:14px 18px 4px;font:500 14px Roboto,sans-serif}
+.sec-h small{font:400 12px Roboto,sans-serif;color:#70757a}
+.hchart{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;align-items:end;height:96px;padding:6px 16px 0;position:relative}
+.hchart .gl{position:absolute;left:16px;right:16px;border-top:1px dashed #dadce0;font-size:10px;color:#9aa0a6;pointer-events:none}
+.hchart .gl span{position:absolute;right:0;top:-13px;background:#fff;padding-left:3px}
+.hbar{position:relative;border:0;padding:0;border-radius:4px 4px 2px 2px;cursor:pointer;min-height:4px;opacity:.9;transition:opacity .15s,transform .15s}
+.hbar:hover,.hbar.on{opacity:1;transform:scaleY(1.03)}
+.hbar.long::after{content:'!';position:absolute;top:-15px;left:50%;transform:translateX(-50%);font:700 11px Roboto,sans-serif;color:#b3261e}
+.hlab{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;padding:3px 16px 0;font-size:10.5px;color:#70757a;text-align:center}
+.steps{list-style:none;margin:8px 0 6px;padding:0}
+.step{display:flex;gap:12px;padding:10px 16px;cursor:pointer;border-top:1px solid #f1f3f4;align-items:center}
+.step:hover{background:#f8f9fa}
+.step .dot{flex:none;width:26px;height:26px;border-radius:50%;color:#fff;display:grid;place-items:center;font-weight:700;font-size:12.5px}
+.step .t{font-weight:500;font-size:14px;color:#202124;line-height:1.3}
+.step .s{font-size:12px;color:#70757a;margin-top:1px}
+.step .meta{margin-left:auto;text-align:right;font:500 13.5px Roboto,sans-serif;color:#202124;white-space:nowrap;padding-left:8px;font-variant-numeric:tabular-nums}
+.step .meta small{display:block;color:#70757a;font-weight:400;font-size:12px}
+.step .meta.long{color:#b3261e}
+.chipx{display:inline-block;font-size:10.5px;font-weight:500;padding:1px 6px;border-radius:999px;margin-left:5px;vertical-align:1px}
+.chipx.sun{background:#fef7e0;color:#7a5c00}
+.chipx.gr{background:#efe6da;color:#6d4c2f}
+.chipx.lg{background:#fce8e6;color:#b3261e}
+.foot{padding:12px 18px 18px;font-size:11.8px;color:#70757a;line-height:1.5;border-top:1px solid #f1f3f4}
+
+/* place card */
+.pc-photo{position:relative;height:210px;background:#e8eaed;overflow:hidden}
+.pc-photo .slides{display:flex;height:100%;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.pc-photo .slides img{flex:none;width:100%;height:100%;object-fit:cover;display:block}
+.pc-photo .ph-empty{height:100%;display:grid;place-items:center;color:#9aa0a6;font-size:13px;background:linear-gradient(135deg,#e8efe4,#cfdec9)}
+.pc-photo .nav-b{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:pointer;font-size:18px;line-height:1;display:grid;place-items:center}
+.pc-photo .nav-b.p{left:10px}.pc-photo .nav-b.n{right:10px}
+.pc-photo .cnt{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:3px 8px;border-radius:999px}
+.pc-photo .cred{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.5);color:#fff;font-size:10.5px;padding:2px 7px;border-radius:999px;text-decoration:none}
+.pc-back{position:absolute;top:10px;left:10px;z-index:3;width:36px;height:36px;border-radius:50%;border:0;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:pointer;font-size:18px;display:grid;place-items:center}
+.pc-main{padding:14px 18px 4px}
+.pc-main h3{margin:0;font:400 21px Roboto,sans-serif;color:#202124}
+.pc-main .sub{color:#70757a;font-size:13.5px;margin-top:2px}
+.pc-stats{display:flex;gap:8px;padding:10px 16px 2px;flex-wrap:wrap}
+.pc-stats div{flex:1;min-width:88px;background:#f8f9fa;border-radius:10px;padding:8px 10px}
+.pc-stats b{display:block;font:500 17px Roboto,sans-serif;color:#188038;font-variant-numeric:tabular-nums}
+.pc-stats b.long{color:#b3261e}
+.pc-stats small{font-size:11.5px;color:#5f6368}
+.pc-actions{display:flex;gap:6px;justify-content:space-around;padding:12px 8px 12px;border-bottom:1px solid #e8eaed}
+.pc-act{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;cursor:pointer;color:#1a73e8;font:500 12px Roboto,sans-serif;text-decoration:none;min-width:64px}
+.pc-act i{width:40px;height:40px;border-radius:50%;border:1px solid #dadce0;display:grid;place-items:center;font-style:normal;font-size:17px}
+.pc-act.primary i{background:#1a73e8;border-color:#1a73e8;color:#fff}
+.pc-row{display:flex;gap:14px;padding:10px 18px;font-size:13.8px;color:#3c4043;align-items:flex-start}
+.pc-row .ri{width:22px;flex:none;text-align:center}
+.pc-note{margin:10px 16px 2px;padding:10px 12px;border-radius:10px;font-size:12.8px;line-height:1.45}
+.pc-note.sun{background:#fef7e0;color:#5f4b00}
+.pc-note.lg{background:#fce8e6;color:#8c1d18}
+.pc-plan{padding:4px 18px 10px}
+.pc-plan .pp{display:grid;grid-template-columns:86px 1fr;gap:10px;padding:8px 0;border-bottom:1px dashed #e8eaed;font-size:13.5px}
+.pc-plan .pp b{color:#1967d2;font-weight:500}
+.pc-pois{display:flex;gap:10px;overflow-x:auto;padding:6px 18px 18px;scrollbar-width:thin}
+.pc-poi{flex:none;width:140px;cursor:pointer;border-radius:10px;overflow:hidden;border:1px solid #e8eaed;background:#fff}
+.pc-poi .im{height:86px;background:#e8eaed center/cover}
+.pc-poi div.n{padding:6px 8px;font-size:12.5px;font-weight:500;line-height:1.3}
+.sec-t{padding:12px 18px 2px;font:500 15px Roboto,sans-serif}
+.catbar{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid #dadce0;border-radius:999px;background:#fff;font:500 12.5px Roboto,sans-serif;color:#3c4043;cursor:pointer;white-space:nowrap;transition:.15s}
+.chip:hover{background:#f1f3f4}
+.chip.on{background:#e8f0fe;border-color:#c6dafc;color:#1967d2}
+
+/* map controls */
+.gm-ctrl{position:absolute;z-index:1000;top:12px;right:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 440px)}
+.seg{display:flex;background:#fff;border-radius:999px;box-shadow:0 1px 4px rgba(60,64,67,.3);padding:3px}
+.seg button{border:0;background:none;border-radius:999px;padding:6px 12px;font:500 12.5px Roboto,sans-serif;color:#3c4043;cursor:pointer;white-space:nowrap}
+.seg button.on{background:#1a73e8;color:#fff}
+.fbtn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;background:#fff;border:0;border-radius:999px;box-shadow:0 1px 4px rgba(60,64,67,.3);font:500 12.5px Roboto,sans-serif;color:#3c4043;cursor:pointer;white-space:nowrap}
+.fbtn.on{background:#e8f0fe;color:#1967d2;box-shadow:0 0 0 1px #c6dafc,0 1px 4px rgba(60,64,67,.3)}
+.legend{position:absolute;z-index:999;left:408px;bottom:22px;background:rgba(255,255,255,.95);border-radius:10px;box-shadow:0 1px 4px rgba(60,64,67,.3);padding:7px 10px;font:400 11.5px Roboto,sans-serif;color:#3c4043;display:flex;gap:12px;align-items:center;transition:left .3s ease}
+.gm.collapsed .legend{left:12px}
+.legend i{display:inline-block;width:22px;height:6px;border-radius:3px;vertical-align:middle;margin-right:5px}
+.player{position:absolute;z-index:1000;left:calc(50% + 196px);bottom:22px;transform:translateX(-50%);background:#fff;border-radius:999px;box-shadow:0 2px 8px rgba(60,64,67,.35);display:flex;align-items:center;gap:10px;padding:5px 8px 5px 5px;font:500 12.5px Roboto,sans-serif;transition:left .3s ease}
+.gm.collapsed .player{left:50%}
+.player button{border:0;background:#1a73e8;color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:14px}
+.player button.sec{background:#f1f3f4;color:#3c4043;width:auto;padding:0 10px;border-radius:999px;font:500 12px Roboto,sans-serif;height:28px}
+.player .pl-info{min-width:120px;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#3c4043}
+.player .bar{width:90px;height:4px;background:#e8eaed;border-radius:4px;overflow:hidden}
+.player .bar b{display:block;height:100%;width:0;background:#1a73e8}
+
+/* Leaflet markers */
+.pin{width:24px;height:32px;position:relative}
+.pin .pb{position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#ea4335;box-shadow:0 1px 3px rgba(0,0,0,.35);border:2px solid #fff}
+.pin .pe{position:absolute;left:0;top:0;width:24px;height:24px;display:grid;place-items:center;font-size:12px}
+.cat-park .pb{background:#34a853}.cat-hike .pb{background:#0b8043}.cat-water .pb{background:#1a73e8}.cat-wild .pb{background:#8d4b1f}.cat-fish .pb{background:#00897b}.cat-fly .pb{background:#5f6368}.cat-track .pb{background:#e8710a}.cat-sight .pb{background:#ea4335}.cat-town .pb{background:#9334e6}.cat-drive .pb{background:#12a4af}.cat-camp .pb{background:#8d6e63}
+.daymk{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #1a73e8;color:#202124;font:700 11px Roboto,sans-serif;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.daymk.start{background:#202124;border-color:#fff;color:#fff;width:30px;height:30px;font-size:14px}
+.sunmk{width:24px;height:24px;display:grid;place-items:center;background:#fff;border-radius:50%;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,.35);border:2px solid #f9ab00}
+.jeep{font-size:26px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));transform:scaleX(-1)}
+.leaflet-tooltip.gt{background:#fff;border:0;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.25);font:400 12.5px Roboto,sans-serif;color:#202124;padding:6px 10px}
+.leaflet-tooltip.gt b{font-weight:500}
+.leaflet-container{font-family:Roboto,sans-serif}
+
+/* ========== PLANNER ========== */
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.dc{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;cursor:pointer;transition:transform .2s, box-shadow .2s;display:flex;flex-direction:column;border:1px solid transparent}
+.dc:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(20,45,30,.08),0 16px 32px rgba(20,45,30,.14)}
+.dc .top{height:120px;background:linear-gradient(135deg,var(--rust),#1c2f4a) center/cover;position:relative}
+.dc .top .num{position:absolute;left:14px;top:12px;background:rgba(255,255,255,.95);color:var(--ink);border-radius:10px;padding:4px 10px;font-weight:800;font-size:13px}
+.dc .top .date{position:absolute;right:14px;top:12px;background:rgba(0,0,0,.55);color:#fff;border-radius:10px;padding:4px 10px;font-weight:600;font-size:12px}
+.dc .bd{padding:14px 16px 16px;flex:1;display:flex;flex-direction:column}
+.dc h3{margin:0 0 4px;font-size:17px;line-height:1.3}
+.dc .sub{color:var(--ink2);font-size:13.5px;flex:1}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tag{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--sand);color:#2e5a40}
+.tag.g{background:#e6f4ea;color:#137333}
+/* modal */
+.modal{position:fixed;inset:0;z-index:5000;background:rgba(8,20,14,.55);display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px)}
+.modal.on{display:flex}
+.mbox{background:#fff;border-radius:20px;max-width:860px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.35);position:relative;animation:pop .25s ease}
+@keyframes pop{from{transform:translateY(16px) scale(.98);opacity:0}}
+.mbox .gal{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:150px 150px;gap:4px;background:#eee}
+.mbox .gal div{background:#dfe8da center/cover;position:relative}
+.mbox .gal div:first-child{grid-row:span 2}
+.mbox .gal div a{position:absolute;inset:0}
+.mclose{position:absolute;top:12px;right:12px;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;font-size:18px}
+.mbody{padding:22px 26px 26px}
+.mbody h3{font-family:Rye,serif;font-weight:400;font-size:30px;margin:4px 0 6px;line-height:1.15}
+.mmeta{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+.tl{border-left:3px solid var(--sand);margin:0 0 18px 8px;padding-left:18px}
+.tl .it{position:relative;padding:4px 0 14px}
+.tl .it:before{content:"";position:absolute;left:-26px;top:9px;width:13px;height:13px;border-radius:50%;background:var(--rust);box-shadow:0 0 0 3px #fff}
+.tl .it b{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--rust)}
+.mrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
+.box b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin-bottom:2px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:0;font:600 14px Inter,sans-serif;cursor:pointer;text-decoration:none;background:var(--rust);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.blue{background:#1a73e8}
+.btn:hover{filter:brightness(1.06)}
+.mnav{display:flex;justify-content:space-between;margin-top:18px}
+
+/* TRACKS */
+.tracks{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.tc{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.tc .im{height:160px;background:linear-gradient(135deg,#d6e6d0,#a9c7a4) center/cover;display:grid;place-items:center;font-size:44px}
+.tc .bd{padding:16px}
+.tc h3{margin:0 0 6px;font-size:18px}
+.lvl{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#2e5a40;margin-bottom:8px}
+.lvl .seg{display:flex;gap:3px}
+.lvl .seg i{width:16px;height:6px;border-radius:3px;background:#dbe6d6}
+.lvl .seg i.f{background:#e07b39}
+.tc ul{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--ink2)}
+.warn{background:#fff4e5;border:1px solid #ffd8a8;border-radius:var(--r);padding:16px 18px;margin-top:20px;font-size:14.5px}
+.warn b{color:#a14b0b}
+
+/* VEHICLES */
+.host{display:flex;gap:18px;align-items:center;background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:18px 20px;margin-bottom:20px;flex-wrap:wrap}
+.host .av{width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,var(--rust2),var(--rust));color:#fff;display:grid;place-items:center;font:400 26px Rye,serif;flex:none}
+.host h3{margin:0;font-size:19px}
+.host p{margin:2px 0 0;color:var(--ink2);font-size:14px}
+.host .btns{margin-left:auto}
+.cars{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px}
+.car{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.car .carousel{position:relative;height:270px;background:#ddd;overflow:hidden}
+.car .carousel .slides{display:flex;height:100%;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.car .carousel img{flex:none;width:100%;height:100%;object-fit:cover}
+.car .carousel .dots{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:6px}
+.car .carousel .dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.55);cursor:pointer}
+.car .carousel .dots i.on{background:#fff}
+.car .carousel .nav-b{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.9);cursor:pointer;font-size:18px}
+.car .carousel .nav-b.p{left:10px}.car .carousel .nav-b.n{right:10px}
+.car .badge{position:absolute;top:12px;left:12px;background:var(--rust);color:#fff;font-weight:700;font-size:12px;padding:5px 10px;border-radius:999px}
+.car .bd{padding:18px 20px 20px}
+.car h3{margin:0;font-size:21px}
+.car .price{font-size:14px;color:var(--ink2);margin:4px 0 12px}
+.car .price b{font-size:22px;color:var(--ink)}
+.spec{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 14px}
+.spec div{background:var(--paper);border-radius:10px;padding:8px 10px;font-size:13px}
+.spec div b{display:block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink2)}
+.car p.d{font-size:14px;color:var(--ink2);margin:0 0 14px}
+.alt{display:flex;gap:16px;align-items:center;background:#fff;border-radius:var(--r);box-shadow:var(--shadow);margin-top:20px;overflow:hidden;flex-wrap:wrap}
+.alt img{width:240px;height:160px;object-fit:cover;flex:none}
+.alt .bd{padding:14px 18px;flex:1;min-width:240px}
+.mile{margin-top:24px;background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:20px}
+.mile table{width:100%;border-collapse:collapse;font-size:14.5px}
+.mile td{padding:9px 6px;border-bottom:1px solid var(--line)}
+.mile td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.mile input[type=range]{width:100%;accent-color:var(--rust)}
+
+/* CHECKLIST */
+.ck-top{display:flex;gap:20px;align-items:center;background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:18px 22px;margin-bottom:20px;flex-wrap:wrap}
+.ring{width:84px;height:84px;flex:none;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:19px}
+.ck-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px}
+.ckg{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:6px 0 8px}
+.ckg h3{margin:0;padding:14px 18px 8px;font-size:16px;display:flex;align-items:center;gap:8px}
+.ck{display:flex;gap:12px;padding:10px 18px;border-top:1px solid #ecf1e8;align-items:flex-start}
+.ck input{appearance:none;width:22px;height:22px;border:2px solid #b5c6ae;border-radius:7px;flex:none;margin-top:1px;cursor:pointer;display:grid;place-items:center;transition:.15s}
+.ck input:checked{background:var(--pine);border-color:var(--pine)}
+.ck input:checked:after{content:"✓";color:#fff;font-weight:800;font-size:14px}
+.ck .tx{flex:1;font-size:14.5px}
+.ck .tx b{font-weight:600}
+.ck.done .tx b{text-decoration:line-through;color:#8a8075}
+.ck .tx small{display:block;color:var(--ink2);font-size:13px;margin-top:2px}
+.ck .tx .when{display:inline-block;font-size:11px;font-weight:700;background:var(--sand);color:#2e5a40;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:1px}
+.ck details{margin-top:4px;font-size:13px;color:var(--ink2)}
+.ck details summary{cursor:pointer;color:var(--rust);font-weight:600}
+.ck details ol{margin:6px 0 0;padding-left:18px}
+
+/* BUDGET */
+.budget{display:grid;grid-template-columns:1.1fr 1fr;gap:20px}
+.bin,.bout{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:20px 22px}
+.bin label{display:grid;grid-template-columns:1fr 110px;gap:10px;align-items:center;font-size:14px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.bin input{width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;font:600 14px Inter,sans-serif;text-align:right;background:var(--paper)}
+.bout .pp{font-family:Rye,serif;font-size:46px;color:var(--rust);line-height:1}
+.bout table{width:100%;border-collapse:collapse;font-size:14px;margin-top:14px}
+.bout td{padding:7px 0;border-bottom:1px solid var(--line)}
+.bout td:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.bar2{display:flex;height:12px;border-radius:8px;overflow:hidden;margin:14px 0 4px}
+
+footer{background:#10231a;color:#dbe7dd;padding:46px 0;font-size:14px}
+footer a{color:#9fdcb1}
+footer .cols{display:grid;grid-template-columns:2fr 1fr;gap:30px}
+footer h4{font-family:Rye,serif;font-weight:400;font-size:22px;margin:0 0 8px;color:#fff}
+
+@media (max-width:860px){
+  .gm{height:auto;min-height:0;overflow:visible}
+  #map{position:relative;height:62vh}
+  .gm-panel{position:relative;top:0;left:0;bottom:auto;width:auto;border-radius:0;box-shadow:none;transform:none!important}
+  .gm-body{max-height:none}
+  .gm-fold,.legend{display:none}
+  .gm-ctrl{left:12px;right:12px;max-width:none;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .gm-ctrl::-webkit-scrollbar{display:none}
+  .player{left:50%!important;bottom:auto;top:calc(62vh - 58px)}
+  .player .bar{display:none}
+  .budget{grid-template-columns:1fr}
+  .mrow{grid-template-columns:1fr}
+  .mbox .gal{grid-template-rows:110px 110px}
+  footer .cols{grid-template-columns:1fr}
+}
+
+/* ===== new sections ===== */
+.host>div:nth-child(2){flex:1;min-width:260px}
+.subh{font-family:Rye,serif;font-weight:400;font-size:24px;margin:38px 0 12px;color:var(--ink)}
+.subp{margin:-4px 0 16px;color:var(--ink2);max-width:760px;font-size:14.5px}
+.rodeos{display:grid;grid-template-columns:1fr;gap:18px}
+.rc{display:grid;grid-template-columns:260px 1fr;background:#fff;border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.rc .im{background:linear-gradient(135deg,#2b5d7d,#1c2f4a) center/cover;min-height:220px}
+.rc .bd{padding:16px 18px}
+.rc h3{margin:8px 0 2px;font-family:Rye,serif;font-weight:400;font-size:22px}
+.rc .when{font-size:13.5px;font-weight:600;color:var(--rust);margin-bottom:6px}
+.rc ul{margin:6px 0 12px;padding-left:18px;font-size:14px;color:var(--ink2)}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.hikes{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.hk{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;font:inherit;color:inherit;transition:.15s}
+.hk:hover{border-color:var(--rust2);transform:translateY(-2px)}
+.hk .hd{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--rust)}
+.hk b{font-size:15px;line-height:1.25}
+.hk small{color:var(--ink2);font-size:12.5px}
+.campwrap{display:grid;grid-template-columns:1fr 1.25fr;gap:20px;align-items:start}
+.campinfo{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:18px 22px}
+.campinfo .big{font-size:16.5px;margin:0 0 6px}
+.campinfo ul{margin:0;padding-left:18px;font-size:14px;color:var(--ink2)}
+.campinfo li{margin:7px 0}.campinfo li b{color:var(--ink)}
+.nights{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);overflow:auto}
+.nights table{width:100%;border-collapse:collapse;font-size:13.5px}
+.nights th{text-align:left;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);padding:10px 12px;background:var(--sand)}
+.nights td{padding:8px 12px;border-top:1px solid var(--line);vertical-align:top}
+.nights td small{display:block;color:var(--ink2);font-size:11.5px}
+.ty{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.ty.disp{background:#e6f4ea;color:#137333}.ty.dnr{background:#e8f0fe;color:#1967d2}.ty.blm{background:#fef7e0;color:#7a5c00}.ty.fs{background:#f3e8fd;color:#7b1fa2}.ty.sf{background:#e8f0fe;color:#1967d2}.ty.cg{background:#f3e8fd;color:#7b1fa2}.ty.hotel{background:#eee;color:#555}
+.policy{background:#e6f4ea;border:1px solid #b7dfc2;border-radius:var(--r);padding:14px 18px;margin:0 0 20px;font-size:14.5px;color:#174d2c}
+.others{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.oc{display:flex;flex-direction:column;gap:3px;background:#fff;border-radius:12px;box-shadow:var(--shadow);padding:14px 16px;text-decoration:none;color:var(--ink);transition:.15s}
+.oc:hover{transform:translateY(-2px)}
+.oc small{color:var(--ink2);font-size:12.5px}.oc span{font-size:13.5px}.oc em{font-size:12.5px;color:var(--rust);font-style:normal;font-weight:600}
+.cmp{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);overflow:auto}
+.cmp table{width:100%;border-collapse:collapse;font-size:14px;min-width:820px}
+.cmp th{text-align:left;padding:14px 16px;font-size:15px;background:var(--sand)}
+.cmp td{padding:11px 16px;border-top:1px solid var(--line);vertical-align:top}
+.cmp td:first-child{font-weight:600;color:var(--ink2);width:200px}
+.cmp td.w{background:#f1f8ef;font-weight:600}
+@media (max-width:860px){ .rodeos{grid-template-columns:1fr} .rc{grid-template-columns:1fr} .rc .im{min-height:170px} .campwrap{grid-template-columns:1fr} }
+
+</style>
+</head>
+<body>
+
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="#top">Yukon Wild Loop ’27</a>
+  <ul>
+    <li><a class="l" href="#maps">🗺️ Map</a></li>
+    <li><a class="l" href="#days">📅 Day plan</a></li>
+    <li><a class="l" href="#access">✈️ Fly or drive</a></li>
+    <li><a class="l" href="#tracks">🛞 Tracks</a></li>
+    <li><a class="l" href="#wild">🐻 Activities &amp; camping</a></li>
+    <li><a class="l" href="#rigs">🚙 Jeeps</a></li>
+    <li><a class="l" href="#compare">⚖️ vs other loops</a></li>
+    <li><a class="l" href="#todo">✅ Checklist</a></li>
+    <li><a class="l" href="#budget">💵 Budget</a></li>
+  </ul>
+</div></nav>
+
+<header class="hero" id="top">
+  <svg class="bg" viewBox="0 0 1440 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#071526"/><stop offset=".55" stop-color="#173a52"/><stop offset="1" stop-color="#3d6a72"/></linearGradient>
+      <linearGradient id="aur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cf5c0" stop-opacity="0"/><stop offset=".6" stop-color="#5fe3a6" stop-opacity=".55"/><stop offset="1" stop-color="#2fbf8a" stop-opacity="0"/></linearGradient>
+      <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef4f6"/><stop offset="1" stop-color="#9fb4bd"/></linearGradient>
+    </defs>
+    <rect width="1440" height="600" fill="url(#sk)"/>
+    <path d="M-40 230 C200 120 380 260 620 150 C860 40 1040 200 1260 110 C1360 70 1420 90 1480 80 L1480 260 C1300 300 1120 210 900 290 C660 380 420 250 200 330 C100 365 20 330 -40 350Z" fill="url(#aur)"/>
+    <path d="M0 400 L120 300 L190 340 L300 230 L380 300 L470 250 L560 330 L700 210 L790 280 L880 240 L990 320 L1100 220 L1200 300 L1300 250 L1440 330 V600 H0Z" fill="#4f6f7c"/>
+    <path d="M300 230 L340 265 L320 262 L300 280 L282 262 L262 268Z M700 210 L745 250 L720 246 L700 262 L680 248 L655 252Z M1100 220 L1140 255 L1118 252 L1100 268 L1080 254 L1060 258Z" fill="url(#snow)"/>
+    <path d="M0 470 C160 430 320 470 480 445 C640 420 800 465 960 445 C1120 425 1280 462 1440 440 V600 H0Z" fill="#26453f"/>
+    <g fill="#0c1d19">
+      <path d="M30 600 L62 455 L94 600Z M80 600 L118 420 L156 600Z M150 600 L178 480 L206 600Z M1150 600 L1182 470 L1214 600Z M1200 600 L1240 425 L1280 600Z M1270 600 L1302 460 L1334 600Z M1330 600 L1366 430 L1402 600Z M1390 600 L1418 485 L1446 600Z"/>
+      <path d="M0 545 C220 520 420 560 650 535 C860 512 1060 552 1260 530 C1360 520 1410 524 1440 530 V600 H0Z"/>
+    </g>
+  </svg>
+  <div class="photo" id="heroPhoto"></div>
+  <div class="shade"></div>
+  <div class="inner"><div class="wrap">
+    <span class="kicker">🐻 September 2027 · fall colours &amp; northern lights</span>
+    <h1>Yukon Wild Loop</h1>
+    <p class="lead">Fly to Whitehorse, pick up Jeeps with rooftop tents and go north. A day canoeing the Yukon River, gold panning in Dawson City, the gravel Dempster Highway into Tombstone, grizzlies and Dall sheep in Kluane, glacier flights, fish over the fire and the aurora overhead. Round trip from Whitehorse.</p>
+    <p class="route-line">Whitehorse<span>→</span>Yukon River canoe<span>→</span>Five Finger Rapids<span>→</span>Dawson City<span>→</span>Dempster Highway<span>→</span>Tombstone<span>→</span>Kluane<span>→</span>Kluane Lake<span>→</span>Whitehorse</p>
+    <div class="stats">
+      <div class="stat"><b>14</b><small>days</small></div>
+      <div class="stat"><b id="statKm">~2,250</b><small>km on the road</small></div>
+      <div class="stat"><b>≈ 440</b><small>km of gravel</small></div>
+      <div class="stat"><b>1</b><small>canoe day</small></div>
+      <div class="stat"><b>6+</b><small>big animals to spot</small></div>
+      <div class="stat"><b>13</b><small>nights with aurora chances</small></div>
+    </div>
+    <div class="count" id="countdown"></div>
+  </div></div>
+</header>
+
+<!-- ============ MAPS ============ -->
+<section id="maps">
+  <div class="gm" id="gm">
+    <div id="map" aria-label="Interactive route map"></div>
+    <aside class="gm-panel">
+      <div class="gm-head"><div class="ttl">Whitehorse → Dawson → Dempster → Tombstone → Kluane → Whitehorse<small>14 days · round trip from Whitehorse airport · September 2027</small></div></div>
+      <div class="gm-tabs">
+        <button class="gm-tab on" id="tabRoute">🛣️ Route</button>
+        <button class="gm-tab" id="tabStops">📍 Stops</button>
+      </div>
+      <div class="gm-body" id="panel"></div>
+    </aside>
+    <button class="gm-fold" id="fold" title="Hide panel">◀</button>
+    <div class="gm-ctrl">
+      <button class="fbtn on" id="tglSeason" style="display:none">☀️ Seasonal roads</button>
+      <button class="fbtn on" id="tglStops">📍 Stops</button>
+      <div class="seg" id="layerSeg">
+        <button class="on" data-l="map">Map</button>
+        <button data-l="ter">Terrain</button>
+        <button data-l="sat">Satellite</button>
+      </div>
+    </div>
+    <div class="player" id="player">
+      <button id="playBtn" title="Drive the route">▶</button>
+      <div class="pl-info" id="plInfo">Drive the whole trip</div>
+      <div class="bar"><b id="plBar"></b></div>
+      <button class="sec" id="speedBtn">1×</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DAYS ============ -->
+<section id="days"><div class="wrap">
+  <div class="sh"><div><div class="eyebrow">Day by day</div><h2>The 14-day plan</h2><p>Click a day for the detailed plan with photos. The Yukon is big, so there are two transfer days (9 and 10), but no day has more than about 4 hours of pure driving and five days have under 2 hours. Bases with two nights: Lake Laberge, Dawson City and Kathleen Lake, plus two nights in Tombstone.</p></div></div>
+  <div class="days" id="dayGrid"></div>
+</div></section>
+
+<!-- ============ ACCESS ============ -->
+<section id="access" style="background:var(--sand)"><div class="wrap">
+  <div class="sh"><div><div class="eyebrow">Getting there</div><h2>Fly to Whitehorse or drive up from Vancouver?</h2><p>Clear answer: fly. Driving up would eat about eight of the fourteen days.</p></div></div>
+  <div class="cmp"><table>
+    <tr><th></th><th>🚙 Drive Vancouver → Whitehorse</th><th>✈️ Fly Vancouver → Whitehorse</th></tr>
+    <tr><td>Distance</td><td>2,404 km one way (OSRM routing)</td><td class="w">1,480 km in the air</td></tr>
+    <tr><td>Time</td><td>≈ 33 h of pure driving one way, realistically 3–4 days each way</td><td class="w">≈ 2.5 h nonstop</td></tr>
+    <tr><td>Connections</td><td>Cassiar or Alaska Highway, long empty stretches</td><td class="w">Air North 2–3 flights a day plus Air Canada daily</td></tr>
+    <tr><td>Price</td><td>Rental from Vancouver + fuel for ~4,800 km + one-way fees</td><td class="w">Often about CAD 200–400 return</td></tr>
+    <tr><td>From Zurich</td><td>Edelweiss or another airline to Vancouver, then 8 days driving</td><td class="w">Condor sells Zurich → Frankfurt → Vancouver → Whitehorse (Air North) on one ticket</td></tr>
+    <tr><td>Verdict</td><td>Only worth it with 4+ weeks</td><td class="w">✅ Fly and spend all 14 days in the Yukon</td></tr>
+  </table></div>
+</div></section>
+
+<!-- ============ TRACKS ============ -->
+<section id="tracks"><div class="wrap">
+  <div class="sh"><div><div class="eyebrow">Off the pavement</div><h2>The gravel</h2><p>The Yukon’s off-road is not rock crawling, it is long remote gravel roads. The Dempster is the big one: 194 km north to Engineer Creek and back, through the best wildlife country of the trip. Rated on the same L0–L6 scale as the other loops.</p></div></div>
+  <div class="tracks" id="trackGrid"></div>
+  <div class="warn"><b>⚠️ Rental rules.</b> Overland Yukon lets you drive the Dempster, Top of the World, Robert Campbell and Canol roads, at your own risk and with advance notice; the Dempster costs a $300 usage fee, the Top of the World $150. Their windshield cover does not apply on the Dempster. Most motorhome companies in Whitehorse ban gravel entirely. Drive 60–70 km/h on gravel, lights on, and slow right down for oncoming trucks.<br><br>
+  Resources: <a href="https://overlandyukon.com/faq" target="_blank" rel="noopener">Overland Yukon FAQ</a> · <a href="https://yukon.ca/en/outdoor-recreation-and-wildlife/camping/camp-public-land" target="_blank" rel="noopener">Camping on public land</a> · <a href="https://yukon.ca/en/campsite-reservations" target="_blank" rel="noopener">Yukon campsite reservations</a> · <a href="https://www.travelyukon.com/en/things-to-do/article/tombstone-territorial-park" target="_blank" rel="noopener">Tombstone</a></div>
+</div></section>
+
+<!-- ============ WILD ============ -->
+<section id="wild" style="background:var(--sand)"><div class="wrap">
+  <div class="sh"><div><div class="eyebrow">Out there</div><h2>Activities, wildlife, water &amp; wild camping</h2><p>So it never gets boring: one day on the river in our own canoes, a glacier flight, gold panning and saloon nights in Dawson, fishing and cooking over the fire, and the northern lights almost every clear night.</p></div></div>
+
+  <h3 class="subh">🛶🍳🛩️ The highlights</h3>
+  <div class="rodeos" id="rodeoBox"></div>
+
+  <h3 class="subh">🌊 River, hot springs &amp; lakes</h3>
+  <p class="subp">No booked rafting tour: the canoe day is a self-guided rental with a shuttle back, the same way locals paddle this stretch.</p>
+  <div class="wgrid" id="waterGrid"></div>
+
+  <h3 class="subh">🥾 Hikes</h3>
+  <div class="hikes" id="hikeGrid"></div>
+
+  <h3 class="subh">⛺ Wild camping: how easy is it here?</h3>
+  <div class="campwrap">
+    <div class="campinfo">
+      <p class="big"><b>Short answer: easy, and the cheap government campgrounds are wild too.</b> The only thing to watch is First Nation Settlement Land.</p>
+      <ul id="campRules"></ul>
+    </div>
+    <div class="nights"><table id="nightTable"></table></div>
+  </div>
+</div></section>
+
+<!-- ============ VEHICLES ============ -->
+<section id="rigs"><div class="wrap">
+  <div class="sh"><div><div class="eyebrow">Our rigs</div><h2>Overland Yukon Jeeps</h2><p>A small Whitehorse company that only rents Jeeps with rooftop tents and full camping gear (plus a few camper vans). Their FAQ says 21+, they explicitly allow the Dempster, and Jeeps showed as available for our dates.</p></div></div>
+  <div class="host">
+    <div class="av">O</div>
+    <div><h3>Overland Yukon · “Your keys to the Yukon”</h3><p>Whitehorse · pickup at the airport or downtown hotels by appointment · 200 km a day included, pooled over the rental · CAD 1,000 deposit · info@overlandyukon.com</p></div>
+    <div class="btns">
+      <a class="btn" href="https://overlandyukon.checkfront.com/reserve/" target="_blank" rel="noopener">Book ↗</a>
+      <a class="btn ghost" href="https://overlandyukon.com/faq" target="_blank" rel="noopener">FAQ ↗</a>
+    </div>
+  </div>
+  <div class="policy">✅ <b>Gravel rule:</b> unpaved roads like the Dempster, Top of the World, Robert Campbell and Canol roads are allowed at the customer’s own risk, with a usage fee for some of them (Dempster $300). Drivers must be 21+ with a full licence; we need an International Driving Permit too.</div>
+  <div class="cars" id="cars"></div>
+  <div class="alt" id="altCar"></div>
+
+  <h3 class="subh" style="margin-top:34px">Other options in Whitehorse</h3>
+  <div class="others" id="others"></div>
+  <p class="subp" style="margin-top:12px">Most Whitehorse motorhome companies require 25+ and forbid gravel, which kills the Dempster. Overland Yukon and GoNorth are the two that fit 21-year-olds on gravel.</p>
+
+  <div class="mile">
+    <h3 style="margin:0 0 4px">📏 Mileage check (per Jeep)</h3>
+    <p style="margin:0 0 12px;color:var(--ink2);font-size:14px">200 km a day are included and pooled over the whole rental; extra kilometres cost CAD 0.40. Our route is about 2,250 km, plus the optional Silver Trail detour (+220 km).</p>
+    <input type="range" id="kmRange" min="2000" max="3400" step="50" value="2500">
+    <table>
+      <tr><td>Planned distance incl. exploring</td><td id="mKm"></td></tr>
+      <tr><td>Included (13 days × 200 km)</td><td>2,600 km</td></tr>
+      <tr><td>Excess distance</td><td id="mEx"></td></tr>
+      <tr><td>Excess fee at CAD 0.40/km</td><td id="mFee"></td></tr>
+    </table>
+  </div>
+</div></section>
+
+<!-- ============ COMPARE ============ -->
+<section id="compare" style="background:var(--sand)"><div class="wrap">
+  <div class="sh"><div><div class="eyebrow">Direct comparison</div><h2>vs. the other three loops</h2><p>Same dates (1–14 Sept 2027), same group. Numbers for this loop are calculated live from the routes on this page; the best value in each row is highlighted.</p></div><div class="btns"><a class="btn" href="Northwoods.html">Northwoods ↗</a><a class="btn ghost" href="PNW.html">Cascadia ↗</a><a class="btn ghost" href="USA.html">Wild West ↗</a></div></div>
+  <div class="cmp"><table id="cmpTable"></table></div>
+</div></section>
+
+<!-- ============ CHECKLIST ============ -->
+<section id="todo"><div class="wrap">
+  <div class="sh"><div><div class="eyebrow">To do</div><h2>Checklist before we go</h2><p>Ticks are saved in your own browser. Use “Copy status” to paste the current state into the group chat.</p></div></div>
+  <div class="ck-top">
+    <div class="ring"><svg width="84" height="84"><circle cx="42" cy="42" r="36" stroke="#e1e9dc" stroke-width="9" fill="none"/><circle id="ringC" cx="42" cy="42" r="36" stroke="#2b5d7d" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="226.2" stroke-dashoffset="226.2" style="transition:stroke-dashoffset .4s"/></svg><b id="ringT">0%</b></div>
+    <div style="flex:1;min-width:200px"><b id="ckSum" style="font-size:18px"></b><div style="color:var(--ink2);font-size:14px">The red-flag items have deadlines or sell out early.</div></div>
+    <div class="btns"><button class="btn" id="copyBtn">📋 Copy status</button><button class="btn ghost" id="resetBtn">Reset</button></div>
+  </div>
+  <div class="ck-groups" id="ckGroups"></div>
+</div></section>
+
+<!-- ============ BUDGET ============ -->
+<section id="budget" style="background:var(--sand)"><div class="wrap">
+  <div class="sh"><div><div class="eyebrow">Money</div><h2>Rough budget per person</h2><p>Change any number, the total updates live (shown in US dollars like the other pages). Set “Number of Jeeps” to 1 to see the cheap version with the big tent.</p></div></div>
+  <div class="budget">
+    <div class="bin" id="bin"></div>
+    <div class="bout">
+      <div style="color:var(--ink2);font-weight:600;font-size:14px">Estimated per person</div>
+      <div class="pp" id="bPP">$0</div>
+      <div style="color:var(--ink2);font-size:14px;margin-top:4px" id="bTot"></div>
+      <div class="bar2" id="bBar"></div>
+      <table id="bTable"></table>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="wrap cols">
+  <div><h4>Yukon Wild Loop ’27</h4>
+  <p>Trip plan by Gian for the crew, the fourth option next to the <a href="USA.html">Wild West Loop</a>, <a href="PNW.html">Cascadia</a> and <a href="Northwoods.html">Northwoods</a>. First draft: Jeep age rule, flights and campground bookings still need confirming.</p>
+  <p style="opacity:.75;font-size:12.5px">Map tiles © Esri. Road data © OpenStreetMap contributors. Routing by OSRM (project-osrm.org), car profile. Place photos from Wikimedia Commons (click a photo for author and licence). Vehicle photos from Overland Yukon.</p></div>
+  <div><h4>Key links</h4>
+  <a href="https://overlandyukon.com/" target="_blank" rel="noopener">Overland Yukon</a><br>
+  <a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/eta.html" target="_blank" rel="noopener">Official eTA Canada</a><br>
+  <a href="https://yukon.ca/en/campsite-reservations" target="_blank" rel="noopener">Yukon campsite reservations</a><br>
+  <a href="https://parks.canada.ca/pn-np/yt/kluane" target="_blank" rel="noopener">Kluane National Park</a><br>
+  <a href="https://www.travelyukon.com/" target="_blank" rel="noopener">Travel Yukon</a></div>
+</div></footer>
+
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/* ================= DATA ================= */
+const DATA = {"days":[{"n":1,"title":"Whitehorse → Miles Canyon → Lake Laberge","sub":"Pick up the Jeeps, stock up, first night by the big lake","road":"Paved","plan":[["Morning","Pick-up at Overland Yukon (airport or hotel, by appointment). Walkthrough: rooftop tents, stove, water, cooler."],["Midday","Supply run in Whitehorse: food for 4 days, bear spray for everyone, fishing licence, campground permits, sleeping bags if we did not rent them."],["Afternoon","Miles Canyon: suspension bridge over the green Yukon River and the trail along the basalt walls. SS Klondike sternwheeler in town."],["Evening","North to Lake Laberge. First campfire, first look for northern lights over the lake."]],"camp":"Lake Laberge campground (Yukon government, 2 nights)","ctype":"yg","tip":"Dark after about 10 pm in early September. Set an alarm for midnight and check the sky over the lake.","color":"#0b8043","via":[[60.7094,-135.0672],[60.668,-135.036],[60.7133,-135.0475],[61.0623,-135.1766]]},{"n":2,"title":"Canoe day on the Yukon River","sub":"Paddle out of Whitehorse yourselves, hot springs and elk in the evening","road":"Short drives","plan":[["Morning","Rent canoes at Kanoe People or Up North Adventures in downtown Whitehorse, launch right there, no guide."],["Day","About 25–30 km downstream on the Yukon River to the Takhini River bridge, where the shuttle picks you up. Bald eagles, clear water, lunch on a gravel bar."],["Late afternoon","Yukon Wildlife Preserve next door: muskox, caribou, moose, lynx and wood bison on big enclosures, easy to photograph."],["Evening","Takhini Hot Springs, then back to the lake. The Takhini valley elk are in the rut in September, listen for them bugling."]],"camp":"Same camp as night 1","ctype":"yg","tip":"Book canoes and shuttle a few weeks ahead. Life jackets come with the rental; the water is about 10 °C, so stay close to shore if anyone is unsure.","color":"#1a73e8","via":[[61.0623,-135.1766],[60.721,-135.053],[60.879,-135.362],[61.0623,-135.1766]]},{"n":3,"title":"Lake Laberge → Five Finger Rapids → Pelly","sub":"North on the Klondike Highway, the gold rush river route","road":"Paved + gravel side road","plan":[["Morning","Klondike Highway north past Fox Lake and Twin Lakes."],["Midday","Carmacks, then Five Finger Rapids: boardwalk and stairs down to the river where the sternwheelers had to winch themselves through."],["Afternoon","On to Pelly Crossing, fuel up, then onto the gravel Pelly Ranch Road along the Pelly River."],["Evening","Camp on public land above the river."]],"camp":"Public land along Pelly Ranch Road (check GeoYukon for Settlement Land), backup: Tatchun Creek campground","ctype":"disp","tip":"Around Pelly Crossing a lot of land belongs to the Selkirk First Nation. Check GeoYukon on the phone before picking a spot, or ask in the village.","color":"#e8710a","via":[[61.0623,-135.1766],[61.23,-135.47],[62.2697,-136.3505],[62.84,-136.6]]},{"n":4,"title":"Pelly → Stewart Crossing → Dawson City","sub":"Into the Klondike, a gold rush town with dirt streets","road":"Paved","plan":[["Morning","North via Stewart Crossing, where the Silver Trail branches off."],["Midday","Klondike valley with huge gold-dredge tailings piles along the road."],["Afternoon","Dawson City: wooden sidewalks, false-front buildings, the Yukon River. Free George Black ferry to the campground on the west bank."],["Evening","Diamond Tooth Gerties (gambling hall with can-can shows) and the Sourtoe Cocktail at the Downtown Hotel."]],"camp":"Yukon River campground, West Dawson (Yukon government, 2 nights)","ctype":"yg","tip":"Labor Day weekend: Dawson is busy. If the campground is full there is public land up the Top of the World Highway.","color":"#9334e6","via":[[62.84,-136.6],[63.375,-136.68],[64.06,-139.432]]},{"n":5,"title":"Dawson day: gold & the Dome","sub":"Pan for your own gold, climb the Midnight Dome at sunset","road":"Gravel + short paved","plan":[["Morning","Bonanza Creek Road (gravel) to Dredge No. 4 and Discovery Claim, where the Klondike gold rush started in 1896."],["Midday","Pan for gold on the free public claim on Bonanza Creek. Bring a pan from town, you keep what you find."],["Afternoon","Back in town: Jack London cabin, the old riverboats, or fishing for grayling where the clear Klondike meets the muddy Yukon."],["Evening","Drive up the Midnight Dome for sunset over Dawson and the two rivers."]],"camp":"Same camp as night 4","ctype":"yg","tip":"Cook the grayling you catch on the fire tonight: gut, salt, a stick or foil, ten minutes. It is the classic northern camp dinner.","color":"#d93025","via":[[64.06,-139.432],[63.9562,-139.3448],[64.047,-139.395],[64.06,-139.432]]},{"n":6,"title":"Dempster Highway → Tombstone","sub":"The famous gravel road into the ‘Patagonia of the North’","road":"Gravel (L1–L2)","plan":[["Morning","Fuel at Klondike River Lodge (km 0). After this the road is gravel all the way."],["Midday","72 km of gravel up the North Klondike valley into Tombstone Territorial Park. Fall colours peak around now."],["Afternoon","Tombstone Interpretive Centre (trail and wildlife info), then the Goldensides trail to a viewpoint over the valley."],["Evening","Tombstone Mountain campground. Clear sky = northern lights over the tundra."]],"camp":"Tombstone Mountain campground (Yukon government, reservable)","ctype":"yg","tip":"The Dempster is famous for sharp shale that cuts tyres. Check the spare, the jack and the tyre pressure at pickup, and drive 60–70 km/h.","color":"#00897b","via":[[64.06,-139.432],[64.4972,-138.2161]]},{"n":7,"title":"Dempster north: Blackstone Uplands → Engineer Creek","sub":"The best wildlife drive of the trip","road":"Gravel (L1–L2)","plan":[["Morning","North Fork Pass and the open Blackstone Uplands: caribou, moose, grizzlies, wolves, ptarmigan. Drive slowly, stop often."],["Midday","Two Moose Lake (moose at the water’s edge, best early) and Chapman Lake: fish for grayling and Dolly Varden."],["Afternoon","Down into the Ogilvie Mountains, black shale and red rock, to Engineer Creek."],["Evening","Camp at Engineer Creek, cook the catch over the fire."]],"camp":"Engineer Creek campground (km 194), or public land along the Dempster outside the park","ctype":"yg","tip":"Overland Yukon wants to know in advance that we drive the Dempster (fee $300). Never stop on a blind crest; trucks run fast here.","color":"#c99700","via":[[64.4972,-138.2161],[64.86,-138.27],[65.3593,-138.2949]]},{"n":8,"title":"Engineer Creek → Tombstone","sub":"Same road back in morning light, then a proper hike","road":"Gravel (L1–L2)","plan":[["Early","Leave at sunrise: animals are most active and the light on the tundra is unreal."],["Morning","Optional: Ogilvie Ridge viewpoint (65 km further north) if everyone is keen."],["Afternoon","Grizzly Lake trail up to the ridge viewpoint facing Mount Monolith (turn back when you like)."],["Evening","Second night in Tombstone. Berries along the trail for breakfast pancakes."]],"camp":"Tombstone Mountain campground again","ctype":"yg","tip":"If the aurora forecast is strong, stay up: the open tundra around the campground is the best viewing spot of the trip.","color":"#0b8043","via":[[65.3593,-138.2949],[64.4972,-138.2161]]},{"n":9,"title":"Tombstone → Stewart Crossing","sub":"Back south, with an optional Silver Trail detour","road":"Gravel + paved","plan":[["Morning","Down the Dempster to the Klondike Highway, fuel at the lodge."],["Midday","South through the Klondike valley to Stewart Crossing."],["Option","Silver Trail to Mayo and Keno City (110 km, the last part gravel) and the steep Signpost Road up Keno Hill. Adds about 220 km and a night."],["Evening","Camp on public land near the Stewart River."]],"camp":"Public land near Stewart Crossing, backup: Moose Creek campground","ctype":"disp","tip":"This and day 10 are the transfer days. Swap drivers, play music, stop at every river.","color":"#1a73e8","via":[[64.4972,-138.2161],[63.375,-136.68]]},{"n":10,"title":"Stewart Crossing → Carmacks → Fox Lake","sub":"The long drive back south","road":"Paved","plan":[["Morning","Klondike Highway south to Pelly Crossing and Carmacks."],["Midday","Lunch in Carmacks, short walk on the riverside boardwalk."],["Afternoon","On past Twin Lakes to Fox Lake."],["Evening","Camp on public land near the lake, swim if you dare."]],"camp":"Public land near Fox Lake, backup: Fox Lake campground","ctype":"disp","tip":"The longest drive of the trip (about 4 h). Leave early so there is time for a swim at the end.","color":"#e8710a","via":[[63.375,-136.68],[62.09,-136.29],[61.23,-135.47]]},{"n":11,"title":"Fox Lake → Whitehorse → Kluane","sub":"Resupply, then west to the St. Elias Mountains","road":"Paved","plan":[["Morning","Whitehorse: groceries, laundry, showers, fuel."],["Midday","Alaska Highway west to Haines Junction, mountains growing the whole way."],["Afternoon","Haines Road south to Kathleen Lake in Kluane National Park."],["Evening","Camp at the lake, the peaks of the King’s Throne right above."]],"camp":"Kathleen Lake campground, Kluane National Park (Parks Canada, 2 nights)","ctype":"pc","tip":"Kluane is grizzly country with lots of bears in late summer. Bear spray on the belt for every hike, food always in the Jeep.","color":"#9334e6","via":[[61.23,-135.47],[60.721,-135.053],[60.7536,-137.5108],[60.5848,-137.209]]},{"n":12,"title":"Kluane day: King’s Throne & the icefields","sub":"Steep hike in the morning, flightseeing in the afternoon","road":"Short drives","plan":[["Morning","King’s Throne trail: steep climb to a huge cirque above Kathleen Lake (go as high as you like)."],["Midday","Rock Glacier trail at Dezadeash Lake, a short walk on a real rock glacier."],["Afternoon","Flightseeing from Haines Junction over the world’s largest non-polar icefields and Mount Logan, if the weather is clear."],["Evening","Second night at Kathleen Lake."]],"camp":"Same camp as night 11","ctype":"pc","tip":"Flights only go in good weather. Have a backup slot on day 13 from Silver City on Kluane Lake (Icefield Discovery, with a glacier landing).","color":"#d93025","via":[[60.5848,-137.209],[60.47,-137.06],[60.749,-137.546],[60.5848,-137.209]]},{"n":13,"title":"Kluane Lake: Dall sheep & Slims River","sub":"Wildlife day on the big turquoise lake","road":"Paved + gravel access","plan":[["Morning","Alaska Highway along Kluane Lake to Thachäl Dhäl (Sheep Mountain): spotting scopes on Dall sheep on the slopes."],["Midday","Gravel access road to the Slims River West trail, walk the first part along the old river bed."],["Afternoon","Backup flightseeing slot from Silver City, or the Sheep Creek trail."],["Evening","Last camp on the shore of Kluane Lake, fire, packing."]],"camp":"Public land on Kluane Lake near Silver City, backup: Congdon Creek campground","ctype":"disp","tip":"Congdon Creek often restricts tents in late summer because of bears feeding on berries; rooftop tents count as tents. Check at the gate.","color":"#00897b","via":[[60.5848,-137.209],[60.7536,-137.5108],[61.02,-138.55],[61.0271,-138.4101]]},{"n":14,"title":"Kluane Lake → Whitehorse","sub":"Back along the Alaska Highway, return the Jeeps","road":"Paved","plan":[["Morning","Last breakfast at the lake, out by 9."],["Midday","Alaska Highway back to Whitehorse."],["Afternoon","Pressure-wash the Jeeps, clean the cooler, return at the airport (weekdays until 4:30 pm)."],["Evening","Air North to Vancouver and onward home."]],"camp":"Flight home","ctype":"hotel","tip":"Overland Yukon charges for dirty returns. Find a car wash in Whitehorse before drop-off.","color":"#c99700","via":[[61.0271,-138.4101],[60.7094,-135.0672]]}],"pois":[{"id":"whitehorse","day":1,"cat":"town","name":"Whitehorse","ll":[60.7212,-135.0568],"wiki":"Whitehorse","txt":"Capital of the Yukon on the Yukon River, about 30,000 people. Start and finish."},{"id":"miles","day":1,"cat":"hike","name":"Miles Canyon","ll":[60.668,-135.036],"wiki":"Miles_Canyon","txt":"Basalt canyon of the Yukon River with a suspension bridge and trails along the rim."},{"id":"ssk","day":1,"cat":"sight","name":"SS Klondike","ll":[60.7133,-135.0475],"wiki":"SS_Klondike","txt":"Restored sternwheeler that carried freight to Dawson until the 1950s."},{"id":"laberge","day":1,"cat":"camp","name":"Lake Laberge","ll":[61.0623,-135.1766],"wiki":"Lake_Laberge","txt":"The long lake from Robert Service’s poem, government campground on the shore."},{"id":"canoe","day":2,"cat":"water","name":"Yukon River canoe: Whitehorse → Takhini","ll":[60.79,-135.09],"wiki":"Yukon_River","txt":"Self-guided canoe day, about 25–30 km, shuttle back from the Takhini River bridge.","link":"https://www.travelyukon.com/en/see-and-do/experience-providers/kanoe-people"},{"id":"preserve","day":2,"cat":"wild","name":"Yukon Wildlife Preserve","ll":[60.857,-135.353],"wiki":"Muskox","txt":"Muskox, caribou, moose, lynx, wood bison and more on large natural enclosures."},{"id":"hotsprings","day":2,"cat":"water","name":"Takhini Hot Springs","ll":[60.879,-135.362],"wiki":"Takhini_Hot_Springs","txt":"Natural hot spring pools outside Whitehorse."},{"id":"fivefinger","day":3,"cat":"hike","name":"Five Finger Rapids","ll":[62.2697,-136.3505],"wiki":"Five_Finger_Rapids","txt":"Rock islands that split the Yukon River into five channels. Boardwalk and stairs down to the river."},{"id":"pelly","day":3,"cat":"track","name":"Pelly Ranch Road","ll":[62.84,-136.6],"wiki":"Pelly_River","txt":"L1–L2. Gravel road west along the Pelly River from Pelly Crossing."},{"id":"dawson","day":4,"cat":"town","name":"Dawson City","ll":[64.06,-139.4319],"wiki":"Dawson_City","txt":"Gold rush town of 1898 with dirt streets, wooden sidewalks and a lot of character."},{"id":"sourtoe","day":4,"cat":"town","name":"Diamond Tooth Gerties & Sourtoe Cocktail","ll":[64.061,-139.43],"wiki":"Downtown_Hotel","txt":"Gambling hall with can-can shows, and the infamous cocktail with a mummified toe in it."},{"id":"discovery","day":5,"cat":"sight","name":"Discovery Claim & gold panning","ll":[63.9562,-139.3448],"wiki":"Discovery_Claim","txt":"Where the Klondike gold rush began. Free public panning on Bonanza Creek nearby."},{"id":"dredge","day":5,"cat":"sight","name":"Dredge No. 4","ll":[63.99,-139.37],"wiki":"Dredge_No._4","txt":"Huge wooden gold dredge on Bonanza Creek Road."},{"id":"dome","day":5,"cat":"hike","name":"Midnight Dome","ll":[64.047,-139.395],"wiki":"Dawson_City","txt":"Summit road above Dawson with views over the Yukon and Klondike rivers."},{"id":"dempster","day":6,"cat":"track","name":"Dempster Highway to Tombstone","ll":[64.25,-138.45],"wiki":"Dempster_Highway","txt":"L1–L2. Canada’s gravel road to the Arctic Ocean. We drive the first 194 km."},{"id":"tombstone","day":6,"cat":"park","name":"Tombstone Territorial Park","ll":[64.4972,-138.2161],"wiki":"Tombstone_Territorial_Park","txt":"Jagged granite peaks, tundra and permafrost, called the Patagonia of the North."},{"id":"twomoose","day":7,"cat":"wild","name":"Two Moose Lake & Blackstone Uplands","ll":[64.73,-138.32],"wiki":"Tombstone_Territorial_Park","txt":"Open tundra where caribou, moose, grizzlies and wolves are seen from the road."},{"id":"chapman","day":7,"cat":"fish","name":"Chapman Lake","ll":[64.86,-138.27],"wiki":"Arctic_grayling","txt":"Lake at km 116 with grayling and Dolly Varden, a classic Dempster fishing stop."},{"id":"engineer","day":7,"cat":"camp","name":"Engineer Creek","ll":[65.3593,-138.2949],"wiki":"Dempster_Highway","txt":"Government campground at km 194 in the Ogilvie Mountains."},{"id":"grizzly","day":8,"cat":"hike","name":"Grizzly Lake trail (ridge viewpoint)","ll":[64.4,-138.27],"wiki":"Tombstone_Territorial_Park","txt":"Steep trail onto a ridge facing Mount Monolith. Go as far as the ridge and back."},{"id":"keno","day":9,"cat":"track","name":"Silver Trail & Keno Hill (option)","ll":[63.9427,-135.2166],"wiki":"Keno_City","txt":"L2–L3. Gravel to Keno City, then the steep 10.5 km Signpost Road to the top of Keno Hill."},{"id":"stewart","day":9,"cat":"camp","name":"Stewart Crossing","ll":[63.375,-136.68],"wiki":"Stewart_Crossing","txt":"Where the Silver Trail leaves the Klondike Highway. Public land along the river."},{"id":"carmacks","day":10,"cat":"town","name":"Carmacks","ll":[62.09,-136.29],"wiki":"Carmacks,_Yukon","txt":"Small town on the Yukon River with a riverside boardwalk."},{"id":"foxlake","day":10,"cat":"camp","name":"Fox Lake","ll":[61.23,-135.47],"wiki":"Lake_Laberge","txt":"Long, clear lake on the Klondike Highway, last camp before Whitehorse."},{"id":"hj","day":11,"cat":"town","name":"Haines Junction","ll":[60.7536,-137.5108],"wiki":"Haines_Junction","txt":"Gateway to Kluane National Park, flightseeing base."},{"id":"kathleen","day":11,"cat":"park","name":"Kathleen Lake (Kluane NP)","ll":[60.5848,-137.209],"wiki":"Kluane_National_Park_and_Reserve","txt":"Turquoise lake under the King’s Throne, Parks Canada campground."},{"id":"kingsthrone","day":12,"cat":"hike","name":"King’s Throne trail","ll":[60.575,-137.23],"wiki":"Kluane_National_Park_and_Reserve","txt":"Steep climb to a huge cirque above Kathleen Lake."},{"id":"rockglacier","day":12,"cat":"hike","name":"Rock Glacier trail","ll":[60.47,-137.06],"wiki":"Dezadeash_Lake","txt":"Short trail onto a rock glacier above Dezadeash Lake."},{"id":"flight","day":12,"cat":"fly","name":"Kluane flightseeing","ll":[60.749,-137.546],"wiki":"Kaskawulsh_Glacier","txt":"Flights over the icefields to Mount Logan, from Haines Junction or Silver City."},{"id":"sheep","day":13,"cat":"wild","name":"Thachäl Dhäl (Sheep Mountain)","ll":[61.02,-138.53],"wiki":"Dall_sheep","txt":"Visitor area with spotting scopes on Dall sheep. Grizzlies often on the flats below."},{"id":"slims","day":13,"cat":"track","name":"Slims River West access","ll":[61.0135,-138.5372],"wiki":"Kluane_Lake","txt":"L2. Gravel access road to the Slims River West trailhead on the old river bed."},{"id":"kluanecamp","day":13,"cat":"camp","name":"Kluane Lake shore","ll":[61.0271,-138.4101],"wiki":"Kluane_Lake","txt":"The Yukon’s biggest lake, turquoise water, last camp."}],"closures":[]};
+const START = new Date('2027-09-01T10:00:00-07:00'); // Day 1, pickup at 10 am (Yukon time, UTC-7 all year)
+const CAT = {park:{e:'🏔️',n:'Park'},wild:{e:'🐻',n:'Wildlife'},hike:{e:'🥾',n:'Hike'},water:{e:'🛶',n:'River & hot springs'},fish:{e:'🎣',n:'Fishing & wild kitchen'},fly:{e:'🛩️',n:'Flightseeing'},track:{e:'🛞',n:'Gravel track'},sight:{e:'📸',n:'Sight'},town:{e:'🥃',n:'Town & saloon'},camp:{e:'⛺',n:'Camp'}};
+const WIKI_FALLBACK = {miles:'Whitehorse',laberge:'Yukon_River',canoe:'Whitehorse',preserve:'Takhini_Hot_Springs',pelly:'Pelly_Crossing',sourtoe:'Dawson_City',dome:'Klondike_Gold_Rush',dempster:'Tombstone_Territorial_Park',twomoose:'Grizzly_bear',chapman:'Dempster_Highway',engineer:'Tombstone_Territorial_Park',grizzly:'Grizzly_bear',keno:'Stewart_Crossing',stewart:'Klondike_Highway',carmacks:'Yukon_River',foxlake:'Whitehorse',kingsthrone:'Haines_Junction',flight:'Kluane_National_Park_and_Reserve',sheep:'Kluane_Lake',slims:'Kluane_National_Park_and_Reserve',kluanecamp:'Kluane_National_Park_and_Reserve',discovery:'Klondike_Gold_Rush'};
+const TRACKS = [
+ {id:'dempster',lvl:[1,2],pts:['Klondike River Lodge (km 0) to Tombstone (km 72): gravel and shale from the first metre','Our only real “expedition road”: no services between the lodge and Eagle Plains (km 369)','Overland Yukon allows it, with a $300 Dempster fee and advance notice','Tyre cuts are the classic problem: 60–70 km/h, careful on the shale']},
+ {id:'twomoose',lvl:[1,2],pts:['Tombstone to Engineer Creek (km 72–194) and back','North Fork Pass, Blackstone Uplands, Ogilvie Mountains','The best wildlife road of the trip: caribou, moose, grizzlies','Calcium-chloride sections turn into slick mud when wet']},
+ {id:'keno',lvl:[2,3],pts:['Optional on day 9: Silver Trail from Stewart Crossing to Keno City (110 km)','Then Signpost Road: 10.5 km steep gravel to the top of Keno Hill','Higher clearance recommended, check conditions at the Keno museum','Alpine views, marmots, pikas, old mine ruins']},
+ {id:'slims',lvl:[1,2],pts:['Gravel access road from the Alaska Highway to the Slims River West trailhead','Old river bed of the Slims, which dried up when the glacier retreated in 2016','Short, but a taste of Kluane back roads','Grizzly area: make noise on the trail']},
+ {id:'pelly',lvl:[1,2],pts:['Gravel road west along the Pelly River from Pelly Crossing','Quiet, few cars','Camp spot for night 3 on public land','Check GeoYukon: some land here is Selkirk First Nation Settlement Land']},
+ {id:'discovery',lvl:[1,1],pts:['Bonanza Creek Road from the Klondike Highway: gravel through dredge tailings','Dredge No. 4, Discovery Claim, the free panning claim','Easy, but dusty and full of history','Pair it with the Midnight Dome road at sunset']}
+];
+const SQ = p => `https://images.squarespace-cdn.com/content/v1/5aa55c239d5abb01621a9e97/${p}?format=1500w`;
+const CARS = [
+ {badge:'Our rig · Jeep',name:'Overland Yukon Jeep Wrangler',year:'Jeep Wrangler Unlimited 4×4, BFGoodrich KO2 tyres · Whitehorse',price:'<b>CAD 350</b> / day · ≈ <b style="font-size:15px">CAD 4,550</b> for 13 days per Jeep (+ 5% GST)',
+  spec:[['Sleeps','2–3, or 3–4 with the bigger tent'],['Seatbelts','5'],['Pickup','Whitehorse airport or hotel'],['Deposit','CAD 1,000'],['Mileage','200 km/day pooled, then $0.40/km'],['Renter age','21+ (FAQ), confirm']],
+  url:'https://overlandyukon.com/jeep-wrangler',btn:'Jeep page ↗',url2:'https://overlandyukon.checkfront.com/reserve/',btn2:'Booking & prices ↗',
+  desc:'Rooftop tent with 2.5″ foam mattress (upgrade to the 3–4 person tent when booking), awning, dual-burner stove, cookware, dishes, 45 L cooler, 23 L water jug, table, chairs, sink, axe, first-aid kit. Sleeping bags rated −18 °C + pillow for $7.50/day. Dempster fee $300, Top of the World $150. Showed as available for 1–14 Sept 2027 in December 2026.',
+  imgs:[SQ('1675889616763-6OVQZ1Y54GB82LVNGUH8/Overland+Yukon+-+Victor+Aerden+%28247%29.jpg'),SQ('1675889610522-2T81832OX3A4J4WTNF1B/Overland+Yukon+-+Kyle+Lee+%2813%29.jpg'),SQ('1675889721270-X7BB2Z6188X8FGUBUO2P/Overland+Yukon+-+Victor+Aerden+%2885%29.jpg'),SQ('1675890422005-28LSKK7M65DG4HHBHRZ6/Overland+Yukon+-+Victor+Aerden+%28296%29.jpg'),SQ('1675900852147-IDVOD95A0AZG6XOZX2XP/Overland+Yukon+-+David+Arias+%28279%29.jpg')]},
+ {badge:'Same host · 2nd Jeep',name:'Two Jeeps for four people?',year:'Recommended for 14 days with 4 adults',price:'<b>+ CAD 4,550</b> for a second Jeep · ≈ CAD 1,150 more per person',
+  spec:[['Sleeps','2 per Jeep, comfortable'],['Space','Luggage fits easily'],['Convoy','Help if one gets a flat'],['Dempster fee','per Jeep'],['Mileage','pooled per Jeep'],['Renter age','21+ (FAQ)']],
+  url:'https://overlandyukon.checkfront.com/reserve/',btn:'Check availability ↗',
+  desc:'One Jeep with the 3–4 person tent works and is much cheaper, but four adults, four duffel bags, food for four days and cold-weather sleeping bags make a Wrangler very full. On the Dempster a second vehicle is also a safety backup. The budget below lets you switch between one and two Jeeps.',
+  imgs:[SQ('1675890427460-LSBQ28F3LQHTAO5RIHQ6/Overland+Yukon+-+Victor+Aerden+%28312%29.jpg'),SQ('1675890470015-VB2WVXF7P32VN6VC2MAP/Overland+Yukon+-+Victor+Aerden+%28314%29.jpg'),SQ('1675890474050-3Y6QN368YUJEQU6HQDR1/Overland+Yukon+-+Victor+Aerden+%28324%29.jpg'),SQ('1675900874103-357FFBY7BQRS5C2NBJ71/Overland+Yukon+-+David+Arias+%28343%29.jpg'),SQ('1675900895109-42WD9MCC09HBK9BVT0FG/Overland+Yukon+-+Jenna+Dixon+%28109%29.jpg')]}
+];
+const ALT = {name:'Plan B: GoNorth 4×4 pickup + ground tents',url:'https://gonorth-alaska.com/car-rv-rental/truck-4x4/',img:'',wiki:'Ford_Super_Duty',
+  txt:'Ford F-350 crew cab from GoNorth in Whitehorse: minimum driver age 21, gravel roads allowed with no surcharge, 4-night minimum, 5–6 seats. No rooftop tent, so we would bring or buy ground tents and camp gear in Whitehorse. Mileage is sold in packages, so ask for a quote.'};
+const OTHERS = [
+ {n:'GoNorth 4×4 truck',w:'Whitehorse · gonorth-alaska.com',p:'21+ · gravel roads allowed, no surcharge · F-350, 5–6 seats',r:'No camping gear, bring tents.',u:'https://gonorth-alaska.com/car-rv-rental/truck-4x4/'},
+ {n:'GoNorth truck camper',w:'Whitehorse · gonorth-alaska.com',p:'Gravel allowed · sleeps 2–3 · fridge, shower, heater',r:'Minimum driver age 25, so not for us.',u:'https://gonorth-alaska.com/car-rv-rental/truck-camper-4x4/'},
+ {n:'Driving Force',w:'Whitehorse · car & truck rental',p:'21+, with a $20–35/day young-driver fee',r:'Dempster only with AWD/4×4 and written permission.',u:'https://tiogatours.nl/uploads/downloads/autohuur/driving-force/driving-force-extra-info-mei-2021.pdf'},
+ {n:'Motorhome companies',w:'Whitehorse (Fraserway, CanaDream …)',p:'Usually 25+',r:'Most ban gravel, which rules out the Dempster.',u:'https://www.motorhomerepublic.com/canada/whitehorse'}
+];
+const RODEO = [
+ {name:'Canoe the Yukon River yourselves',tag:'Day 2 · instead of a booked tour',wiki:'Yukon_River',when:'Full day, shuttle back to town included',
+  pts:['Rent canoes in downtown Whitehorse (Kanoe People or Up North Adventures) and push off right there','About 25–30 km downstream to the Takhini River bridge, the outfitter picks you up','Self-guided rental with transport has been about $80 per person','The Yukon flows fast and is cold: no rapids on this stretch, but wear the life jackets'],link:'https://www.travelyukon.com/en/see-and-do/experience-providers/kanoe-people'},
+ {name:'Wild kitchen: catch it, cook it',tag:'Days 5, 7, 8 · fish, berries, bannock',wiki:'Arctic_grayling',when:'Yukon fishing licence for non-residents, bought online',
+  pts:['Arctic grayling bite almost everywhere along the Dempster; Chapman Lake also has Dolly Varden','Gut, salt, onto a stick or into foil over the fire: the classic northern camp dinner','Blueberries and cranberries along the Tombstone trails for pancakes','Bannock (camp bread) on a stick, cooked over the coals']},
+ {name:'Kluane flightseeing',tag:'Day 12 (backup day 13)',wiki:'Kluane_National_Park_and_Reserve',when:'Only in clear weather, book a flexible slot',
+  pts:['Small planes from Haines Junction over the world’s largest non-polar icefields to Mount Logan, Canada’s highest peak','Kluane Glacier Air Tours: roughly $250–480 per person, 1–2 h','Icefield Discovery at Silver City on Kluane Lake: from about $295, with glacier landing','Expensive, but the one thing people call the highlight of their Yukon trip'],link:'https://travelyukon.com/en/see-and-do/experience-providers/kluane-glacier-air-tours'},
+ {name:'Gold rush nights in Dawson',tag:'Days 4–5',wiki:'Downtown_Hotel',when:'Evenings in Dawson City',
+  pts:['Diamond Tooth Gerties: gambling hall with can-can shows','The Sourtoe Cocktail at the Downtown Hotel, with a real mummified toe in the glass','Pan for your own gold on the free public claim on Bonanza Creek','Midnight Dome at sunset over the Yukon and Klondike rivers']},
+ {name:'Northern lights',tag:'Every clear night',wiki:'Aurora',when:'From the end of August, roughly 10 pm to 3 am',
+  pts:['September is the only season with dark nights and unfrozen lakes, so the aurora reflects in the water','Best spots on our route: Lake Laberge, Tombstone, Kluane Lake','Check an aurora forecast app in the evening','Nights can drop below 0 °C: warm sleeping bags, a thermos of tea']}
+];
+const WATER = [
+ {id:'canoe',day:'Day 2',kind:'Canoe · self-guided',pts:['Downtown Whitehorse to the Takhini River bridge','Fast current, no rapids on this stretch','Shuttle back with the outfitter','Water around 10 °C: life jackets on']},
+ {id:'hotsprings',day:'Day 2',kind:'Hot springs',pts:['Natural hot pools 30 minutes from Whitehorse','Perfect after a day on the river','The Yukon Wildlife Preserve is right next door','Elk bugle in the Takhini valley in September']},
+ {id:'chapman',day:'Day 7',kind:'Fishing · grayling & Dolly Varden',pts:['Lake at km 116 of the Dempster','Grayling also in almost every clear creek along the road','Yukon licence needed, check the catch limits','Cook it over the fire at Engineer Creek']},
+ {id:'fivefinger',day:'Day 3',kind:'River viewpoint',pts:['Boardwalk and a long staircase down to the Yukon River','Rock islands split the river into five channels','Sternwheelers once winched themselves through here','Good lunch stop with a view']},
+ {id:'kathleen',day:'Days 11–12',kind:'Glacier lake · cold dip',pts:['Turquoise lake under the King’s Throne','A very short, very cold swim','Calm evenings for photos of the peaks','Campground right at the shore']}
+];
+const HIKES = [
+ ['miles','Miles Canyon loop','Day 1','a few km along the rim','Easy'],
+ ['fivefinger','Five Finger Rapids boardwalk','Day 3','short, long staircase','Easy'],
+ ['dome','Midnight Dome','Day 5','short walk at the top','Easy'],
+ ['tombstone','Goldensides','Day 6','short and steep, big view','Moderate'],
+ ['grizzly','Grizzly Lake trail to the ridge','Day 8','half day, steep climb','Moderate–steep'],
+ ['kingsthrone','King’s Throne','Day 12','half day, very steep','Hard'],
+ ['rockglacier','Rock Glacier trail','Day 12','short walk','Easy'],
+ ['slims','Slims River West (first part)','Day 13','as far as you like','Easy'],
+ ['sheep','Sheep Creek trail','Day 13','half day','Moderate']
+];
+const CAMP_RULES = [
+ '<b>Public land</b>: in the Yukon you may camp on public land for temporary recreational purposes, no permit needed. Use GeoYukon to see what is public, private or First Nation Settlement Land; private and Settlement Land need permission.',
+ '<b>Not right next to the road</b>: camping is not allowed in the highway right-of-way, so pull well off the road onto an old track or gravel pit.',
+ '<b>Yukon government campgrounds</b>: $18 per site per night, self-registration at the kiosk. Wild lakeside spots, firewood often provided. Tombstone campground: half the sites can be reserved online.',
+ '<b>Kluane National Park</b>: inside the park only at Kathleen Lake campground or in the backcountry with a permit, so we camp at Kathleen Lake.',
+ '<b>Campfires</b> on public land are allowed to keep warm and to cook. Check the Yukon wildfire page for bans.',
+ '<b>Grizzly country everywhere</b>: bear spray for each person, food and toiletries in the Jeep, cook away from the tents.',
+ '<b>Cold nights</b>: early September in Tombstone can go below freezing. Rent the −18 °C sleeping bags.',
+ '<b>Fuel</b>: on the Dempster the last fuel is Klondike River Lodge at km 0. We turn around at km 194, so one full tank is enough.'
+];
+const CTYPE = {disp:['Public land','free'],yg:['Yukon gov. campground','$18'],pc:['Parks Canada campground','≈ $20–25'],hotel:['—','—']};
+const CHECK = [
+ {g:'🛂 Documents',items:[
+  {id:'pass',t:'Passports valid for the whole trip',d:'Biometric passport for everyone, check expiry dates.',w:'now'},
+  {id:'eta',t:'eTA Canada for everyone',d:'Swiss citizens flying into Canada need an Electronic Travel Authorization (CAD 7). Only use the official Government of Canada site.',l:'https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/eta.html',w:'by July 2027',red:1},
+  {id:'idp',t:'Driving licence + International Driving Permit',d:'Overland Yukon wants an IDP if the licence is not in English. Every driver on the booking. Their FAQ says 21+, an older listing said 25+, so confirm.',l:'https://www.tcs.ch/',w:'spring 2027'},
+  {id:'ins',t:'Travel & health insurance incl. rescue',d:'Rescue costs in the Yukon can be charged to you. Check that the policy covers it.',w:'with flights'},
+  {id:'cc',t:'Credit card for the deposit',d:'CAD 1,000 per Jeep, plus fuel and activities.',w:'before pickup'}]},
+ {g:'✈️ Flights',items:[
+  {id:'fly',t:'Book Zurich ⇄ Whitehorse',d:'Condor sells Zurich → Frankfurt → Vancouver → Whitehorse (Air North) on one ticket. Alternative: any flight to Vancouver plus Air North or Air Canada (2–3 nonstops a day, about 2.5 h).',l:'https://www.condor.com/ch/fluege/kanada/whitehorse/von-zuerich/',w:'when the schedule is out',red:1},
+  {id:'hotel',t:'Hotel in Whitehorse the night before pickup',d:'You land in the evening; pickup the next morning.',w:'with flights'}]},
+ {g:'🚙 Jeeps',items:[
+  {id:'oy',t:'Message Overland Yukon',d:'Ask everything below in one email to info@overlandyukon.com.',l:'https://overlandyukon.com/faq',w:'ASAP',red:1,q:['Are two Jeeps free 1–14 Sept 2027 (13 days)?','Is 21 OK for every driver? (FAQ says 21, an older listing said 25)','Is insurance included in the CAD 350/day?','Dempster to Engineer Creek (km 194): $300 per Jeep, anything else we must do?','3–4 person tent upgrade price','Sleeping bags rated −18 °C and pillows for 4','Airport pickup on 1 Sept, return 14 Sept by 4:30 pm','Do they recommend a satellite messenger ($85)?']},
+  {id:'book',t:'Book the Jeeps',d:'25% at booking, the rest 14 days before pickup. Within 30 days the deposit is not refundable.',l:'https://overlandyukon.checkfront.com/reserve/',w:'after the yes',red:1},
+  {id:'sat',t:'Satellite messenger',d:'No cell coverage outside the towns. $85 add-on, or bring a Garmin inReach.',w:'with booking'}]},
+ {g:'🛶 Activities',items:[
+  {id:'canoe',t:'Reserve canoes + shuttle (day 2)',d:'Kanoe People or Up North Adventures in Whitehorse.',l:'https://www.travelyukon.com/en/see-and-do/experience-providers/kanoe-people',w:'August 2027',red:1},
+  {id:'flight',t:'Flightseeing with a flexible slot',d:'Kluane Glacier Air Tours (Haines Junction) or Icefield Discovery (Silver City). Weather decides.',l:'https://travelyukon.com/en/see-and-do/experience-providers/kluane-glacier-air-tours',w:'summer 2027'},
+  {id:'fish',t:'Yukon fishing licences',d:'Non-resident licence online, one per person who fishes. Bring or buy a cheap spinning rod and a few spinners.',l:'https://yukon.ca/en/yukon-fishing-licence',w:'before trip'}]},
+ {g:'🏞️ Parks & camping',items:[
+  {id:'tomb',t:'Reserve Tombstone Mountain campground (nights 6 & 8)',d:'Half the sites are reservable from April. Labor Day weekend is busy.',l:'https://yukon.ca/en/campsite-reservations',w:'April 2027',red:1},
+  {id:'kluane',t:'Kathleen Lake campground (nights 11–12)',d:'Parks Canada reservation, plus a Kluane park pass.',l:'https://parks.canada.ca/pn-np/yt/kluane',w:'when booking opens'},
+  {id:'geo',t:'Download GeoYukon land layers / offline maps',d:'To tell public land from Settlement Land when picking wild spots.',l:'https://yukon.ca/en/outdoor-recreation-and-wildlife/camping/camp-public-land',w:'before trip'},
+  {id:'fire',t:'Check fire bans and road reports',d:'Yukon wildfire page and 511 Yukon, especially for the Dempster.',w:'week before'}]},
+ {g:'🎒 On the road',items:[
+  {id:'spray',t:'Bear spray for everyone',d:'Buy in Whitehorse on day 1 (no flying with it).',w:'day 1',red:1},
+  {id:'warm',t:'Warm layers',d:'Down jacket, hat, gloves: nights around 0 °C, days 10–15 °C.',w:'packing'},
+  {id:'offline',t:'Offline maps',d:'No signal on the Dempster, along most of the Klondike Highway or in Kluane.',w:'week before'},
+  {id:'aurora',t:'Aurora forecast app',d:'Check every clear evening.',w:'before trip'},
+  {id:'split',t:'Cost-splitting app for the group',d:'Splitwise or similar.',w:'before trip'}]}
+];
+
+/* ================= HELPERS ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const store = {get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const dayDate = n => { const d = new Date(START); d.setDate(d.getDate()+n-1); return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}); };
+const poisOf = n => DATA.pois.filter(p => p.day === n);
+const poiById = id => DATA.pois.find(p => p.id === id);
+function hav(a,b){const R=6371,t=Math.PI/180,dl=(b[0]-a[0])*t,dn=(b[1]-a[1])*t,x=Math.sin(dl/2)**2+Math.cos(a[0]*t)*Math.cos(b[0]*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function gmapsDir(via){ // real Google Maps link with waypoints (max 9)
+  const p = via.map(v => v[0].toFixed(5)+','+v[1].toFixed(5));
+  let mid = p.slice(1,-1); if (mid.length > 8) { const step = mid.length/8; mid = Array.from({length:8},(_,i)=>mid[Math.floor(i*step)]); }
+  return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+p[0]+'&destination='+p[p.length-1]+(mid.length?'&waypoints='+encodeURIComponent(mid.join('|')):'');
+}
+
+/* ---- Wikipedia / Commons photos (loaded live) ---- */
+const wikiCache = {};
+const BAD = /(map|logo|seal|flag|locator|icon|coat_of_arms|signature|diagram|chart|graph|\.svg|commons-logo|symbol|plaque|blank|stamp|census|population)/i;
+async function wikiImgs(title, max=6){
+  if (!title) return [];
+  if (wikiCache[title]) return wikiCache[title];
+  const base = 'https://en.wikipedia.org/w/api.php?format=json&origin=*&redirects=1&action=query&titles='+encodeURIComponent(title);
+  wikiCache[title] = (async () => {
+    try {
+      const [a,b] = await Promise.all([
+        fetch(base+'&prop=pageimages|extracts&piprop=thumbnail|name&pithumbsize=1200&exintro=1&explaintext=1&exsentences=2').then(r=>r.json()),
+        fetch(base+'&generator=images&gimlimit=50&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=1000').then(r=>r.json())
+      ]);
+      const out = []; let extract = '';
+      const pg = a.query && a.query.pages ? Object.values(a.query.pages)[0] : null;
+      if (pg && pg.thumbnail) out.push({src:pg.thumbnail.source,page:'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(pg.pageimage||'')});
+      if (pg && pg.extract) extract = pg.extract;
+      const imgs = b.query && b.query.pages ? Object.values(b.query.pages) : [];
+      imgs.forEach(im => {
+        const ii = im.imageinfo && im.imageinfo[0]; if (!ii) return;
+        if (ii.mime !== 'image/jpeg' || ii.width < 700 || BAD.test(im.title)) return;
+        if (pg && pg.pageimage && im.title.replace(/^File:/,'').replace(/ /g,'_') === pg.pageimage) return;
+        out.push({src:ii.thumburl||ii.url,page:ii.descriptionurl});
+      });
+      const res = out.slice(0,max); res.extract = extract; return res;
+    } catch(e){ const r=[]; r.extract=''; return r; }
+  })();
+  return wikiCache[title];
+}
+async function poiImgs(p, max=6){
+  let r = await wikiImgs(p.wiki, max);
+  if (r.length < 2 && WIKI_FALLBACK[p.id]) { const f = await wikiImgs(WIKI_FALLBACK[p.id], max); const m=[...r,...f].slice(0,max); m.extract=r.extract||f.extract; r=m; }
+  return r;
+}
+async function dayImgs(n, max=8){
+  const lists = await Promise.all(poisOf(n).map(p => poiImgs(p,4)));
+  const out=[]; for (let i=0;i<4;i++) lists.forEach(l=>{ if(l[i]) out.push(l[i]); });
+  return out.slice(0,max);
+}
+
+/* ---- polyline decoder ---- */
+function decodePoly(str, prec=5){let i=0,lat=0,lng=0,c=[],f=Math.pow(10,prec);while(i<str.length){let b,s=0,r=0;do{b=str.charCodeAt(i++)-63;r|=(b&31)<<s;s+=5}while(b>=32);lat+=(r&1)?~(r>>1):(r>>1);s=0;r=0;do{b=str.charCodeAt(i++)-63;r|=(b&31)<<s;s+=5}while(b>=32);lng+=(r&1)?~(r>>1):(r>>1);c.push([lat/f,lng/f])}return c}
+
+/* ================= ROUTE DATA =================
+   Pre-computed once (Dec 2026) on OpenStreetMap roads with Valhalla, with every seasonal road OPEN,
+   i.e. the road network as it is in September. Each road segment was then re-timed like Google Maps
+   would: posted speed limits (capped at 70 mph for the campers), US rural defaults where no limit is
+   mapped, ~50 km/h on graded gravel, slower on twisty mountain roads. Pure driving, no stops. */
+const ROUTES = {"days":[{"n":1,"km":65.0,"h":1.35,"gravel":0,"g":"ggpqJxelwXtS~i@hcHatF{q@}M`Er[|Ycb@zPlTo{CvxBga@{cBa_AbUyh@dz@si@al@gxBbhDyFvpBgg@niAgc@t|E}cB`@}gBj{B{aBtt@acAbaB{]ryBg`@wEqqA}dButAoFee@`eBaf@p@_cRsrHk}KbbLueA_P}hDd_AcYgdI"},{"n":2,"km":119.0,"h":2.43,"gravel":0,"g":"sfusJtt`xXbYfdI|hDe_A~dAnP`~KsbL~bRrrH`f@q@de@aeBttAnFpqA|dBzb@hEf[eyBpbA{_BvaBiu@phB_|B|cBa@rc@c~Ehj@uiAdC{kB~hAinCnFpUeqAfwBcFznBuf@dgAsg@ncF}_BiC}gBj{B{aBtt@acAbaB{]ryBkzBinB_rAwBi`@|cB_p@cE~F`cHcz@hhKa@nnBaoAnvCsIrcAcrAp^vwAqp@~Csq@zpAg_DWweBjy@o_KgF{kHuYyZk~PcoGk}KbbLueA_P}hDd_AcYgdI"},{"n":3,"km":245.5,"h":3.62,"gravel":10,"g":"sfusJtt`xXbYfdI}jJvoRyaVzoV}wVtcj@}tHjoB_zFfnNkwl@fm[ieeAtcfAai\\}hAgoNl`NmcFoyIelUxl~@w{a@|do@mkHssD}pX{ho@gyIzxC"},{"n":4,"km":250.5,"h":3.65,"gravel":0,"g":"ceo~J|~w`YwSioJeaEszJ{|ErnC{mOyN{jEkbJipE{sC_wHltIygHp~@mqIfcI{mCegBsiBpmAmiGzyKe_PjnMaqLben@}vMhxYayCfpWfYhw[qfApkN_uDliFeuDjnMy}@pnMszB~fG{nUfbGcnHbah@ctIxi]eOl_HeeExuVuWpiMwnHhka@plC``NqaBnjEizBpkZcsMb{SwlC|jUyb@vyZvbEjwS{gA`oj@slAp}Eec@mq@"},{"n":5,"km":33.5,"h":0.88,"gravel":25,"g":"gu~eKdz_rYdc@lq@jYkwArc@k}@|L_aALan@|wBkiBrSql@fo@qp@~_@yTvZfV~m@aEbVkIbImVfl@`MpTmZfMlI`Kao@va@~Hhg@yr@jb@OfTsAzXqg@xf@wAlRmSeHd^el@uHw]fi@sw@bBig@xr@wa@_IaK`o@gMmIqTlZgl@aMcIlVceAlOg\\kUukA~aAuV`p@ewA`eAcUx`@kGjAb@qv@yCx]t@baAeLhaAgh@tjAkNf_AyFhOec@mq@"},{"n":6,"km":110.3,"h":1.62,"gravel":72,"g":"gu~eKdz_rYdc@lq@llAo{E`hAcqj@_bE{pSr`@acEsd@_wE~DmjFjlDs`]jiGqfLvCi{LkpCcaNkpLmrO}jBI{lChhEqmHkFi{FvjAk~CizEedGw|EkuG}uCarM}n[c|EgzH{rBc|HmxCouCobCz`C"},{"n":7,"km":124.7,"h":1.73,"gravel":125,"g":"mbthK~irjYg~AdCsbAdmD}oAicBspFriC}~EbmU}fCiQ}uKhzHigFkmIsaCpmByeDqgDiwI|eAkgDywKizOsjCggGwtOu_Cv~@evDaaF_c@kfEodBgSkcA~rIlmAjhOaZtxJonAn~Ec`I_eFkaE|lHchPocOinD_iL{bEw^}zE|iFisAtyF"},{"n":8,"km":124.7,"h":1.73,"gravel":125,"g":"sn|mKbvakYhsAuyF|zE}iFzbEv^hnD~hLbhPncOjaE}lHb`I~dFnnAo~EhZ{}JamAapO`x@i|HztAiAntFduL|`Cc}@~eGbsOdhQrgDvzBp{J`vIufAxeDpgDxbC_mBncFdmIpxKuzH|fChQ|~EcmUrpFsiC|oAhcBrbAemDf~AeC"},{"n":9,"km":209.8,"h":2.95,"gravel":72,"g":"mbthK~irjYnbC{`ClxCnuC`cXhgo@h{T~oQnhPkdAjnCmiEpoCbShgKnxNhsCjhNwCh{L~hAk\\d`CgzEhzBqkZdaBaeE}kC{nMnc@whGthGyqY~X}oMdeEyuVdOm_HbtIyi]x_Go_\\pi@_wJ~hQmzCpbGmsJn_AqsMfvKoyXfAecg@`yCgpW|vMixY`qLcen@"},{"n":10,"km":286.4,"h":4.09,"gravel":0,"g":"k}xaKldfaYlpXqnZlsd@qxTtmKnvNvkVy~B`aFbhQloInIroXhgo@thHvtDn~a@afo@ppUsr~@b`Ep_JdnOu`NjoRnyCfyo@ade@vd^eob@byl@yn[fxFulN|tHkoB|wVucj@"},{"n":11,"km":250.8,"h":3.64,"gravel":2,"g":"g{vtJp{uyXr_VwlVtvCszGlfA{aGjgFu`C|sCg@t_LwcL~bRrrHflAsfBbkEvrBx~AazEhkEirD|cBa@bsAuuK~hAinCuiAxmCmrAdvKkfBvAcuGdjHgfAh_`@upAtzIyaCpnBei@pyFhp@lk[iI~~Qp_A`e^laGdnV`xCj{G~iCr{Oc[jjM}yEtyWkdBttSoNh~Idd@j}Qop@zwNwGh{h@olD`rPeyAluTt`Dxis@raE~rSlRxmHrz@pqAx{E_l@n{@o}@h]s{Hjo@iaCxvA{b@jtD_~HvfGsjHdcBydDz`@aiDhzDgtEl|@mlD"},{"n":12,"km":97.6,"h":1.33,"gravel":0,"g":"_~wpJnsmdYzqFu{OzwH}~Il`Ds_@v|AqJmxF`g@ksCnlCknDn|EkeHdzTocE~dFee@|qDmgBfdDyyFpyGktD~}HyvAzb@ko@haC_\\zuHav@f~@aXn{DmfBhiG~_BqgFn^g}Evt@ox@h]s{Hdm@c}B~xAag@jtD_~HvfGsjHdcBydDz`@aiDhzDgtEl|@mlD"},{"n":13,"km":115.4,"h":2.7,"gravel":12,"g":"_~wpJnsmdYm|@llDizDftE{`@`iDecBxdDwfGrjHktD~}HyvAzb@ko@haCi]r{Ho{@n}@wWfxEi~AjtF}UxsGarBz`FmSftCgxGp~NwZj{Bi}GbtEyiDvaIkmBf_UkvKjwd@ku@zkVyq@leD}HjuIhqB`wLb{@fw@dRjbDa{C`pEhNxwArs@v}B}bAqvEflC{uCdMgmAa`E_mSw^lpD"},{"n":14,"km":217.8,"h":3.18,"gravel":0,"g":"gjnsJvexkYvlCivj@p{Kyle@rkB}yTpkDagIh}GctE|rHsxRv`H{w`@saHqhAmRymHsaE_sSu`Dyis@dyAmuTnlDarPpc@{qvAh_Ikol@b[kjMoePegp@qfBoqmAt}FydUjlAsq`@~rJ_vGpm@{sFr{D{`E"}]};
+const LONG_DAY = 6.5; // hours of pure driving that make a day "long"
+const COL = ['#e8710a','#d93025','#c99700','#188038','#1a73e8','#9334e6','#00897b'];
+const dayCol = n => COL[(n-1)%COL.length];
+const fmtH = h => { let H=Math.floor(h), M=Math.round((h-H)*60); if (M===60){H++;M=0;} return M ? `${H} h ${M} min` : `${H} h`; };
+let SEASONAL = [];
+const seasonalOf = n => SEASONAL.filter(s => s.days.includes(n));
+// drive times everywhere on the page come from the routed numbers
+DATA.days.forEach((d,i) => { d.drive = '≈ ' + fmtH(ROUTES.days[i].h) + ' driving'; });
+
+/* ================= MAP ================= */
+const map = L.map('map',{zoomControl:false,worldCopyJump:false}).setView([62.6,-137.6],6);
+L.control.zoom({position:'bottomright'}).addTo(map);
+L.control.scale({imperial:false,position:'bottomright'}).addTo(map);
+const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
+const LAYERS = {
+  map:L.tileLayer(ESRI+'World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri, HERE, Garmin, © OpenStreetMap contributors'}),
+  ter:L.tileLayer(ESRI+'World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri, HERE, Garmin, USGS, © OpenStreetMap contributors'}),
+  sat:L.layerGroup([
+    L.tileLayer(ESRI+'World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery © Esri, Maxar, Earthstar Geographics'}),
+    L.tileLayer(ESRI+'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,opacity:.75}),
+    L.tileLayer(ESRI+'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19})
+  ])
+};
+LAYERS.map.addTo(map);
+document.querySelectorAll('#layerSeg button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#layerSeg button').forEach(x=>x.classList.toggle('on', x===b));
+  Object.values(LAYERS).forEach(l=>map.removeLayer(l));
+  LAYERS[b.dataset.l].addTo(map);
+});
+
+map.createPane('routes'); map.getPane('routes').style.zIndex = 420;
+map.createPane('season'); map.getPane('season').style.zIndex = 430;
+
+const routeState = DATA.days.map((d,i) => ({geom:decodePoly(ROUTES.days[i].g), km:ROUTES.days[i].km, h:ROUTES.days[i].h, gravel:ROUTES.days[i].gravel, snapped:true}));
+SEASONAL = DATA.closures.map(c => ({...c, days:[c.day], geom:sliceSeg(c)}));
+const routeLayers = DATA.days.map((d,i) => {
+  const g = routeState[i].geom;
+  const casing = L.polyline(g,{pane:'routes',color:'#fff',weight:9,opacity:1,lineJoin:'round',lineCap:'round'}).addTo(map);
+  const line = L.polyline(g,{pane:'routes',color:dayCol(d.n),weight:5,opacity:1,lineJoin:'round',lineCap:'round'}).addTo(map);
+  const hit = L.polyline(g,{pane:'routes',color:'#000',weight:20,opacity:0}).addTo(map);
+  hit.bindTooltip(`<b>Day ${d.n} · ${esc(d.title)}</b><br>${fmtH(routeState[i].h)} driving · ${fmt(routeState[i].km)} km<br><span style="color:#70757a">click for the day plan</span>`,{sticky:true,className:'gt',direction:'top'});
+  hit.on('click', () => selectDay(d.n, true));
+  hit.on('mouseover', () => { hovered = d.n; styleRoutes(); });
+  hit.on('mouseout', () => { hovered = null; styleRoutes(); });
+  return {casing,line,hit};
+});
+let selected = null, hovered = null;
+function styleRoutes(){
+  routeLayers.forEach((r,i) => {
+    const n = i+1, on = selected===n || hovered===n, dim = selected!==null && selected!==n && hovered!==n;
+    r.casing.setStyle({weight: on?12:9, opacity: dim?.45:1});
+    r.line.setStyle({weight: on?7.5:5, opacity: dim?.3:1});
+  });
+  const top = hovered || selected;
+  if (top) { const r = routeLayers[top-1]; r.casing.bringToFront(); r.line.bringToFront(); r.hit.bringToFront(); }
+}
+
+/* overnight markers */
+const startIcon = L.divIcon({className:'',html:'<div class="daymk start">🏁</div>',iconSize:[30,30],iconAnchor:[15,15]});
+L.marker([60.7094,-135.0672],{icon:startIcon,zIndexOffset:900}).addTo(map).bindTooltip('<b>Start & finish</b> · Whitehorse airport (Overland Yukon)',{className:'gt',direction:'top'}).on('click',()=>selectDay(1,true));
+DATA.days.forEach((d,i) => {
+  if (d.n===14) return;
+  const g = routeState[i].geom, end = g[g.length-1];
+  L.marker(end,{icon:L.divIcon({className:'',html:`<div class="daymk" style="border-color:${dayCol(d.n)}">${d.n}</div>`,iconSize:[22,22],iconAnchor:[11,11]}),zIndexOffset:800}).addTo(map)
+   .bindTooltip(`<b>Night ${d.n}</b> · ${esc(d.camp)}`,{className:'gt',direction:'top'}).on('click',()=>selectDay(d.n,true));
+});
+
+/* seasonal roads: open in September, closed in winter */
+const seasonLayer = L.layerGroup();
+SEASONAL.forEach(s => {
+  const tip = `<b>☀️ ${esc(s.name)}</b><br>${esc(s.season)}<br><span style="color:#188038">✓ open when we drive it: Day ${s.days.join(' & ')} (${s.days.map(dayDate).join(', ')})</span>`;
+  s.lines = [L.polyline(s.geom,{pane:'season',color:'#fff',weight:2.5,opacity:.95,dashArray:'6 7',lineCap:'butt',interactive:false}).addTo(seasonLayer),
+   L.polyline(s.geom,{pane:'season',color:'#000',weight:16,opacity:0}).bindTooltip(tip,{sticky:true,className:'gt'}).addTo(seasonLayer)];
+  const mid = s.geom[Math.floor(s.geom.length/2)];
+  s.badge = L.marker(mid,{pane:'season',icon:L.divIcon({className:'',html:'<div class="sunmk">☀️</div>',iconSize:[24,24],iconAnchor:[12,12]})}).bindTooltip(tip,{className:'gt',direction:'top'});
+});
+seasonLayer.addTo(map);
+const badgeLayer = L.layerGroup(SEASONAL.map(s=>s.badge));
+function refreshBadges(){ const show = seasonOn && map.getZoom() >= 8; if (show && !map.hasLayer(badgeLayer)) badgeLayer.addTo(map); if (!show && map.hasLayer(badgeLayer)) map.removeLayer(badgeLayer); }
+map.on('zoomend', refreshBadges);
+let seasonOn = true;
+$('#tglSeason').onclick = () => { seasonOn = !seasonOn; seasonOn ? seasonLayer.addTo(map) : map.removeLayer(seasonLayer); refreshBadges(); syncSeasonBtns(); };
+function syncSeasonBtns(){ $('#tglSeason').classList.toggle('on', seasonOn); const b = document.getElementById('sbtn'); if (b) { b.classList.toggle('on', seasonOn); b.textContent = seasonOn ? '☀️ Highlighted on the map' : '☀️ Highlight them on the map'; } }
+
+/* POI markers */
+const poiLayer = L.layerGroup().addTo(map);
+const poiMarkers = {};
+const catOn = Object.fromEntries(Object.keys(CAT).map(k=>[k,true]));
+let stopsOn = true;
+DATA.pois.forEach(p => {
+  const ic = L.divIcon({className:'',html:`<div class="pin cat-${p.cat}"><div class="pb"></div><div class="pe">${CAT[p.cat].e}</div></div>`,iconSize:[24,32],iconAnchor:[12,30]});
+  const m = L.marker(p.ll,{icon:ic,riseOnHover:true,zIndexOffset:500}).bindTooltip(`<b>${esc(p.name)}</b><br><span style="color:#70757a">Day ${p.day} · ${CAT[p.cat].n}</span>`,{className:'gt',direction:'top',offset:[0,-28]});
+  m.on('click', () => openPoi(p.id));
+  poiMarkers[p.id] = m;
+});
+function refreshPois(){
+  // overview zoom: only the selected day's stops; zoomed in: all stops
+  const z = map.getZoom();
+  DATA.pois.forEach(p => {
+    const m = poiMarkers[p.id];
+    const show = stopsOn && catOn[p.cat] && (z >= 8 || p.day === selected);
+    if (show && !poiLayer.hasLayer(m)) poiLayer.addLayer(m);
+    if (!show && poiLayer.hasLayer(m)) poiLayer.removeLayer(m);
+  });
+}
+map.on('zoomend', refreshPois);
+$('#tglStops').onclick = () => { stopsOn = !stopsOn; $('#tglStops').classList.toggle('on', stopsOn); refreshPois(); };
+
+function totals(){
+  const km = routeState.reduce((a,r)=>a+r.km,0), h = routeState.reduce((a,r)=>a+r.h,0);
+  const longest = routeState.reduce((b,r,i)=> r.h>routeState[b].h?i:b, 0);
+  return {km,h,longest:longest+1,snapped:true};
+}
+function updateTotals(){ const t = totals(); $('#statKm').textContent = '~'+fmt(Math.round(t.km/50)*50); }
+
+/* ================= PANEL ================= */
+let panelMode = 'overview';
+const panel = $('#panel');
+function setTab(t){ $('#tabRoute').classList.toggle('on', t==='route'); $('#tabStops').classList.toggle('on', t==='stops'); }
+const wideScreen = () => window.innerWidth > 860;
+const padTL = () => [wideScreen() && !$('#gm').classList.contains('collapsed') ? 420 : 30, 70];
+
+function renderOverview(){
+  panelMode = 'overview'; selected = null; setTab('route'); styleRoutes(); refreshPois();
+  const t = totals(), maxH = Math.max(...routeState.map(r=>r.h));
+  const scale = Math.max(9, Math.ceil(maxH));
+  const seasDays = [...new Set(SEASONAL.flatMap(s=>s.days))].sort((a,b)=>a-b);
+  panel.innerHTML = `
+    <div class="sum">
+      <div><b>${fmtH(t.h)}</b><small>pure driving</small></div>
+      <div><b>${fmt(t.km)}</b><small>km in total</small></div>
+      <div><b>${fmtH(t.h/14)}</b><small>per day on average</small></div>
+    </div>
+    <div class="season">🍂 <b>September 2027 route.</b> All roads are open in September. Gravel on the Dempster is maintained but rough, and calcium-chloride sections turn slick when wet: check 511 Yukon before driving north. Fuel: last pump at Klondike River Lodge (km 0) before the Dempster. Yukon time is UTC−7 all year.<button id="sbtn" style="display:none"></button></div>
+    <div class="sec-h">Driving per day <small>hours behind the wheel, no stops</small></div>
+    <div class="hchart">
+      ${[3,6].map(v=>`<div class="gl" style="bottom:${v/scale*90}px"><span>${v} h</span></div>`).join('')}
+      ${routeState.map((r,i)=>`<button class="hbar ${r.h>LONG_DAY?'long':''}" data-d="${i+1}" style="height:${Math.max(4,r.h/scale*90)}px;background:${dayCol(i+1)}" title="Day ${i+1}: ${fmtH(r.h)}, ${fmt(r.km)} km"></button>`).join('')}
+    </div>
+    <div class="hlab">${routeState.map((r,i)=>`<span>${i+1}</span>`).join('')}</div>
+    <div class="sec-h">Day by day <small>click a day to zoom in</small></div>
+    <ul class="steps">${DATA.days.map((d,i) => { const r = routeState[i], lg = r.h > LONG_DAY, ss = seasonalOf(d.n).length; return `
+      <li class="step" data-d="${d.n}">
+        <div class="dot" style="background:${dayCol(d.n)}">${d.n}</div>
+        <div><div class="t">${esc(d.title)}</div><div class="s">${dayDate(d.n)}${r.gravel>=10?`<span class="chipx gr">🛞 ${r.gravel} km gravel</span>`:''}${ss?'<span class="chipx sun">☀️ seasonal</span>':''}${lg?'<span class="chipx lg">long day</span>':''}</div></div>
+        <div class="meta ${lg?'long':''}">${fmtH(r.h)}<small>${fmt(r.km)} km</small></div>
+      </li>`; }).join('')}</ul>
+    <div class="foot"><b>How the times are calculated:</b> real roads from OpenStreetMap, routed with OSRM (car profile, timed much like Google Maps). Pure driving, no stops. The map loads full-detail lines in the background. Gravel kilometres are our own estimate per day (mostly the Dempster Highway). Plan 1–3 h extra a day for hikes, swims and photo stops.</div>`;
+  panel.querySelectorAll('.step,.hbar').forEach(s => s.onclick = () => selectDay(+s.dataset.d, true));
+  $('#sbtn').onclick = () => $('#tglSeason').click();
+  panel.scrollTop = 0;
+}
+function carousel(el, imgs){
+  if (!imgs.length) { el.innerHTML = '<div class="ph-empty">📷 no photos found</div>'; return; }
+  let i = 0;
+  el.innerHTML = `<div class="slides">${imgs.map(im=>`<img loading="lazy" src="${esc(im.src)}" alt="">`).join('')}</div>
+    ${imgs.length>1?'<button class="nav-b p">‹</button><button class="nav-b n">›</button>':''}
+    <span class="cnt">1 / ${imgs.length}</span><a class="cred" target="_blank" rel="noopener" href="${esc(imgs[0].page||'#')}">Wikimedia Commons ↗</a>`;
+  const sl = el.querySelector('.slides'), cnt = el.querySelector('.cnt'), cred = el.querySelector('.cred');
+  const go = k => { i = (k+imgs.length)%imgs.length; sl.style.transform = `translateX(${-i*100}%)`; cnt.textContent = `${i+1} / ${imgs.length}`; cred.href = imgs[i].page||'#'; };
+  const p = el.querySelector('.p'), n = el.querySelector('.n');
+  if (p) { p.onclick = e => {e.stopPropagation(); go(i-1)}; n.onclick = e => {e.stopPropagation(); go(i+1)}; }
+  let x0=null; el.ontouchstart = e => x0 = e.touches[0].clientX; el.ontouchend = e => { if (x0==null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx)>40) go(i+(dx<0?1:-1)); x0=null; };
+}
+function fitDay(n){
+  const b = L.latLngBounds(routeState[n-1].geom);
+  map.flyToBounds(b,{paddingTopLeft:padTL(),paddingBottomRight:[50,80],duration:.9,maxZoom:11});
+}
+function selectDay(n, fly){
+  const d = DATA.days[n-1], st = routeState[n-1], lg = st.h > LONG_DAY, ss = seasonalOf(n);
+  selected = n; panelMode = 'day'; setTab('route'); styleRoutes(); refreshPois();
+  if (fly) fitDay(n);
+  panel.innerHTML = `
+    <div style="position:relative"><button class="pc-back" id="pcBack" title="Back to the whole route">←</button><div class="pc-photo" id="pcPh"><div class="ph-empty">loading photos…</div></div></div>
+    <div class="pc-main"><h3><span style="color:${dayCol(n)}">●</span> Day ${d.n} · ${esc(d.title)}</h3><div class="sub">${dayDate(d.n)} · ${esc(d.sub)}</div></div>
+    <div class="pc-stats">
+      <div><b class="${lg?'long':''}">${fmtH(st.h)}</b><small>pure driving</small></div>
+      <div><b>${fmt(st.km)} km</b><small>${fmt(st.km/1.609344)} mi</small></div>
+      <div><b>${st.gravel} km</b><small>gravel / dirt</small></div>
+    </div>
+    ${lg?`<div class="pc-note lg"><b>Long driving day.</b> ${fmtH(st.h)} behind the wheel before any stops, so this is a full day. Start early or think about trimming a detour.</div>`:''}
+    ${ss.length?`<div class="pc-note sun">☀️ <b>Seasonal road${ss.length>1?'s':''} today:</b> ${ss.map(s=>`${esc(s.name)} <span style="opacity:.8">(${esc(s.season.charAt(0).toLowerCase()+s.season.slice(1))})</span>`).join('; ')}. All open on ${dayDate(n)} ✓. Google Maps will route around ${ss.length>1?'them':'it'} until ${ss.length>1?'they reopen':'it reopens'}.</div>`:''}
+    <div class="pc-actions">
+      <a class="pc-act primary" href="${gmapsDir(d.via)}" target="_blank" rel="noopener"><i>➦</i>Google Maps</a>
+      <button class="pc-act" id="pcPlan"><i>📅</i>Day plan</button>
+      <button class="pc-act" id="pcPrev" ${n===1?'disabled style="opacity:.35"':''}><i>‹</i>Day ${n-1||''}</button>
+      <button class="pc-act" id="pcNext" ${n===14?'disabled style="opacity:.35"':''}><i>›</i>Day ${n<14?n+1:''}</button>
+    </div>
+    <div class="pc-row"><span class="ri">🛣️</span><div>${esc(d.road)}</div></div>
+    <div class="pc-row"><span class="ri">⛺</span><div>${esc(d.camp)}</div></div>
+    <div class="pc-row"><span class="ri">💡</span><div>${esc(d.tip)}</div></div>
+    <div class="sec-t">Plan</div>
+    <div class="pc-plan">${d.plan.map(p=>`<div class="pp"><b>${esc(p[0])}</b><span>${esc(p[1])}</span></div>`).join('')}</div>
+    <div class="sec-t">Stops on this day</div>
+    <div class="pc-pois">${poisOf(n).map(p=>`<div class="pc-poi" data-p="${p.id}"><div class="im" data-im="${p.id}"></div><div class="n">${CAT[p.cat].e} ${esc(p.name)}</div></div>`).join('')}</div>`;
+  $('#pcBack').onclick = () => { renderOverview(); fitAll(); };
+  $('#pcPlan').onclick = () => openDayModal(n);
+  if (n>1) $('#pcPrev').onclick = () => selectDay(n-1,true);
+  if (n<14) $('#pcNext').onclick = () => selectDay(n+1,true);
+  panel.querySelectorAll('.pc-poi').forEach(el => el.onclick = () => openPoi(el.dataset.p));
+  panel.scrollTop = 0;
+  dayImgs(n).then(imgs => { if (selected===n && panelMode==='day') carousel($('#pcPh'), imgs); });
+  poisOf(n).forEach(p => poiImgs(p,1).then(im => { const el = panel.querySelector(`[data-im="${p.id}"]`); if (el && im[0]) el.style.backgroundImage = `url("${im[0].src}")`; }));
+}
+function openPoi(id){
+  const p = poiById(id); if (!p) return;
+  panelMode = 'poi'; selected = p.day; styleRoutes(); refreshPois();
+  map.flyTo(p.ll, Math.max(map.getZoom(), 10), {duration:.8});
+  if (wideScreen() && !$('#gm').classList.contains('collapsed')) setTimeout(()=>map.panBy([-190,0]), 850);
+  poiMarkers[id].openTooltip();
+  panel.innerHTML = `
+    <div style="position:relative"><button class="pc-back" id="pcBack" title="Back">←</button><div class="pc-photo" id="pcPh"><div class="ph-empty">loading photos…</div></div></div>
+    <div class="pc-main"><h3>${esc(p.name)}</h3><div class="sub">${CAT[p.cat].e} ${CAT[p.cat].n} · Day ${p.day}</div></div>
+    <div class="pc-actions">
+      <a class="pc-act primary" href="https://www.google.com/maps/search/?api=1&query=${p.ll[0]},${p.ll[1]}" target="_blank" rel="noopener"><i>📍</i>Google Maps</a>
+      <button class="pc-act" id="pcDay"><i>📅</i>Day ${p.day}</button>
+      <a class="pc-act" href="https://en.wikipedia.org/wiki/${encodeURIComponent(p.wiki)}" target="_blank" rel="noopener"><i>📖</i>Wikipedia</a>
+      ${p.link?`<a class="pc-act" href="${esc(p.link)}" target="_blank" rel="noopener"><i>🔗</i>Track info</a>`:''}
+    </div>
+    <div class="pc-row"><span class="ri">ℹ️</span><div>${esc(p.txt)}</div></div>
+    <div class="pc-row" id="pcExtract" style="color:#5f6368;font-size:13.5px"></div>`;
+  $('#pcBack').onclick = () => selectDay(p.day, true);
+  $('#pcDay').onclick = () => selectDay(p.day, true);
+  panel.scrollTop = 0;
+  poiImgs(p,8).then(imgs => { if (panelMode==='poi') { carousel($('#pcPh'), imgs); if (imgs.extract) $('#pcExtract').innerHTML = `<span class="ri">📖</span><div>${esc(imgs.extract)}</div>`; } });
+}
+function renderStops(){
+  panelMode='stops'; selected=null; setTab('stops'); styleRoutes();
+  if (!stopsOn) { stopsOn = true; $('#tglStops').classList.add('on'); }
+  refreshPois();
+  const allOn = Object.keys(catOn).every(k=>catOn[k]);
+  const list = DATA.pois.filter(p => catOn[p.cat]);
+  panel.innerHTML = `<div class="catbar">${Object.keys(CAT).map(c=>`<button class="chip ${!allOn&&catOn[c]?'on':''}" data-c="${c}">${CAT[c].e} ${CAT[c].n}</button>`).join('')}</div>
+   <ul class="steps">${list.map(p=>`<li class="step" data-p="${p.id}"><div class="dot" style="background:#fff;box-shadow:0 0 0 1px #dadce0;font-size:14px">${CAT[p.cat].e}</div><div><div class="t">${esc(p.name)}</div><div class="s">${esc(p.txt)}</div></div><div class="meta" style="color:${dayCol(p.day)}">Day ${p.day}</div></li>`).join('')}</ul>`;
+  panel.querySelectorAll('.step').forEach(s => s.onclick = () => openPoi(s.dataset.p));
+  panel.querySelectorAll('.chip').forEach(b => b.onclick = () => {
+    const c = b.dataset.c, on = Object.keys(catOn).filter(k=>catOn[k]);
+    if (on.length === Object.keys(catOn).length) Object.keys(catOn).forEach(k => catOn[k] = (k===c));
+    else if (catOn[c] && on.length===1) Object.keys(catOn).forEach(k => catOn[k]=true);
+    else catOn[c] = !catOn[c];
+    renderStops();
+  });
+  panel.scrollTop=0;
+  map.flyToBounds(L.latLngBounds(list.map(p=>p.ll)),{paddingTopLeft:padTL(),paddingBottomRight:[50,80],duration:.8});
+}
+$('#tabRoute').onclick = () => { renderOverview(); fitAll(); };
+$('#tabStops').onclick = renderStops;
+function fitAll(){ map.flyToBounds(L.latLngBounds(routeState.flatMap(r=>r.geom)),{paddingTopLeft:padTL(),paddingBottomRight:[50,80],duration:.8}); }
+$('#fold').onclick = () => {
+  const c = $('#gm').classList.toggle('collapsed');
+  $('#fold').textContent = c ? '▶' : '◀'; $('#fold').title = c ? 'Show panel' : 'Hide panel';
+  setTimeout(() => map.invalidateSize(), 320);
+};
+
+/* ---- drive the route (animation) ---- */
+const jeep = L.marker([60.7094,-135.0672],{icon:L.divIcon({className:'',html:'<div class="jeep">🚙</div>',iconSize:[30,30],iconAnchor:[15,20]}),zIndexOffset:2000,interactive:false});
+let anim = {on:false,t:0,last:0,speed:1,path:null};
+function buildPath(){
+  const pts=[], cum=[0], dayIdx=[]; let tot=0;
+  routeState.forEach((r,i) => r.geom.forEach((p,j) => {
+    if (pts.length) { const dd = hav(pts[pts.length-1],p); if (dd===0 && j===0) return; tot += dd; cum.push(tot); }
+    pts.push(p); dayIdx.push(i+1);
+  }));
+  return {pts,cum,dayIdx,tot};
+}
+function posAt(path, dist){
+  let lo=0, hi=path.cum.length-1;
+  while (lo<hi-1){ const m=(lo+hi)>>1; if (path.cum[m] <= dist) lo=m; else hi=m; }
+  const a=path.pts[lo], b=path.pts[hi]||a, seg=(path.cum[hi]-path.cum[lo])||1, f=Math.min(1,Math.max(0,(dist-path.cum[lo])/seg));
+  return {ll:[a[0]+(b[0]-a[0])*f, a[1]+(b[1]-a[1])*f], day:path.dayIdx[lo]};
+}
+const BASE_SEC = 90; // whole trip in 90 s at 1x
+let lastDayShown = 0, followCnt = 0;
+function frame(ts){
+  if (!anim.on) return;
+  const dt = anim.last ? (ts-anim.last)/1000 : 0; anim.last = ts;
+  anim.t += dt/BASE_SEC*anim.speed;
+  if (anim.t >= 1) { anim.t = 1; stopAnim(true); }
+  const p = posAt(anim.path, anim.t*anim.path.tot);
+  jeep.setLatLng(p.ll);
+  if (++followCnt % 3 === 0) map.panTo(p.ll,{animate:false});
+  $('#plBar').style.width = (anim.t*100)+'%';
+  const d = DATA.days[p.day-1];
+  $('#plInfo').textContent = `Day ${d.n} · ${d.title}`;
+  if (p.day !== lastDayShown) { lastDayShown = p.day; selectDay(p.day,false); }
+  if (anim.on) requestAnimationFrame(frame);
+}
+function startAnim(){
+  if (anim.t >= 1 || !anim.path) { anim.t = 0; lastDayShown = 0; }
+  anim.path = buildPath(); anim.on = true; anim.last = 0; jeep.addTo(map);
+  $('#playBtn').textContent = '❚❚';
+  if (map.getZoom() < 7) map.setZoom(7);
+  requestAnimationFrame(frame);
+}
+function stopAnim(done){ anim.on = false; $('#playBtn').textContent = done ? '↺' : '▶'; if (done) $('#plInfo').textContent = 'Back in Whitehorse! 🎉'; }
+$('#playBtn').onclick = () => anim.on ? stopAnim(false) : startAnim();
+$('#speedBtn').onclick = () => { anim.speed = anim.speed===1?2:anim.speed===2?4:anim.speed===4?0.5:1; $('#speedBtn').textContent = anim.speed+'×'; };
+
+/* ================= DAY PLANNER ================= */
+function renderDays(){
+  $('#dayGrid').innerHTML = DATA.days.map(d => `
+    <article class="dc" data-d="${d.n}">
+      <div class="top" data-top="${d.n}"><span class="num">DAY ${d.n}</span><span class="date">${dayDate(d.n)}</span></div>
+      <div class="bd"><h3>${esc(d.title)}</h3><div class="sub">${esc(d.sub)}</div>
+      <div class="tags"><span class="tag">🕒 ${esc(d.drive)}</span><span class="tag ${/gravel|forest/i.test(d.road)?'':'g'}">${/gravel|forest/i.test(d.road)?'🛞':'🛣️'} ${esc(d.road)}</span></div></div>
+    </article>`).join('');
+  document.querySelectorAll('.dc').forEach(c => c.onclick = () => openDayModal(+c.dataset.d));
+  // lazy photos for the cards
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); loadTop(e.target); } }),{rootMargin:'200px'}) : null;
+  document.querySelectorAll('[data-top]').forEach(el => io ? io.observe(el) : loadTop(el));
+}
+function loadTop(el){ const n=+el.dataset.top; dayImgs(n,1).then(im => { if (im[0]) el.style.backgroundImage = `linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.25)),url("${im[0].src}")`; }); }
+function openDayModal(n){
+  const d = DATA.days[n-1], st = routeState[n-1];
+  $('#mbox').innerHTML = `
+    <button class="mclose" id="mclose">✕</button>
+    <div class="gal" id="mgal">${'<div></div>'.repeat(5)}</div>
+    <div class="mbody">
+      <div class="eyebrow">Day ${d.n} · ${dayDate(d.n)}</div>
+      <h3>${esc(d.title)}</h3>
+      <div style="color:var(--ink2)">${esc(d.sub)}</div>
+      <div class="mmeta"><span class="tag">🕒 ${esc(d.drive)}</span><span class="tag">🛣️ ${esc(d.road)}</span>${st.km?`<span class="tag g">📏 ${fmt(st.km)} km routed</span>`:''}</div>
+      <div class="tl">${d.plan.map(p=>`<div class="it"><b>${esc(p[0])}</b>${esc(p[1])}</div>`).join('')}</div>
+      <div class="mrow"><div class="box"><b>⛺ Sleep</b>${esc(d.camp)}</div><div class="box"><b>💡 Tip</b>${esc(d.tip)}</div></div>
+      <div class="box" style="margin-bottom:16px"><b>📍 Stops</b>${poisOf(n).map(p=>`${CAT[p.cat].e} ${esc(p.name)}`).join(' · ')}</div>
+      <div class="btns">
+        <button class="btn blue" id="mMap">🗺️ Show on the map</button>
+        <a class="btn ghost" href="${gmapsDir(d.via)}" target="_blank" rel="noopener">Open in Google Maps ↗</a>
+      </div>
+      <div class="mnav">
+        <button class="btn ghost" id="mPrev" ${n===1?'style="visibility:hidden"':''}>‹ Day ${n-1}</button>
+        <button class="btn ghost" id="mNext" ${n===14?'style="visibility:hidden"':''}>Day ${n+1} ›</button>
+      </div>
+    </div>`;
+  $('#modal').classList.add('on'); document.body.style.overflow='hidden';
+  $('#mclose').onclick = closeModal;
+  $('#mMap').onclick = () => { closeModal(); document.getElementById('maps').scrollIntoView({behavior:'smooth'}); setTimeout(()=>selectDay(n,true),400); };
+  if (n>1) $('#mPrev').onclick = () => openDayModal(n-1);
+  if (n<14) $('#mNext').onclick = () => openDayModal(n+1);
+  dayImgs(n,5).then(imgs => { const cells = document.querySelectorAll('#mgal div'); imgs.forEach((im,i) => { if (cells[i]) { cells[i].style.backgroundImage = `url("${im.src}")`; cells[i].innerHTML = `<a href="${esc(im.page||'#')}" target="_blank" rel="noopener" title="Photo on Wikimedia Commons"></a>`; } }); });
+}
+function closeModal(){ $('#modal').classList.remove('on'); document.body.style.overflow=''; }
+$('#modal').onclick = e => { if (e.target.id==='modal') closeModal(); };
+document.addEventListener('keydown', e => { if (e.key==='Escape') closeModal(); });
+
+/* ================= TRACKS ================= */
+$('#trackGrid').innerHTML = TRACKS.map(t => { const p = poiById(t.id); return `
+  <article class="tc"><div class="im" data-tim="${t.id}">🛞</div><div class="bd">
+    <div class="lvl"><span>L${t.lvl[0]}${t.lvl[1]!==t.lvl[0]?'–L'+t.lvl[1]:''}</span><span class="seg">${[1,2,3,4,5,6].map(k=>`<i class="${k<=t.lvl[1]?'f':''}"></i>`).join('')}</span><span style="margin-left:auto;color:var(--ink2);font-weight:600">Day ${p.day}</span></div>
+    <h3>${esc(p.name)}</h3>
+    <ul>${t.pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+    <div class="btns" style="margin-top:12px"><button class="btn ghost" data-tmap="${t.id}">🗺️ On map</button>${p.link?`<a class="btn ghost" href="${esc(p.link)}" target="_blank" rel="noopener">Info ↗</a>`:''}</div>
+  </div></article>`; }).join('');
+document.querySelectorAll('[data-tmap]').forEach(b => b.onclick = () => { document.getElementById('maps').scrollIntoView({behavior:'smooth'}); setTimeout(()=>openPoi(b.dataset.tmap),400); });
+TRACKS.forEach(t => poiImgs(poiById(t.id),1).then(im => { const el = document.querySelector(`[data-tim="${t.id}"]`); if (el && im[0]) { el.style.backgroundImage = `url("${im[0].src}")`; el.textContent=''; } }));
+
+/* ================= CARS ================= */
+function carCarousel(el, imgs){
+  let i=0;
+  el.insertAdjacentHTML('beforeend', `<div class="slides">${imgs.map(s=>`<img loading="lazy" src="${s}" alt="">`).join('')}</div><button class="nav-b p">‹</button><button class="nav-b n">›</button><div class="dots">${imgs.map((_,k)=>`<i data-k="${k}" class="${k?'':'on'}"></i>`).join('')}</div>`);
+  const sl=el.querySelector('.slides'), dots=el.querySelectorAll('.dots i');
+  const go=k=>{ i=(k+imgs.length)%imgs.length; sl.style.transform=`translateX(${-i*100}%)`; dots.forEach((d,j)=>d.classList.toggle('on',j===i)); };
+  el.querySelector('.p').onclick=()=>go(i-1); el.querySelector('.n').onclick=()=>go(i+1); dots.forEach(d=>d.onclick=()=>go(+d.dataset.k));
+  let x0=null; el.ontouchstart=e=>x0=e.touches[0].clientX; el.ontouchend=e=>{ if(x0==null)return; const dx=e.changedTouches[0].clientX-x0; if(Math.abs(dx)>40) go(i+(dx<0?1:-1)); x0=null; };
+}
+$('#cars').innerHTML = CARS.map((c,k) => `
+  <article class="car"><div class="carousel" id="car${k}"><span class="badge" style="z-index:2">${c.badge}</span></div>
+  <div class="bd"><h3>${esc(c.name)}</h3><div style="color:var(--ink2);font-size:14px">${esc(c.year)}</div>
+  <div class="price">${c.price}</div>
+  <div class="spec">${c.spec.map(x=>`<div><b>${x[0]}</b>${esc(x[1])}</div>`).join('')}</div>
+  <p class="d">${esc(c.desc)}</p>
+  <div class="btns"><a class="btn" href="${c.url}" target="_blank" rel="noopener">${c.btn}</a>${c.url2?`<a class="btn ghost" href="${c.url2}" target="_blank" rel="noopener">${c.btn2}</a>`:''}</div></div></article>`).join('');
+CARS.forEach((c,k) => carCarousel(document.getElementById('car'+k), c.imgs));
+$('#altCar').innerHTML = `<img src="${ALT.img||'data:,'}" alt="4x4 pickup"><div class="bd"><h3 style="margin:0 0 6px;font-size:17px">${ALT.name}</h3><p style="margin:0 0 10px;font-size:14px;color:var(--ink2)">${ALT.txt}</p><a class="btn ghost" href="${ALT.url}" target="_blank" rel="noopener">Listing ↗</a></div>`;
+function updMile(){ const km=+$('#kmRange').value, ex=Math.max(0,km-2600); $('#mKm').textContent = `${fmt(km)} km`; $('#mEx').textContent = ex>0 ? `${fmt(ex)} km` : 'none'; $('#mFee').textContent = `CAD ${fmt(ex*0.40)} per Jeep`; }
+$('#kmRange').oninput = updMile; updMile();
+
+/* ================= CHECKLIST ================= */
+let ck = store.get('ykl27-check',{});
+function renderCheck(){
+  $('#ckGroups').innerHTML = CHECK.map(g => `<div class="ckg"><h3>${g.g}</h3>${g.items.map(it => `
+    <label class="ck ${ck[it.id]?'done':''}" data-id="${it.id}"><input type="checkbox" ${ck[it.id]?'checked':''}>
+    <div class="tx"><b>${it.red?'🚩 ':''}${esc(it.t)}</b><span class="when">${esc(it.w)}</span><small>${esc(it.d)}${it.l?` <a href="${it.l}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Link ↗</a>`:''}</small>
+    ${it.q?`<details onclick="event.stopPropagation()"><summary>Questions for the host (${it.q.length})</summary><ol>${it.q.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details>`:''}</div></label>`).join('')}</div>`).join('');
+  document.querySelectorAll('.ck input').forEach(inp => inp.onchange = () => { const id = inp.closest('.ck').dataset.id; ck[id] = inp.checked; store.set('ykl27-check',ck); inp.closest('.ck').classList.toggle('done',inp.checked); updRing(); });
+  updRing();
+}
+function updRing(){
+  const all = CHECK.flatMap(g=>g.items), done = all.filter(i=>ck[i.id]).length, pc = Math.round(done/all.length*100);
+  $('#ringC').style.strokeDashoffset = 226.2*(1-done/all.length); $('#ringT').textContent = pc+'%';
+  $('#ckSum').textContent = `${done} of ${all.length} done`;
+}
+$('#copyBtn').onclick = async () => {
+  const txt = '🐻 Yukon Wild Loop 2027 – checklist\n' + CHECK.map(g => '\n'+g.g+'\n'+g.items.map(i => (ck[i.id]?'✅ ':'⬜ ')+i.t).join('\n')).join('\n');
+  try { await navigator.clipboard.writeText(txt); $('#copyBtn').textContent='✓ Copied'; }
+  catch(e){ const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy'); $('#copyBtn').textContent='✓ Copied';}catch(_){} ta.remove(); }
+  setTimeout(()=>$('#copyBtn').textContent='📋 Copy status',1800);
+};
+$('#resetBtn').onclick = () => { ck={}; store.set('ykl27-check',ck); renderCheck(); };
+
+/* ================= BUDGET ================= */
+const BIN = [
+ ['people','People',4,1],['flight','Flight ZRH⇄Whitehorse per person ($)',1400,10],['jeeps','Number of Jeeps (1 or 2)',2,1],['rate','Jeep per day (CAD)',350,5],['fx','Exchange rate (USD per CAD)',0.73,0.01],
+ ['km','Kilometres per Jeep incl. exploring',2500,50],['l100','Fuel use (L/100 km)',13,0.5],['fuel','Fuel price (CAD/L, Yukon)',1.9,0.05],
+ ['camp','Campground fees per Jeep, whole trip (CAD)',200,10],['food','Food & drinks per person per day ($)',45,1],['canoe','Canoe day per person ($)',60,5],['flightsee','Flightseeing per person ($)',250,10],['fun','Fishing licence, hot springs, Dawson & extras pp ($)',90,5]
+];
+let B = store.get('ykl27-budget',{});
+$('#bin').innerHTML = BIN.map(b=>`<label>${b[1]}<input type="number" step="${b[3]}" data-k="${b[0]}" value="${B[b[0]]??b[2]}"></label>`).join('') + `<p style="font-size:12.5px;color:var(--ink2);margin:12px 0 0">Fixed: 13 rental days + 5% GST, CAD 300 Dempster fee per Jeep, −18 °C sleeping bags at CAD 7.50/day pp, CAD 0.40/km over 2,600 km per Jeep, one hotel night in Whitehorse at ~$130/room, eTA CAD 7 pp, Kluane park entry ≈ $40 total.</p>`;
+function calcBudget(){
+  const v = k => { const el = document.querySelector(`[data-k="${k}"]`); const x = parseFloat(el.value); return isNaN(x)?0:x; };
+  BIN.forEach(b=>B[b[0]]=v(b[0])); store.set('ykl27-budget',B);
+  const P = Math.max(1,v('people')), mi = v('km')/1.609344;
+  const items = [
+    ['✈️ Flights', v('flight')*P, '#1a73e8'],
+    ['🚙 Jeeps (+GST)', v('jeeps')*v('rate')*13*1.05*v('fx'), '#2b5d7d'],
+    ['🛞 Dempster fee', v('jeeps')*300*v('fx'), '#8d4b1f'],
+    ['🛏️ Sleeping bags', 7.5*13*P*v('fx'), '#7e57c2'],
+    ['📏 Excess km', v('jeeps')*Math.max(0,v('km')-2600)*0.40*v('fx'), '#3fbf8f'],
+    ['⛽ Fuel', v('jeeps')*v('km')/100*v('l100')*v('fuel')*v('fx'), '#f9ab00'],
+    ['⛺ Campgrounds', v('jeeps')*v('camp')*v('fx'), '#8d6e63'],
+    ['🏨 Hotel Whitehorse', 130*Math.ceil(P/2), '#9aa0a6'],
+    ['🏞️ Kluane entry', 40, '#34a853'],
+    ['🛂 eTA', 7*P*v('fx'), '#9334e6'],
+    ['🍔 Food', v('food')*14*P, '#d93025'],
+    ['🛶 Canoe day', v('canoe')*P, '#1e88e5'],
+    ['🛩️ Flightseeing', v('flightsee')*P, '#5f6368'],
+    ['🎣 Extras', v('fun')*P, '#12a4af']
+  ];
+  const tot = items.reduce((a,i)=>a+i[1],0);
+  $('#bPP').textContent = '$'+fmt(tot/P); $('#bTot').textContent = `$${fmt(tot)} total for ${P} people`;
+  $('#bBar').innerHTML = items.map(i=>`<i style="flex:${i[1]};background:${i[2]}" title="${i[0]}"></i>`).join('');
+  $('#bTable').innerHTML = items.map(i=>`<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${i[2]};margin-right:8px"></span>${i[0]}</td><td>$${fmt(i[1]/P)} pp</td></tr>`).join('');
+}
+document.querySelectorAll('#bin input').forEach(i=>i.oninput=calcBudget); calcBudget();
+
+/* ================= HERO ================= */
+function tick(){
+  const ms = START - new Date();
+  if (ms <= 0) { $('#countdown').innerHTML = '🚙 We are on the road!'; return; }
+  const d = Math.floor(ms/864e5), h = Math.floor(ms/36e5)%24, m = Math.floor(ms/6e4)%60;
+  $('#countdown').innerHTML = `⏳ Departure in <b>${d}</b> days <b>${h}</b> h <b>${m}</b> min (Day 1: ${START.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})})`;
+}
+tick(); setInterval(tick, 30000);
+wikiImgs('Tombstone_Territorial_Park',1).then(im => { if (im[0]) { const img = new Image(); img.onload = () => { $('#heroPhoto').style.backgroundImage = `url("${im[0].src}")`; $('#heroPhoto').classList.add('on'); }; img.src = im[0].src; } });
+
+
+/* ================= HIGHLIGHTS · WATER / HIKES / CAMPING ================= */
+function renderWild(){
+  $('#rodeoBox').innerHTML = RODEO.map((r,k)=>`
+    <article class="rc"><div class="im" data-rim="${k}"></div><div class="bd">
+      <span class="tag g">${esc(r.tag)}</span>
+      <h3>${esc(r.name)}</h3><div class="when">📅 ${esc(r.when)}</div>
+      <ul>${r.pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+      ${r.link?`<a class="btn ghost" href="${r.link}" target="_blank" rel="noopener">More ↗</a>`:''}</div></article>`).join('');
+  RODEO.forEach((r,k)=>wikiImgs(r.wiki,1).then(im=>{const el=document.querySelector(`[data-rim="${k}"]`); if(el&&im[0]) el.style.backgroundImage=`url("${im[0].src}")`;}));
+
+  $('#waterGrid').innerHTML = WATER.map(w=>{ const p=poiById(w.id); return `
+    <article class="tc"><div class="im" data-wim="${w.id}">🌊</div><div class="bd">
+      <div class="lvl"><span>${esc(w.kind)}</span><span style="margin-left:auto;color:var(--ink2);font-weight:600">${esc(w.day)}</span></div>
+      <h3>${esc(p.name)}</h3><ul>${w.pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+      <div class="btns" style="margin-top:12px"><button class="btn ghost" data-tmap="${w.id}">🗺️ On map</button>${p.link?`<a class="btn ghost" href="${esc(p.link)}" target="_blank" rel="noopener">Info ↗</a>`:''}</div>
+    </div></article>`;}).join('');
+  WATER.forEach(w=>poiImgs(poiById(w.id),1).then(im=>{const el=document.querySelector(`[data-wim="${w.id}"]`); if(el&&im[0]){el.style.backgroundImage=`url("${im[0].src}")`; el.textContent='';}}));
+
+  $('#hikeGrid').innerHTML = HIKES.map(h=>`<button class="hk" data-tmap="${h[0]}"><span class="hd">${esc(h[2])}</span><b>${esc(h[1])}</b><small>${esc(h[3])} · ${esc(h[4])}</small></button>`).join('');
+
+  $('#campRules').innerHTML = CAMP_RULES.map(x=>`<li>${x}</li>`).join('');
+  $('#nightTable').innerHTML = '<tr><th>Night</th><th>Where</th><th>Type</th><th>Cost</th></tr>' + DATA.days.slice(0,13).map(d=>{
+    const t = CTYPE[d.ctype]; return `<tr><td><b>${d.n}</b><small>${dayDate(d.n)}</small></td><td>${esc(d.camp)}</td><td><span class="ty ${d.ctype}">${t[0]}</span></td><td>${t[1]}</td></tr>`; }).join('');
+  document.querySelectorAll('#wild [data-tmap]').forEach(b => b.onclick = () => { document.getElementById('maps').scrollIntoView({behavior:'smooth'}); setTimeout(()=>openPoi(b.dataset.tmap),400); });
+}
+
+/* ================= OTHER RENTERS ================= */
+$('#others').innerHTML = OTHERS.map(o=>`<a class="oc" href="${o.u}" target="_blank" rel="noopener"><b>${esc(o.n)}</b><small>${esc(o.w)}</small><span>${esc(o.p)}</span><em>${esc(o.r)}</em></a>`).join('');
+if (ALT.wiki) wikiImgs(ALT.wiki,1).then(im=>{ const el=document.querySelector('#altCar img'); if(el&&im[0]) el.src=im[0].src; });
+
+/* ================= COMPARISON (4 loops) ================= */
+const NW = {km:2148,h:41.1,longest:'4.0 h',gravel:'≈ 260 km + UTV day',start:'Escanaba, Michigan',base:'3',wild:'11 of 13',parks:'0 (3 national forests, Pictured Rocks)',action:'Rodeo, gun range, UTV day',water:'Lake Superior beaches, cliff jump',wildlife:'Moose, black bears, loons',rental:'1 Jeep, $250/day',flight:'1–2 stops to Escanaba',aurora:'Rare'};
+const CASC = {km:2532,h:47.95,longest:'6.1 h',gravel:'≈ 185 km',start:'SeaTac (Seattle)',base:'2',wild:'8 of 13',parks:'2 + Mount St. Helens',action:'Ellensburg Rodeo',water:'Yakima float, swimming holes',wildlife:'Elk, black bears',rental:'2 rigs, $269/night each',flight:'Edelweiss nonstop to Seattle (summer)',aurora:'No'};
+const USA = {km:4576,h:61.0,longest:'8.5 h',gravel:'317 km',start:'Denver (Morrison)',base:'0',wild:'about 5 of 13',parks:'5 incl. Yellowstone',action:'—',water:'—',wildlife:'Bison, elk, grizzlies',rental:'2 Gladiators, $119–135/night',flight:'Denver, nonstop unclear in Sept',aurora:'No'};
+function renderCompare(){
+  const t = totals(), days = routeState.length, mx = Math.max(...routeState.map(r=>r.h));
+  const g = routeState.reduce((a,r)=>a+r.gravel,0);
+  const row = (k,a,b,c,d,win) => `<tr><td>${k}</td>${[a,b,c,d].map((x,i)=>`<td class="${win===i?'w':''}">${x}</td>`).join('')}</tr>`;
+  $('#cmpTable').innerHTML = `<tr><th></th><th>🐻 Yukon (this page)</th><th>🌲 Northwoods</th><th>🏔️ Cascadia</th><th>🤠 Wild West</th></tr>` +
+    row('Start & finish','Whitehorse airport',NW.start,CASC.start,USA.start) +
+    row('Total distance',`${fmt(t.km)} km`,`${fmt(NW.km)} km`,`${fmt(CASC.km)} km`,`${fmt(USA.km)} km`,1) +
+    row('Pure driving',fmtH(t.h),fmtH(NW.h),fmtH(CASC.h),fmtH(USA.h),0) +
+    row('Average per day',fmtH(t.h/days),fmtH(NW.h/14),fmtH(CASC.h/14),fmtH(USA.h/14),0) +
+    row('Longest day',fmtH(mx)+' (day 10)',NW.longest,CASC.longest,USA.longest,1) +
+    row('Gravel','≈ '+fmt(g)+' km, mostly the Dempster',NW.gravel,CASC.gravel,USA.gravel,0) +
+    row('Two nights in one place','3 bases (Laberge, Dawson, Kathleen Lake) + Tombstone twice',NW.base,CASC.base,USA.base,0) +
+    row('Free wild nights','4 of 13 (rest: $18 lakeside government camps)',NW.wild,CASC.wild,USA.wild,1) +
+    row('Parks','Kluane NP (largest non-polar icefields) + Tombstone',NW.parks,CASC.parks,USA.parks,3) +
+    row('Wildlife','Grizzlies, Dall sheep, caribou, moose, wolves, eagles',NW.wildlife,CASC.wildlife,USA.wildlife,0) +
+    row('Northern lights','Good chance every clear night',NW.aurora,CASC.aurora,USA.aurora,0) +
+    row('Action days','Canoe day, flightseeing, gold panning, fishing',NW.action,CASC.action,USA.action) +
+    row('Water','Yukon River canoe, hot springs, glacier lakes',NW.water,CASC.water,USA.water,0) +
+    row('Rental','1–2 Overland Yukon Jeeps, CAD 350/day each',NW.rental,CASC.rental,USA.rental,1) +
+    row('Flights','Condor via Frankfurt + Vancouver on one ticket, or Vancouver + Air North',NW.flight,CASC.flight,USA.flight,2) +
+    row('Weather in early Sept','Days 10–15 °C, nights around 0 °C','Mild, 20 °C days','Warm and dry','Hot days, cool nights');
+}
+
+/* ================= SEASONAL ROAD SLICES (none on this loop) ================= */
+function nearestIdx(g,p){ let bi=0,bd=1e18; const c=Math.cos(p[0]*Math.PI/180); for(let i=0;i<g.length;i++){ const d=(g[i][0]-p[0])**2+((g[i][1]-p[1])*c)**2; if(d<bd){bd=d;bi=i;} } return bi; }
+function sliceSeg(c){ const g=routeState[c.day-1].geom; let i=nearestIdx(g,c.a), j=nearestIdx(g,c.b); if(i>j)[i,j]=[j,i]; return g.slice(i,j+1); }
+
+/* ================= FULL-DETAIL ROUTES (live from OSRM, cached) ================= */
+async function upgradeRoutes(){
+  const KEY='ykl27-full-v1'; const cache = store.get(KEY,{});
+  for (let i=0;i<DATA.days.length;i++){
+    const d = DATA.days[i]; let enc = cache[i];
+    if (!enc){
+      try{
+        const url='https://router.project-osrm.org/route/v1/driving/'+d.via.map(v=>v[1]+','+v[0]).join(';')+'?overview=full&geometries=polyline';
+        const j = await fetch(url).then(r=>r.json());
+        if (j.code==='Ok' && j.routes && j.routes[0]) { enc=j.routes[0].geometry; cache[i]=enc; store.set(KEY,cache); }
+        await new Promise(r=>setTimeout(r,350));
+      }catch(e){ return; }
+    }
+    if (!enc) continue;
+    const g = decodePoly(enc); if (g.length<2) continue;
+    routeState[i].geom = g;
+    const L = routeLayers[i]; L.casing.setLatLngs(g); L.line.setLatLngs(g); L.hit.setLatLngs(g);
+  }
+  SEASONAL.forEach(s=>{ s.geom = sliceSeg(s); s.lines.forEach(l=>l.setLatLngs(s.geom)); s.badge.setLatLng(s.geom[Math.floor(s.geom.length/2)]); });
+  styleRoutes();
+}
+
+/* ================= GO ================= */
+renderOverview(); renderDays(); renderCheck(); styleRoutes();
+map.fitBounds(L.latLngBounds(routeState.flatMap(r=>r.geom)),{paddingTopLeft:padTL(),paddingBottomRight:[50,80]});
+refreshPois(); updateTotals(); renderWild(); renderCompare();
+setTimeout(upgradeRoutes, 1200);
+</script>
+</body>
+</html>
