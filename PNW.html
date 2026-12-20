@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cascadia Wild Loop 2027 · Seattle → Olympics → Rainier → St. Helens → Mt Hood</title>
+<meta name="description" content="14-day wild-camping road trip in Washington and Oregon: Olympic rain forest, Ellensburg Rodeo, Yakima Canyon float, Mount Rainier, Mount St. Helens, Columbia Gorge, Mount Hood.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Inter:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{
+  --ink:#18211c; --ink2:#55605a; --paper:#f6f8f3; --sand:#e8efe4; --rust:#2e6e4e; --rust2:#6aa36f;
+  --sky:#1a73e8; --pine:#2f6b3f; --line:#d9e3d4; --card:#ffffff; --shadow:0 1px 2px rgba(20,45,30,.08),0 8px 24px rgba(20,45,30,.08);
+  --r:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--paper);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--rust)}
+img{max-width:100%}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+/* NAV */
+.nav{position:sticky;top:0;z-index:2000;background:rgba(246,248,243,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:18px;height:58px}
+.brand{font-family:Rye,serif;font-size:20px;color:var(--rust);text-decoration:none;white-space:nowrap}
+.nav ul{display:flex;gap:4px;list-style:none;margin:0 0 0 auto;padding:0;overflow-x:auto;scrollbar-width:none}
+.nav ul::-webkit-scrollbar{display:none}
+.nav a.l{display:block;padding:7px 12px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
+.nav a.l:hover{background:var(--sand)}
+
+/* HERO */
+.hero{position:relative;min-height:560px;overflow:hidden;color:#fff;display:flex;align-items:flex-end;background:#0f241d}
+.hero svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.hero .photo{position:absolute;inset:0;background-size:cover;background-position:center 40%;opacity:0;transition:opacity 1.6s ease}
+.hero .photo.on{opacity:1}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,18,12,.15) 0%,rgba(5,18,12,.25) 45%,rgba(5,18,12,.82) 100%)}
+.hero .inner{position:relative;padding:120px 20px 46px;width:100%}
+.kicker{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);padding:6px 12px;border-radius:999px;font-weight:600;font-size:13px;letter-spacing:.02em}
+.hero h1{font-family:Rye,serif;font-weight:400;font-size:clamp(40px,7vw,86px);line-height:1;margin:16px 0 10px;text-shadow:0 3px 18px rgba(0,0,0,.35)}
+.hero p.lead{font-size:clamp(16px,2vw,20px);max-width:720px;margin:0 0 26px;opacity:.95}
+.route-line{font-weight:600;letter-spacing:.01em;opacity:.95;margin:0 0 26px;font-size:15px}
+.route-line span{opacity:.6;margin:0 6px}
+.stats{display:flex;flex-wrap:wrap;gap:12px}
+.stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px);border-radius:14px;padding:12px 16px;min-width:120px}
+.stat b{display:block;font-size:26px;line-height:1.1}
+.stat small{opacity:.8;font-size:12.5px;font-weight:500}
+.count{margin-top:22px;font-size:14px;opacity:.9}
+.count b{font-variant-numeric:tabular-nums}
+
+section{padding:70px 0;scroll-margin-top:58px}
+#maps{scroll-margin-top:58px}
+.sh{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:26px;flex-wrap:wrap}
+.sh h2{font-family:Rye,serif;font-weight:400;font-size:clamp(28px,4vw,40px);margin:0;line-height:1.1;color:var(--ink)}
+.sh p{margin:6px 0 0;color:var(--ink2);max-width:640px}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--rust)}
+
+/* ========== ROUTE MAP ========== */
+#maps{padding:0;background:#e8eaed}
+.gm{position:relative;height:min(88vh,860px);min-height:600px;font-family:Roboto,Arial,sans-serif;color:#202124;overflow:hidden}
+#map{position:absolute;inset:0;background:#dfe3e6}
+.gm-panel{position:absolute;z-index:1000;top:12px;left:12px;bottom:12px;width:384px;background:#fff;border-radius:14px;box-shadow:0 2px 6px rgba(60,64,67,.28),0 8px 24px rgba(60,64,67,.16);display:flex;flex-direction:column;overflow:hidden;transition:transform .3s ease}
+.gm.collapsed .gm-panel{transform:translateX(calc(-100% - 20px))}
+.gm-fold{position:absolute;z-index:1001;top:22px;left:396px;width:26px;height:48px;border:0;border-radius:0 10px 10px 0;background:#fff;box-shadow:2px 1px 5px rgba(60,64,67,.25);cursor:pointer;color:#5f6368;font-size:14px;transition:left .3s ease}
+.gm.collapsed .gm-fold{left:0}
+.gm-head{padding:14px 18px 0}
+.gm-head .ttl{font:500 16px Roboto,sans-serif;color:#202124}
+.gm-head .ttl small{display:block;font-size:12.5px;color:#70757a;font-weight:400;margin-top:1px}
+.gm-tabs{display:flex;gap:4px;padding:10px 12px 0;border-bottom:1px solid #e8eaed}
+.gm-tab{flex:1;border:0;background:none;padding:9px 6px 10px;font:500 13.5px Roboto,sans-serif;color:#5f6368;cursor:pointer;border-bottom:3px solid transparent}
+.gm-tab.on{color:#1a73e8;border-bottom-color:#1a73e8}
+.gm-body{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.gm-body::-webkit-scrollbar{width:8px}.gm-body::-webkit-scrollbar-thumb{background:#dadce0;border-radius:8px}
+
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px 16px 4px}
+.sum div{background:#f8f9fa;border-radius:10px;padding:9px 10px}
+.sum b{display:block;font:500 19px Roboto,sans-serif;color:#188038;font-variant-numeric:tabular-nums}
+.sum small{color:#5f6368;font-size:11.5px}
+.season{margin:10px 16px 4px;padding:11px 13px;border-radius:10px;background:#fef7e0;color:#5f4b00;font-size:12.8px;line-height:1.45}
+.season b{color:#3c2f00}
+.season .sbtn{margin-top:8px;display:inline-flex;align-items:center;gap:6px;border:1px solid #e6c34b;background:#fff;border-radius:999px;padding:5px 11px;font:500 12.5px Roboto,sans-serif;color:#5f4b00;cursor:pointer}
+.season .sbtn.on{background:#5f4b00;border-color:#5f4b00;color:#fff}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;padding:14px 18px 4px;font:500 14px Roboto,sans-serif}
+.sec-h small{font:400 12px Roboto,sans-serif;color:#70757a}
+.hchart{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;align-items:end;height:96px;padding:6px 16px 0;position:relative}
+.hchart .gl{position:absolute;left:16px;right:16px;border-top:1px dashed #dadce0;font-size:10px;color:#9aa0a6;pointer-events:none}
+.hchart .gl span{position:absolute;right:0;top:-13px;background:#fff;padding-left:3px}
+.hbar{position:relative;border:0;padding:0;border-radius:4px 4px 2px 2px;cursor:pointer;min-height:4px;opacity:.9;transition:opacity .15s,transform .15s}
+.hbar:hover,.hbar.on{opacity:1;transform:scaleY(1.03)}
+.hbar.long::after{content:'!';position:absolute;top:-15px;left:50%;transform:translateX(-50%);font:700 11px Roboto,sans-serif;color:#b3261e}
+.hlab{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;padding:3px 16px 0;font-size:10.5px;color:#70757a;text-align:center}
+.steps{list-style:none;margin:8px 0 6px;padding:0}
+.step{display:flex;gap:12px;padding:10px 16px;cursor:pointer;border-top:1px solid #f1f3f4;align-items:center}
+.step:hover{background:#f8f9fa}
+.step .dot{flex:none;width:26px;height:26px;border-radius:50%;color:#fff;display:grid;place-items:center;font-weight:700;font-size:12.5px}
+.step .t{font-weight:500;font-size:14px;color:#202124;line-height:1.3}
+.step .s{font-size:12px;color:#70757a;margin-top:1px}
+.step .meta{margin-left:auto;text-align:right;font:500 13.5px Roboto,sans-serif;color:#202124;white-space:nowrap;padding-left:8px;font-variant-numeric:tabular-nums}
+.step .meta small{display:block;color:#70757a;font-weight:400;font-size:12px}
+.step .meta.long{color:#b3261e}
+.chipx{display:inline-block;font-size:10.5px;font-weight:500;padding:1px 6px;border-radius:999px;margin-left:5px;vertical-align:1px}
+.chipx.sun{background:#fef7e0;color:#7a5c00}
+.chipx.gr{background:#efe6da;color:#6d4c2f}
+.chipx.lg{background:#fce8e6;color:#b3261e}
+.foot{padding:12px 18px 18px;font-size:11.8px;color:#70757a;line-height:1.5;border-top:1px solid #f1f3f4}
+
+/* place card */
+.pc-photo{position:relative;height:210px;background:#e8eaed;overflow:hidden}
+.pc-photo .slides{display:flex;height:100%;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.pc-photo .slides img{flex:none;width:100%;height:100%;object-fit:cover;display:block}
+.pc-photo .ph-empty{height:100%;display:grid;place-items:center;color:#9aa0a6;font-size:13px;background:linear-gradient(135deg,#e8efe4,#cfdec9)}
+.pc-photo .nav-b{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:pointer;font-size:18px;line-height:1;display:grid;place-items:center}
+.pc-photo .nav-b.p{left:10px}.pc-photo .nav-b.n{right:10px}
+.pc-photo .cnt{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:3px 8px;border-radius:999px}
+.pc-photo .cred{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.5);color:#fff;font-size:10.5px;padding:2px 7px;border-radius:999px;text-decoration:none}
+.pc-back{position:absolute;top:10px;left:10px;z-index:3;width:36px;height:36px;border-radius:50%;border:0;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:pointer;font-size:18px;display:grid;place-items:center}
+.pc-main{padding:14px 18px 4px}
+.pc-main h3{margin:0;font:400 21px Roboto,sans-serif;color:#202124}
+.pc-main .sub{color:#70757a;font-size:13.5px;margin-top:2px}
+.pc-stats{display:flex;gap:8px;padding:10px 16px 2px;flex-wrap:wrap}
+.pc-stats div{flex:1;min-width:88px;background:#f8f9fa;border-radius:10px;padding:8px 10px}
+.pc-stats b{display:block;font:500 17px Roboto,sans-serif;color:#188038;font-variant-numeric:tabular-nums}
+.pc-stats b.long{color:#b3261e}
+.pc-stats small{font-size:11.5px;color:#5f6368}
+.pc-actions{display:flex;gap:6px;justify-content:space-around;padding:12px 8px 12px;border-bottom:1px solid #e8eaed}
+.pc-act{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;cursor:pointer;color:#1a73e8;font:500 12px Roboto,sans-serif;text-decoration:none;min-width:64px}
+.pc-act i{width:40px;height:40px;border-radius:50%;border:1px solid #dadce0;display:grid;place-items:center;font-style:normal;font-size:17px}
+.pc-act.primary i{background:#1a73e8;border-color:#1a73e8;color:#fff}
+.pc-row{display:flex;gap:14px;padding:10px 18px;font-size:13.8px;color:#3c4043;align-items:flex-start}
+.pc-row .ri{width:22px;flex:none;text-align:center}
+.pc-note{margin:10px 16px 2px;padding:10px 12px;border-radius:10px;font-size:12.8px;line-height:1.45}
+.pc-note.sun{background:#fef7e0;color:#5f4b00}
+.pc-note.lg{background:#fce8e6;color:#8c1d18}
+.pc-plan{padding:4px 18px 10px}
+.pc-plan .pp{display:grid;grid-template-columns:86px 1fr;gap:10px;padding:8px 0;border-bottom:1px dashed #e8eaed;font-size:13.5px}
+.pc-plan .pp b{color:#1967d2;font-weight:500}
+.pc-pois{display:flex;gap:10px;overflow-x:auto;padding:6px 18px 18px;scrollbar-width:thin}
+.pc-poi{flex:none;width:140px;cursor:pointer;border-radius:10px;overflow:hidden;border:1px solid #e8eaed;background:#fff}
+.pc-poi .im{height:86px;background:#e8eaed center/cover}
+.pc-poi div.n{padding:6px 8px;font-size:12.5px;font-weight:500;line-height:1.3}
+.sec-t{padding:12px 18px 2px;font:500 15px Roboto,sans-serif}
+.catbar{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid #dadce0;border-radius:999px;background:#fff;font:500 12.5px Roboto,sans-serif;color:#3c4043;cursor:pointer;white-space:nowrap;transition:.15s}
+.chip:hover{background:#f1f3f4}
+.chip.on{background:#e8f0fe;border-color:#c6dafc;color:#1967d2}
+
+/* map controls */
+.gm-ctrl{position:absolute;z-index:1000;top:12px;right:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 440px)}
+.seg{display:flex;background:#fff;border-radius:999px;box-shadow:0 1px 4px rgba(60,64,67,.3);padding:3px}
+.seg button{border:0;background:none;border-radius:999px;padding:6px 12px;font:500 12.5px Roboto,sans-serif;color:#3c4043;cursor:pointer;white-space:nowrap}
+.seg button.on{background:#1a73e8;color:#fff}
+.fbtn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;background:#fff;border:0;border-radius:999px;box-shadow:0 1px 4px rgba(60,64,67,.3);font:500 12.5px Roboto,sans-serif;color:#3c4043;cursor:pointer;white-space:nowrap}
+.fbtn.on{background:#e8f0fe;color:#1967d2;box-shadow:0 0 0 1px #c6dafc,0 1px 4px rgba(60,64,67,.3)}
+.legend{position:absolute;z-index:999;left:408px;bottom:22px;background:rgba(255,255,255,.95);border-radius:10px;box-shadow:0 1px 4px rgba(60,64,67,.3);padding:7px 10px;font:400 11.5px Roboto,sans-serif;color:#3c4043;display:flex;gap:12px;align-items:center;transition:left .3s ease}
+.gm.collapsed .legend{left:12px}
+.legend i{display:inline-block;width:22px;height:6px;border-radius:3px;vertical-align:middle;margin-right:5px}
+.player{position:absolute;z-index:1000;left:calc(50% + 196px);bottom:22px;transform:translateX(-50%);background:#fff;border-radius:999px;box-shadow:0 2px 8px rgba(60,64,67,.35);display:flex;align-items:center;gap:10px;padding:5px 8px 5px 5px;font:500 12.5px Roboto,sans-serif;transition:left .3s ease}
+.gm.collapsed .player{left:50%}
+.player button{border:0;background:#1a73e8;color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:14px}
+.player button.sec{background:#f1f3f4;color:#3c4043;width:auto;padding:0 10px;border-radius:999px;font:500 12px Roboto,sans-serif;height:28px}
+.player .pl-info{min-width:120px;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#3c4043}
+.player .bar{width:90px;height:4px;background:#e8eaed;border-radius:4px;overflow:hidden}
+.player .bar b{display:block;height:100%;width:0;background:#1a73e8}
+
+/* Leaflet markers */
+.pin{width:24px;height:32px;position:relative}
+.pin .pb{position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#ea4335;box-shadow:0 1px 3px rgba(0,0,0,.35);border:2px solid #fff}
+.pin .pe{position:absolute;left:0;top:0;width:24px;height:24px;display:grid;place-items:center;font-size:12px}
+.cat-park .pb{background:#34a853}.cat-hike .pb{background:#0b8043}.cat-water .pb{background:#1a73e8}.cat-track .pb{background:#e8710a}.cat-sight .pb{background:#ea4335}.cat-town .pb{background:#9334e6}.cat-drive .pb{background:#12a4af}.cat-camp .pb{background:#8d6e63}
+.daymk{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #1a73e8;color:#202124;font:700 11px Roboto,sans-serif;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.daymk.start{background:#202124;border-color:#fff;color:#fff;width:30px;height:30px;font-size:14px}
+.sunmk{width:24px;height:24px;display:grid;place-items:center;background:#fff;border-radius:50%;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,.35);border:2px solid #f9ab00}
+.jeep{font-size:26px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));transform:scaleX(-1)}
+.leaflet-tooltip.gt{background:#fff;border:0;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.25);font:400 12.5px Roboto,sans-serif;color:#202124;padding:6px 10px}
+.leaflet-tooltip.gt b{font-weight:500}
+.leaflet-container{font-family:Roboto,sans-serif}
+
+/* ========== PLANNER ========== */
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.dc{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;cursor:pointer;transition:transform .2s, box-shadow .2s;display:flex;flex-direction:column;border:1px solid transparent}
+.dc:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(20,45,30,.08),0 16px 32px rgba(20,45,30,.14)}
+.dc .top{height:120px;background:linear-gradient(135deg,var(--rust),#14382a) center/cover;position:relative}
+.dc .top .num{position:absolute;left:14px;top:12px;background:rgba(255,255,255,.95);color:var(--ink);border-radius:10px;padding:4px 10px;font-weight:800;font-size:13px}
+.dc .top .date{position:absolute;right:14px;top:12px;background:rgba(0,0,0,.55);color:#fff;border-radius:10px;padding:4px 10px;font-weight:600;font-size:12px}
+.dc .bd{padding:14px 16px 16px;flex:1;display:flex;flex-direction:column}
+.dc h3{margin:0 0 4px;font-size:17px;line-height:1.3}
+.dc .sub{color:var(--ink2);font-size:13.5px;flex:1}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tag{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--sand);color:#2e5a40}
+.tag.g{background:#e6f4ea;color:#137333}
+/* modal */
+.modal{position:fixed;inset:0;z-index:5000;background:rgba(8,20,14,.55);display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px)}
+.modal.on{display:flex}
+.mbox{background:#fff;border-radius:20px;max-width:860px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.35);position:relative;animation:pop .25s ease}
+@keyframes pop{from{transform:translateY(16px) scale(.98);opacity:0}}
+.mbox .gal{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:150px 150px;gap:4px;background:#eee}
+.mbox .gal div{background:#dfe8da center/cover;position:relative}
+.mbox .gal div:first-child{grid-row:span 2}
+.mbox .gal div a{position:absolute;inset:0}
+.mclose{position:absolute;top:12px;right:12px;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;font-size:18px}
+.mbody{padding:22px 26px 26px}
+.mbody h3{font-family:Rye,serif;font-weight:400;font-size:30px;margin:4px 0 6px;line-height:1.15}
+.mmeta{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+.tl{border-left:3px solid var(--sand);margin:0 0 18px 8px;padding-left:18px}
+.tl .it{position:relative;padding:4px 0 14px}
+.tl .it:before{content:"";position:absolute;left:-26px;top:9px;width:13px;height:13px;border-radius:50%;background:var(--rust);box-shadow:0 0 0 3px #fff}
+.tl .it b{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--rust)}
+.mrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
+.box b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin-bottom:2px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:0;font:600 14px Inter,sans-serif;cursor:pointer;text-decoration:none;background:var(--rust);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.blue{background:#1a73e8}
+.btn:hover{filter:brightness(1.06)}
+.mnav{display:flex;justify-content:space-between;margin-top:18px}
+
+/* TRACKS */
+.tracks{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.tc{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.tc .im{height:160px;background:linear-gradient(135deg,#d6e6d0,#a9c7a4) center/cover;display:grid;place-items:center;font-size:44px}
+.tc .bd{padding:16px}
+.tc h3{margin:0 0 6px;font-size:18px}
+.lvl{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#2e5a40;margin-bottom:8px}
+.lvl .seg{display:flex;gap:3px}
+.lvl .seg i{width:16px;height:6px;border-radius:3px;background:#dbe6d6}
+.lvl .seg i.f{background:#e07b39}
+.tc ul{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--ink2)}
+.warn{background:#fff4e5;border:1px solid #ffd8a8;border-radius:var(--r);padding:16px 18px;margin-top:20px;font-size:14.5px}
+.warn b{color:#a14b0b}
+
+/* VEHICLES */
+.host{display:flex;gap:18px;align-items:center;background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:18px 20px;margin-bottom:20px;flex-wrap:wrap}
+.host .av{width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,var(--rust2),var(--rust));color:#fff;display:grid;place-items:center;font:400 26px Rye,serif;flex:none}
+.host h3{margin:0;font-size:19px}
+.host p{margin:2px 0 0;color:var(--ink2);font-size:14px}
+.host .btns{margin-left:auto}
+.cars{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px}
+.car{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.car .carousel{position:relative;height:270px;background:#ddd;overflow:hidden}
+.car .carousel .slides{display:flex;height:100%;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.car .carousel img{flex:none;width:100%;height:100%;object-fit:cover}
+.car .carousel .dots{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:6px}
+.car .carousel .dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.55);cursor:pointer}
+.car .carousel .dots i.on{background:#fff}
+.car .carousel .nav-b{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.9);cursor:pointer;font-size:18px}
+.car .carousel .nav-b.p{left:10px}.car .carousel .nav-b.n{right:10px}
+.car .badge{position:absolute;top:12px;left:12px;background:var(--rust);color:#fff;font-weight:700;font-size:12px;padding:5px 10px;border-radius:999px}
+.car .bd{padding:18px 20px 20px}
+.car h3{margin:0;font-size:21px}
+.car .price{font-size:14px;color:var(--ink2);margin:4px 0 12px}
+.car .price b{font-size:22px;color:var(--ink)}
+.spec{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 14px}
+.spec div{background:var(--paper);border-radius:10px;padding:8px 10px;font-size:13px}
+.spec div b{display:block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink2)}
+.car p.d{font-size:14px;color:var(--ink2);margin:0 0 14px}
+.alt{display:flex;gap:16px;align-items:center;background:#fff;border-radius:var(--r);box-shadow:var(--shadow);margin-top:20px;overflow:hidden;flex-wrap:wrap}
+.alt img{width:240px;height:160px;object-fit:cover;flex:none}
+.alt .bd{padding:14px 18px;flex:1;min-width:240px}
+.mile{margin-top:24px;background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:20px}
+.mile table{width:100%;border-collapse:collapse;font-size:14.5px}
+.mile td{padding:9px 6px;border-bottom:1px solid var(--line)}
+.mile td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.mile input[type=range]{width:100%;accent-color:var(--rust)}
+
+/* CHECKLIST */
+.ck-top{display:flex;gap:20px;align-items:center;background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:18px 22px;margin-bottom:20px;flex-wrap:wrap}
+.ring{width:84px;height:84px;flex:none;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:19px}
+.ck-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px}
+.ckg{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:6px 0 8px}
+.ckg h3{margin:0;padding:14px 18px 8px;font-size:16px;display:flex;align-items:center;gap:8px}
+.ck{display:flex;gap:12px;padding:10px 18px;border-top:1px solid #ecf1e8;align-items:flex-start}
+.ck input{appearance:none;width:22px;height:22px;border:2px solid #b5c6ae;border-radius:7px;flex:none;margin-top:1px;cursor:pointer;display:grid;place-items:center;transition:.15s}
+.ck input:checked{background:var(--pine);border-color:var(--pine)}
+.ck input:checked:after{content:"✓";color:#fff;font-weight:800;font-size:14px}
+.ck .tx{flex:1;font-size:14.5px}
+.ck .tx b{font-weight:600}
+.ck.done .tx b{text-decoration:line-through;color:#8a8075}
+.ck .tx small{display:block;color:var(--ink2);font-size:13px;margin-top:2px}
+.ck .tx .when{display:inline-block;font-size:11px;font-weight:700;background:var(--sand);color:#2e5a40;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:1px}
+.ck details{margin-top:4px;font-size:13px;color:var(--ink2)}
+.ck details summary{cursor:pointer;color:var(--rust);font-weight:600}
+.ck details ol{margin:6px 0 0;padding-left:18px}
+
+/* BUDGET */
+.budget{display:grid;grid-template-columns:1.1fr 1fr;gap:20px}
+.bin,.bout{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:20px 22px}
+.bin label{display:grid;grid-template-columns:1fr 110px;gap:10px;align-items:center;font-size:14px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.bin input{width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;font:600 14px Inter,sans-serif;text-align:right;background:var(--paper)}
+.bout .pp{font-family:Rye,serif;font-size:46px;color:var(--rust);line-height:1}
+.bout table{width:100%;border-collapse:collapse;font-size:14px;margin-top:14px}
+.bout td{padding:7px 0;border-bottom:1px solid var(--line)}
+.bout td:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.bar2{display:flex;height:12px;border-radius:8px;overflow:hidden;margin:14px 0 4px}
+
+footer{background:#10231a;color:#dbe7dd;padding:46px 0;font-size:14px}
+footer a{color:#9fdcb1}
+footer .cols{display:grid;grid-template-columns:2fr 1fr;gap:30px}
+footer h4{font-family:Rye,serif;font-weight:400;font-size:22px;margin:0 0 8px;color:#fff}
+
+@media (max-width:860px){
+  .gm{height:auto;min-height:0;overflow:visible}
+  #map{position:relative;height:62vh}
+  .gm-panel{position:relative;top:0;left:0;bottom:auto;width:auto;border-radius:0;box-shadow:none;transform:none!important}
+  .gm-body{max-height:none}
+  .gm-fold,.legend{display:none}
+  .gm-ctrl{left:12px;right:12px;max-width:none;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .gm-ctrl::-webkit-scrollbar{display:none}
+  .player{left:50%!important;bottom:auto;top:calc(62vh - 58px)}
+  .player .bar{display:none}
+  .budget{grid-template-columns:1fr}
+  .mrow{grid-template-columns:1fr}
+  .mbox .gal{grid-template-rows:110px 110px}
+  footer .cols{grid-template-columns:1fr}
+}
+
+/* ===== new sections ===== */
+.host>div:nth-child(2){flex:1;min-width:260px}
+.subh{font-family:Rye,serif;font-weight:400;font-size:24px;margin:38px 0 12px;color:var(--ink)}
+.subp{margin:-4px 0 16px;color:var(--ink2);max-width:760px;font-size:14.5px}
+.rodeos{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:18px}
+.rc{display:grid;grid-template-columns:190px 1fr;background:#fff;border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.rc .im{background:linear-gradient(135deg,#c2551f,#6b2a12) center/cover;min-height:220px}
+.rc .bd{padding:16px 18px}
+.rc h3{margin:8px 0 2px;font-family:Rye,serif;font-weight:400;font-size:22px}
+.rc .when{font-size:13.5px;font-weight:600;color:var(--rust);margin-bottom:6px}
+.rc ul{margin:6px 0 12px;padding-left:18px;font-size:14px;color:var(--ink2)}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.hikes{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.hk{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;font:inherit;color:inherit;transition:.15s}
+.hk:hover{border-color:var(--rust2);transform:translateY(-2px)}
+.hk .hd{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--rust)}
+.hk b{font-size:15px;line-height:1.25}
+.hk small{color:var(--ink2);font-size:12.5px}
+.campwrap{display:grid;grid-template-columns:1fr 1.25fr;gap:20px;align-items:start}
+.campinfo{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:18px 22px}
+.campinfo .big{font-size:16.5px;margin:0 0 6px}
+.campinfo ul{margin:0;padding-left:18px;font-size:14px;color:var(--ink2)}
+.campinfo li{margin:7px 0}.campinfo li b{color:var(--ink)}
+.nights{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);overflow:auto}
+.nights table{width:100%;border-collapse:collapse;font-size:13.5px}
+.nights th{text-align:left;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);padding:10px 12px;background:var(--sand)}
+.nights td{padding:8px 12px;border-top:1px solid var(--line);vertical-align:top}
+.nights td small{display:block;color:var(--ink2);font-size:11.5px}
+.ty{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.ty.disp{background:#e6f4ea;color:#137333}.ty.dnr{background:#e8f0fe;color:#1967d2}.ty.blm{background:#fef7e0;color:#7a5c00}.ty.fs{background:#f3e8fd;color:#7b1fa2}.ty.hotel{background:#eee;color:#555}
+.policy{background:#e6f4ea;border:1px solid #b7dfc2;border-radius:var(--r);padding:14px 18px;margin:0 0 20px;font-size:14.5px;color:#174d2c}
+.others{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.oc{display:flex;flex-direction:column;gap:3px;background:#fff;border-radius:12px;box-shadow:var(--shadow);padding:14px 16px;text-decoration:none;color:var(--ink);transition:.15s}
+.oc:hover{transform:translateY(-2px)}
+.oc small{color:var(--ink2);font-size:12.5px}.oc span{font-size:13.5px}.oc em{font-size:12.5px;color:var(--rust);font-style:normal;font-weight:600}
+.cmp{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);overflow:auto}
+.cmp table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:640px}
+.cmp th{text-align:left;padding:14px 16px;font-size:15px;background:var(--sand)}
+.cmp td{padding:11px 16px;border-top:1px solid var(--line);vertical-align:top}
+.cmp td:first-child{font-weight:600;color:var(--ink2);width:200px}
+.cmp td.w{background:#f1f8ef;font-weight:600}
+@media (max-width:860px){ .rodeos{grid-template-columns:1fr} .rc{grid-template-columns:1fr} .rc .im{min-height:170px} .campwrap{grid-template-columns:1fr} }
+
+</style>
+</head>
+<body>
+
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="#top">Cascadia Wild Loop ’27</a>
+  <ul>
+    <li><a class="l" href="#maps">🗺️ Map</a></li>
+    <li><a class="l" href="#days">📅 Day plan</a></li>
+    <li><a class="l" href="#tracks">🛞 Tracks</a></li>
+    <li><a class="l" href="#wild">🌊 Rodeo, rivers &amp; camping</a></li>
+    <li><a class="l" href="#rigs">🚙 Jeeps</a></li>
+    <li><a class="l" href="#compare">⚖️ vs USA loop</a></li>
+    <li><a class="l" href="#todo">✅ Checklist</a></li>
+    <li><a class="l" href="#budget">💵 Budget</a></li>
+  </ul>
+</div></nav>
+
+<header class="hero" id="top">
+  <svg class="bg" viewBox="0 0 1440 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e2a33"/><stop offset=".45" stop-color="#2f5d62"/><stop offset=".75" stop-color="#8fb3a0"/><stop offset="1" stop-color="#dfe8d6"/></linearGradient>
+      <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9d8d2"/></linearGradient>
+    </defs>
+    <rect width="1440" height="600" fill="url(#sk)"/>
+    <path d="M780 360 L930 150 L960 140 L990 160 L1140 360Z" fill="#7d9a93"/>
+    <path d="M890 205 L930 150 L960 140 L990 160 L1030 210 L1000 200 L975 220 L950 198 L920 218Z" fill="url(#snow)"/>
+    <path d="M0 400 L140 330 L260 380 L380 300 L520 370 L640 320 L780 380 L900 330 L1040 390 L1200 320 L1340 370 L1440 340 V600 H0Z" fill="#3d6b5c" opacity=".85"/>
+    <g fill="#1f4337">
+      <path d="M0 470 L60 420 L120 455 L200 410 L280 460 L360 425 L460 465 L560 420 L660 470 L760 430 L860 468 L980 425 L1100 470 L1220 430 L1340 468 L1440 440 V600 H0Z"/>
+    </g>
+    <g fill="#0f241d">
+      <path d="M40 600 L70 470 L100 600Z M90 600 L125 440 L160 600Z M170 600 L195 500 L220 600Z M1180 600 L1215 450 L1250 600Z M1240 600 L1280 420 L1320 600Z M1320 600 L1350 480 L1380 600Z M1380 600 L1410 455 L1440 600Z"/>
+      <path d="M0 540 C220 510 420 560 650 530 C860 505 1060 550 1260 525 C1360 515 1410 520 1440 528 V600 H0Z"/>
+    </g>
+  </svg>
+  <div class="photo" id="heroPhoto"></div>
+  <div class="shade"></div>
+  <div class="inner"><div class="wrap">
+    <span class="kicker">🌲 September 2027 · wild camping with friends</span>
+    <h1>Cascadia Wild Loop</h1>
+    <p class="lead">Two Jeep campers, 14 days, Washington and Oregon. Rain forest, three volcanoes, a rodeo, river floats, swimming holes and gravel ridges, round trip from Seattle. Fewer kilometres, more nights in the woods.</p>
+    <p class="route-line">Seattle<span>→</span>Olympic rain forest<span>→</span>Lake Crescent<span>→</span>Ellensburg Rodeo<span>→</span>Yakima Canyon<span>→</span>Mount Rainier<span>→</span>Mount Adams<span>→</span>Mount St. Helens<span>→</span>Columbia Gorge<span>→</span>Mount Hood<span>→</span>Seattle</p>
+    <div class="stats">
+      <div class="stat"><b>14</b><small>days</small></div>
+      <div class="stat"><b id="statKm">~2,550</b><small>km on the road</small></div>
+      <div class="stat"><b>8</b><small>free wild nights</small></div>
+      <div class="stat"><b>1</b><small>rodeo</small></div>
+      <div class="stat"><b>4</b><small>swim &amp; float spots</small></div>
+      <div class="stat"><b>6</b><small>gravel tracks</small></div>
+    </div>
+    <div class="count" id="countdown"></div>
+  </div></div>
+</header>
+
+<!-- ============ MAPS ============ -->
+<section id="maps">
+  <div class="gm" id="gm">
+    <div id="map" aria-label="Interactive route map"></div>
+
+    <aside class="gm-panel">
+      <div class="gm-head"><div class="ttl">Seattle → Olympics → Rainier → St. Helens → Mt Hood → Seattle<small>14 days · round trip from SeaTac · September 2027 roads</small></div></div>
+      <div class="gm-tabs">
+        <button class="gm-tab on" id="tabRoute">🛣️ Route</button>
+        <button class="gm-tab" id="tabStops">📍 Stops</button>
+      </div>
+      <div class="gm-body" id="panel"></div>
+    </aside>
+    <button class="gm-fold" id="fold" title="Hide panel">◀</button>
+
+    <div class="gm-ctrl">
+      <button class="fbtn on" id="tglSeason" title="Roads that are only open in summer">☀️ Seasonal roads</button>
+      <button class="fbtn on" id="tglStops">📍 Stops</button>
+      <div class="seg" id="layerSeg">
+        <button class="on" data-l="map">Map</button>
+        <button data-l="ter">Terrain</button>
+        <button data-l="sat">Satellite</button>
+      </div>
+    </div>
+
+    <div class="player" id="player">
+      <button id="playBtn" title="Drive the route">▶</button>
+      <div class="pl-info" id="plInfo">Drive the whole trip</div>
+      <div class="bar"><b id="plBar"></b></div>
+      <button class="sec" id="speedBtn">1×</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DAYS ============ -->
+<section id="days"><div class="wrap">
+  <div class="sh"><div><div class="eyebrow">Day by day</div><h2>The 14-day plan</h2><p>Click a day for the detailed plan with photos, or jump straight to it on the map. Drive times are pure driving from OpenStreetMap routing, so add time for hikes, swims and stops. Two places get two nights in a row (Lewis River and Mount Hood).</p></div></div>
+  <div class="days" id="dayGrid"></div>
+</div></section>
+
+<!-- ============ TRACKS ============ -->
+<section id="tracks" style="background:var(--sand)"><div class="wrap">
+  <div class="sh"><div><div class="eyebrow">Off the pavement</div><h2>The actual tracks</h2><p>Gravel and forest roads that fit the rental rules (gravel and dirt roads yes, rock crawling no), rated on the same L0–L6 scale as the USA loop. A lot of this is Washington Backcountry Discovery Route country.</p></div></div>
+  <div class="tracks" id="trackGrid"></div>
+  <div class="warn"><b>⚠️ What “slight off-road” means here.</b> The renters allow maintained gravel and dirt forest roads to campgrounds and trailheads, not technical trails. Stay on roads the Forest Service Motor Vehicle Use Maps (MVUM) show as open to full-size vehicles. In the Gifford Pinchot the MVUM also marks dispersed-camping corridors, where you may drive at most 150 ft off the road. The full Washington BDR is built for dual-sport bikes and high-clearance 4×4s; we only use its easy pieces (Table Mountain, Bethel Ridge).<br><br>
+  Resources: <a href="https://ridebdr.com/WABDR" target="_blank" rel="noopener">Washington BDR</a> · <a href="https://www.fs.usda.gov/media/151122" target="_blank" rel="noopener">Gifford Pinchot MVUM guide</a> · <a href="https://www.blm.gov/visit/lower-deschutes-river-back-country-byway" target="_blank" rel="noopener">Lower Deschutes Byway</a> · <a href="https://www.onxmaps.com/offroad/app" target="_blank" rel="noopener">onX Offroad</a></div>
+</div></section>
+
+<!-- ============ WILD ============ -->
+<section id="wild"><div class="wrap">
+  <div class="sh"><div><div class="eyebrow">Out there</div><h2>Rodeo, rivers, big woods &amp; wild camping</h2><p>The four things this version is built around: a real rodeo, one lazy river day plus swimming holes where the locals go, hikes under giant trees, and as many free nights in the forest as possible.</p></div></div>
+
+  <h3 class="subh">🤠 Rodeo</h3>
+  <div class="rodeos" id="rodeoBox"></div>
+
+  <h3 class="subh">🌊 Where the locals float and swim</h3>
+  <p class="subp">No booked tour: you rent a tube or raft (or bring your own) and go where people from the area go. Real canyoneering with ropes would need a guide, so this is the float-swim-jump version.</p>
+  <div class="wgrid" id="waterGrid"></div>
+
+  <h3 class="subh">🥾 Hikes in the big woods</h3>
+  <div class="hikes" id="hikeGrid"></div>
+
+  <h3 class="subh">⛺ Dispersed camping: how easy is it here?</h3>
+  <div class="campwrap">
+    <div class="campinfo">
+      <p class="big"><b>Short answer: about as easy as in Wyoming</b>, with a few Pacific Northwest twists.</p>
+      <ul id="campRules"></ul>
+    </div>
+    <div class="nights"><table id="nightTable"></table></div>
+  </div>
+</div></section>
+
+<!-- ============ VEHICLES ============ -->
+<section id="rigs" style="background:var(--sand)"><div class="wrap">
+  <div class="sh"><div><div class="eyebrow">Our rigs</div><h2>Seattle Overland pickups</h2><p>An Outdoorsy Superhost right next to SeaTac with a whole fleet of Jeep campers, including a Gladiator pickup and a Tacoma. Bedding, kitchen, shower and chairs included, we just add food. Their listings show 21+ and explicitly allow gravel and dirt forest roads.</p></div></div>
+  <div class="host">
+    <div class="av">S</div>
+    <div><h3>Seattle Overland · Chanrith</h3><p>SeaTac, Washington · Outdoorsy Superhost since 2020 · pickup 2 miles south of the airport (delivery about $150) · 11 am start, 3 pm end · 150 free miles per day</p></div>
+    <div class="btns">
+      <a class="btn" href="https://www.outdoorsy.com/rv-rental/seatac_wa/2020_jeep_gladiator_428878-listing" target="_blank" rel="noopener">Gladiator listing ↗</a>
+      <a class="btn ghost" href="https://www.outdoorsy.com/rv-rental/seatac_wa/2018_toyota_tacoma_546229-listing" target="_blank" rel="noopener">Tacoma listing ↗</a>
+    </div>
+  </div>
+  <div class="policy">✅ <b>Off-road rule in their listings:</b> “Gravel and dirt access roads to campgrounds and trailheads are fully permitted!” Rock crawling and extreme technical trails (like the Rubicon Trail) are not, and damage from reckless off-road driving is on us. That covers every track on this page.</div>
+  <div class="cars" id="cars"></div>
+  <div class="alt" id="altCar"></div>
+
+  <h3 class="subh" style="margin-top:34px">Other renters that take 21-year-olds</h3>
+  <div class="others" id="others"></div>
+  <p class="subp" style="margin-top:12px">Why not Hertz or Enterprise: their contracts usually forbid unpaved roads, which rules out most of this trip. Outdoorsy hosts set their own rules, so always get the gravel-road OK and the driver age in writing.</p>
+
+  <div class="mile">
+    <h3 style="margin:0 0 4px">📏 Mileage check (per vehicle)</h3>
+    <p style="margin:0 0 12px;color:var(--ink2);font-size:14px">Listings include 150 miles per day. The price per extra mile is not on the listing, so we assume $0.35 like the USA loop. Drag to set the distance we expect to drive.</p>
+    <input type="range" id="kmRange" min="2000" max="3800" step="50" value="2800">
+    <table>
+      <tr><td>Planned distance incl. exploring</td><td id="mKm"></td></tr>
+      <tr><td>Included (13 nights × 150 mi)</td><td>1,950 mi · 3,138 km</td></tr>
+      <tr><td>Excess distance</td><td id="mEx"></td></tr>
+      <tr><td>Excess fee at $0.35/mi (assumed)</td><td id="mFee"></td></tr>
+    </table>
+  </div>
+</div></section>
+
+<!-- ============ COMPARE ============ -->
+<section id="compare"><div class="wrap">
+  <div class="sh"><div><div class="eyebrow">Direct comparison</div><h2>vs. the Wild West Loop</h2><p>Same dates (1–14 Sept 2027), same group, same budget logic. Numbers for this loop are calculated live from the routes on this page.</p></div><a class="btn" href="USA.html">Open the Wild West Loop ↗</a></div>
+  <div class="cmp"><table id="cmpTable"></table></div>
+</div></section>
+
+<!-- ============ CHECKLIST ============ -->
+<section id="todo" style="background:var(--sand)"><div class="wrap">
+  <div class="sh"><div><div class="eyebrow">To do</div><h2>Checklist before we go</h2><p>Ticks are saved in your own browser. Use “Copy status” to paste the current state into the group chat.</p></div></div>
+  <div class="ck-top">
+    <div class="ring"><svg width="84" height="84"><circle cx="42" cy="42" r="36" stroke="#e1e9dc" stroke-width="9" fill="none"/><circle id="ringC" cx="42" cy="42" r="36" stroke="#2f6b3f" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="226.2" stroke-dashoffset="226.2" style="transition:stroke-dashoffset .4s"/></svg><b id="ringT">0%</b></div>
+    <div style="flex:1;min-width:200px"><b id="ckSum" style="font-size:18px"></b><div style="color:var(--ink2);font-size:14px">The red-flag items have deadlines or sell out early.</div></div>
+    <div class="btns"><button class="btn" id="copyBtn">📋 Copy status</button><button class="btn ghost" id="resetBtn">Reset</button></div>
+  </div>
+  <div class="ck-groups" id="ckGroups"></div>
+</div></section>
+
+<!-- ============ BUDGET ============ -->
+<section id="budget"><div class="wrap">
+  <div class="sh"><div><div class="eyebrow">Money</div><h2>Rough budget per person</h2><p>Change any number, the total updates live. Outdoorsy service fees and insurance are not included, check them in the booking.</p></div></div>
+  <div class="budget">
+    <div class="bin" id="bin"></div>
+    <div class="bout">
+      <div style="color:var(--ink2);font-weight:600;font-size:14px">Estimated per person</div>
+      <div class="pp" id="bPP">$0</div>
+      <div style="color:var(--ink2);font-size:14px;margin-top:4px" id="bTot"></div>
+      <div class="bar2" id="bBar"></div>
+      <table id="bTable"></table>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="wrap cols">
+  <div><h4>Cascadia Wild Loop ’27</h4>
+  <p>Trip plan by Gian for the crew, built as a direct alternative to the <a href="USA.html">Wild West Loop</a>. First draft: September 2027 road openings, rental rules, rodeo dates and fire restrictions still need checking.</p>
+  <p style="opacity:.75;font-size:12.5px">Map tiles © Esri. Road data © OpenStreetMap contributors. Routing by OSRM (project-osrm.org), car profile. Place photos from Wikimedia Commons (click a photo for author and licence). Vehicle photos from Seattle Overland’s Outdoorsy listings.</p></div>
+  <div><h4>Key links</h4>
+  <a href="USA.html">Wild West Loop (USA page)</a><br>
+  <a href="https://esta.cbp.dhs.gov/" target="_blank" rel="noopener">Official ESTA</a><br>
+  <a href="https://www.nps.gov/olym/planyourvisit/conditions.htm" target="_blank" rel="noopener">Olympic NP conditions</a><br>
+  <a href="https://www.nps.gov/mora/planyourvisit/conditions.htm" target="_blank" rel="noopener">Mount Rainier conditions</a><br>
+  <a href="https://www.recreation.gov/timed-entry/10086990" target="_blank" rel="noopener">Ape Cave tickets</a><br>
+  <a href="https://www.recreation.gov/permits/251980" target="_blank" rel="noopener">Lower Deschutes boater pass</a></div>
+</div></footer>
+
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/* ================= DATA ================= */
+const DATA = {"days":[{"n":1,"title":"SeaTac → Lake Quinault","sub":"Pick up the Jeeps, straight into the Olympic rain forest","road":"Highways","plan":[["Morning","Pick-up at Seattle Overland, 2 miles south of SEA (their listings start at 11 am). Walkthrough: rooftop tents, stove, water, shower."],["Midday","Big supply run in Tacoma or Olympia: food for 3 days, water, propane canisters, ice. Buy a Discover Pass at any license dealer (needed for the DNR camps on days 2–3)."],["Afternoon","I-5 → Olympia → Aberdeen → US-101 north. The forest gets taller and wetter with every mile."],["Evening","Lake Quinault. Short walk on the Quinault Loop Trail in the giant cedars, first night in the tents."]],"camp":"Olympic NF on the south shore (Willaby or Falls Creek campgrounds) or dispersed on forest roads above the lake","ctype":"fs","tip":"Set up the rooftop tents once in daylight on day 1, not at 10 pm in the rain.","color":"#0b8043","via":[[47.42,-122.297],[47.4669,-123.8472]]},{"n":2,"title":"Quinault → Ruby Beach → Hoh","sub":"Rain forest giants, Pacific sea stacks, Hall of Mosses at golden hour","road":"Paved + short gravel","plan":[["Morning","Quinault North Shore Road (partly gravel): Maple Glade trail, Kestner Homestead, the giant Sitka spruce and cedar trails."],["Midday","Coast: Kalaloch and the Tree of Life, then Ruby Beach with sea stacks and driftwood (best around low tide)."],["Afternoon","Upper Hoh Road along the river."],["Evening","Hall of Mosses and Spruce Nature Trail after 5 pm, when the entrance queue is gone and the light is green-gold."]],"camp":"Free DNR camps near the Hoh with the Discover Pass: Minnie Peterson on the Upper Hoh Road or Hoh Oxbow on US-101","ctype":"dnr","tip":"The Hoh car park often fills by 10 am and the entrance line can take up to 2 hours. Evening + early morning avoids all of it.","color":"#1a73e8","via":[[47.4669,-123.8472],[47.5051,-123.8214],[47.6044,-124.3725],[47.7108,-124.4156],[47.825,-124.17]]},{"n":3,"title":"Hoh River Trail → Lake Crescent","sub":"Old-growth hike in the morning, cliff jumping where the locals swim","road":"Paved","plan":[["Early","Back into the Hoh before 8 am: Hoh River Trail into the valley of moss-covered maples and 80 m spruces. Turn around whenever (Five Mile Island ≈ 16 km return)."],["Midday","Lunch in Forks."],["Afternoon","Lake Crescent: Marymere Falls (short), then the Spruce Railroad Trail from the Lyre River trailhead to the Devil's Punchbowl: turquoise water, a bridge to jump from and higher cliffs."],["Evening","Lyre River DNR camp by the river."]],"camp":"Lyre River (DNR, free with Discover Pass)","ctype":"dnr","tip":"The Punchbowl is deep and cold (around 19 °C). A visitor drowned after a 40 ft cliff jump in 2022, so the ~15 ft bridge is plenty.","color":"#e8710a","via":[[47.825,-124.17],[47.8614,-123.9247],[47.9504,-124.3855],[48.0583,-123.802],[48.0933,-123.8028],[48.15,-123.8281]]},{"n":4,"title":"Olympics → Cascades (transfer)","sub":"Around Puget Sound, over Snoqualmie Pass to the dry pine side","road":"Highway + forest road","plan":[["Morning","Optional sunrise at Hurricane Ridge (+1.5 h), otherwise straight east."],["Midday","Around Puget Sound (or the Kingston–Edmonds ferry), lunch near Seattle."],["Afternoon","I-90 over Snoqualmie Pass, groceries and fuel in Cle Elum, then up the North Fork Teanaway Road."],["Evening","First camp on the east side: ponderosa pines, dry air, more stars, a lot like Wyoming."]],"camp":"Dispersed in the Okanogan-Wenatchee NF along the North Fork Teanaway","ctype":"disp","tip":"The one long driving day of the trip. Swap drivers every two hours.","color":"#9334e6","via":[[48.15,-123.8281],[47.4245,-121.4137],[47.316,-120.861]]},{"n":5,"title":"Table Mountain → Ellensburg Rodeo","sub":"Gravel ridge in the morning, rodeo in the afternoon","road":"Forest roads + paved","plan":[["Morning","Forest roads east to Lion Rock on Table Mountain (Backcountry Discovery Route country): view over the whole Kittitas Valley to Rainier."],["Midday","Down Reecer Creek Road into Ellensburg."],["Afternoon","Ellensburg Rodeo, Sunday performance. The ticket also gets you into the Kittitas County Fair next door."],["Evening","Canyon Road south into the Yakima River Canyon, camp right on the river."]],"camp":"Umtanum or Big Pines (BLM Yakima River Canyon, $15 a night)","ctype":"blm","tip":"Labor Day weekend: get to the canyon sites early, or keep a dispersed backup on Manastash Ridge.","color":"#d93025","via":[[47.316,-120.861],[47.2359,-120.5899],[46.9987,-120.5327],[46.8561,-120.4826]]},{"n":6,"title":"Yakima Canyon float → Bethel Ridge","sub":"Floating the canyon like the locals, then up onto a basalt rim","road":"Paved + gravel","plan":[["Morning","Float Umtanum → Roza: about 11 km of slow water through the basalt canyon (≈ 3 h). Tubes or rafts plus a shuttle from Red's Fly Shop or Rill's, or bring cheap floats from a Walmart."],["Midday","Fruit stands and lunch in Selah or Naches."],["Afternoon","US-12 west, then Bethel Ridge Road (FR 1500, Washington BDR section 2) up onto the rim above the Tieton valley."],["Evening","Ridge-top camp with sunset over Rainier and Adams."]],"camp":"Dispersed on Bethel Ridge (Okanogan-Wenatchee NF)","ctype":"disp","tip":"Labor Day Monday is the rodeo's championship final. If that sounds better, swap: float on Sunday, rodeo on Monday.","color":"#00897b","via":[[46.8561,-120.4826],[46.7514,-120.4636],[46.7315,-120.6976],[46.7439,-121.1303]]},{"n":7,"title":"Bethel Ridge → Sunrise → Packwood","sub":"Chinook Pass and the high side of Mount Rainier","road":"Gravel + mountain roads","plan":[["Morning","North along Bethel Ridge to SR-410, up Chinook Pass (Tipsoo Lake)."],["Midday","Sunrise, the highest road point at Rainier: Burroughs Mountain trail onto tundra in front of the Emmons Glacier, or the shorter Sourdough Ridge."],["Afternoon","Cayuse Pass and SR-123 south to Packwood."],["Evening","Camp by the river on Skate Creek Road."]],"camp":"Dispersed along Skate Creek Road (FR 52), Gifford Pinchot NF","ctype":"disp","tip":"Rainier needed no timed-entry reservation in 2026. Check the 2027 rules in spring.","color":"#c99700","via":[[46.7439,-121.1303],[46.9147,-121.6408],[46.6086,-121.6703],[46.6982,-121.8061]]},{"n":8,"title":"Paradise → Takhlakh Lake","sub":"Skyline Trail, then gravel to a lake with Mount Adams in it","road":"Mountain roads + forest gravel","plan":[["Early","Skate Creek Road to Ashford and up to Paradise by 8 am."],["Morning","Skyline Trail loop (≈ 9 km, 500 m up) past Myrtle Falls and Panorama Point, right under the glaciers."],["Afternoon","Stevens Canyon Road: Reflection Lakes, Box Canyon. Fuel in Packwood, then via Randle onto FR 23 (last stretch gravel) to Takhlakh."],["Evening","Mount Adams reflected in the lake at sunset."]],"camp":"Takhlakh Lake campground (Forest Service, small fee) or dispersed on the forest roads nearby","ctype":"fs","tip":"FR 23 is potholed and washboarded. Slow down; rental tyres hate it when you don't.","color":"#0b8043","via":[[46.6982,-121.8061],[46.7858,-121.7376],[46.6086,-121.6703],[46.2774,-121.596]]},{"n":9,"title":"Takhlakh → Windy Ridge → Lewis River","sub":"Into the 1980 blast zone of Mount St. Helens","road":"Forest roads (paved + gravel)","plan":[["Morning","Sunrise loop around Takhlakh Lake and Takh Takh Meadow (≈ 5 km)."],["Midday","Forest roads 23, 25 and 99 to Windy Ridge: blown-down forest, Spirit Lake still covered with logs, the open crater 6 km away."],["Afternoon","Back down FR 25 and FR 90 into the Lewis River valley."],["Evening","Camp at Lower Falls, swim in the pools above the waterfall."]],"camp":"Lower Falls Campground (reservable) or dispersed along FR 90/93","ctype":"fs","tip":"In 2026 Harry's Ridge and the Truman Trail were closed Monday–Friday for the Spirit Lake tunnel works.","color":"#1a73e8","via":[[46.2774,-121.596],[46.25,-122.1372],[46.1567,-121.8799]]},{"n":10,"title":"Lewis River rest day","sub":"Waterfall trail, swimming holes, optional lava tube","road":"Short drives","plan":[["Morning","Lewis River Trail from Lower to Middle and Upper Falls through old-growth forest (≈ 10 km return)."],["Midday","Lunch, swimming, nothing."],["Afternoon","Optional: Ape Cave, a 3 km lava tube (timed ticket, bring two lights each)."],["Evening","Second night in the same spot."]],"camp":"Same camp as day 9","ctype":"fs","tip":"Parking along the Lewis River falls needs a day-specific pass from recreation.gov in summer, unless you camp at Lower Falls.","color":"#e8710a","via":[[46.1567,-121.8799],[46.1083,-122.2114],[46.1567,-121.8799]]},{"n":11,"title":"Columbia Gorge → Hood River → Mount Hood","sub":"Bridge of the Gods, Punch Bowl Falls swim, Lolo Pass","road":"Paved + forest gravel","plan":[["Morning","Wind River road to Carson, across the Bridge of the Gods into Oregon."],["Midday","Eagle Creek Trail to Punch Bowl Falls (≈ 7 km return) and swim in the pool (jumping and diving are banned there)."],["Afternoon","Hood River: food, beer, groceries. Then up to Lost Lake with the classic Mount Hood view."],["Evening","Lolo Pass Road to camp."]],"camp":"Dispersed near Lolo Pass (Mt Hood NF), Mount Hood right above","ctype":"disp","tip":"Saturday means Eagle Creek is packed. Be at the trailhead by 9.","color":"#9334e6","via":[[46.1567,-121.8799],[45.7464,-121.8244],[45.6623,-121.9012],[45.6369,-121.9196],[45.7094,-121.5217],[45.4898,-121.8226],[45.4268,-121.7959]]},{"n":12,"title":"Mount Hood day","sub":"Ramona Falls loop and sunset at Timberline Lodge","road":"Short forest roads","plan":[["Morning","Ramona Falls loop (≈ 11 km): a basalt staircase waterfall. Crossing the Sandy River on rocks and logs, there is no footbridge."],["Afternoon","Back at camp: lunch, nap, hammocks."],["Late afternoon","Timberline Lodge (the hotel from The Shining) and a walk up toward Silcox Hut above the tree line."],["Evening","Second night at Lolo Pass."]],"camp":"Same camp as day 11","ctype":"disp","tip":"Want whitewater instead? Swap this day for the Lower Deschutes at Maupin (see the river section).","color":"#d93025","via":[[45.4268,-121.7959],[45.3868,-121.832],[45.3311,-121.71],[45.4268,-121.7959]]},{"n":13,"title":"Hood River → Panther Creek","sub":"Short drive, fruit, last forest night","road":"Paved + gravel","plan":[["Morning","Slow breakfast, out via Lolo Pass Road."],["Midday","Hood River Fruit Loop (pears and apples in September), lunch in town."],["Afternoon","Across the toll bridge into Washington, up the Wind River to Panther Creek Falls."],["Evening","Last camp, start packing the rigs."]],"camp":"Dispersed above Panther Creek Falls (Gifford Pinchot NF)","ctype":"disp","tip":"Clean out the Jeeps a bit tonight, drop-off is 3 pm tomorrow.","color":"#00897b","via":[[45.4268,-121.7959],[45.7094,-121.5217],[45.7464,-121.8244],[45.8674,-121.8276]]},{"n":14,"title":"Panther Creek → SeaTac","sub":"I-5 north and return the Jeeps","road":"Highways","plan":[["Morning","Leave by 9: SR-14 to Vancouver, then I-5 north."],["Midday","Lunch stop in Centralia or Olympia."],["Afternoon","Refuel and return both rigs at SeaTac by 3 pm."],["Evening","Hotel near the airport or one night in Seattle."]],"camp":"Hotel near SEA before the flight home","ctype":"hotel","tip":"Return with full tanks and photos of the condition.","color":"#c99700","via":[[45.8674,-121.8276],[47.42,-122.297]]}],"pois":[{"id":"quinault","day":1,"cat":"park","name":"Lake Quinault","ll":[47.4764,-123.8702],"wiki":"Lake_Quinault","txt":"Glacier lake in the Quinault Rain Forest, ringed by Olympic NF campgrounds."},{"id":"quinaultloop","day":1,"cat":"hike","name":"Quinault Loop Trail","ll":[47.4609,-123.8635],"wiki":"Quinault_Rain_Forest","txt":"4 mile loop: 1.3 miles along the lake, the rest through old-growth rain forest with Cascade Falls."},{"id":"maple","day":2,"cat":"track","name":"Quinault North Shore Road","ll":[47.5051,-123.8214],"wiki":"Quinault_Rain_Forest","txt":"L1. Partly gravel. Maple Glade trail and the Kestner Homestead. The bridge that closes the loop is seasonal."},{"id":"kalaloch","day":2,"cat":"sight","name":"Kalaloch & Tree of Life","ll":[47.6044,-124.3725],"wiki":"Kalaloch,_Washington","txt":"A spruce hanging over a washed-out gully, its roots in the air."},{"id":"ruby","day":2,"cat":"sight","name":"Ruby Beach","ll":[47.7108,-124.4156],"wiki":"Ruby_Beach","txt":"Sea stacks, driftwood logs and tide pools on the wild coast."},{"id":"hoh","day":2,"cat":"park","name":"Hoh Rain Forest – Hall of Mosses","ll":[47.8614,-123.9247],"wiki":"Hoh_Rainforest","txt":"Temperate rain forest with about 3.5 m of rain a year. Hall of Mosses is a 0.8 mile loop."},{"id":"hohriver","day":3,"cat":"hike","name":"Hoh River Trail","ll":[47.864,-123.89],"wiki":"Hoh_River","txt":"Flat trail deep into the valley. Elk, moss-draped maples, huge spruces."},{"id":"marymere","day":3,"cat":"hike","name":"Marymere Falls","ll":[48.0494,-123.7886],"wiki":"Marymere_Falls","txt":"Short walk from Lake Crescent to a 27 m waterfall."},{"id":"punchbowl_lc","day":3,"cat":"water","name":"Devil's Punchbowl, Lake Crescent","ll":[48.0933,-123.8028],"wiki":"Spruce_Railroad_Trail","txt":"The locals' jumping spot on the Spruce Railroad Trail: a deep blue cove with a footbridge and cliffs."},{"id":"lyre","day":3,"cat":"camp","name":"Lyre River camp","ll":[48.15,-123.8281],"wiki":"Lake_Crescent","txt":"Free DNR campground by the river, Discover Pass needed."},{"id":"snoqualmie","day":4,"cat":"sight","name":"Snoqualmie Pass","ll":[47.4245,-121.4137],"wiki":"Snoqualmie_Pass","txt":"Crest of the Cascades. West: wet green forest. East: dry pines."},{"id":"teanaway","day":4,"cat":"camp","name":"North Fork Teanaway","ll":[47.316,-120.861],"wiki":"Teanaway_River","txt":"Dispersed sites along the river in pine forest."},{"id":"lionrock","day":5,"cat":"track","name":"Lion Rock & Table Mountain","ll":[47.2359,-120.5899],"wiki":"Wenatchee_National_Forest","txt":"L1–L2. Forest roads up to ~1,900 m with the whole Kittitas Valley below."},{"id":"rodeo","day":5,"cat":"town","name":"Ellensburg Rodeo","ll":[46.9987,-120.5327],"wiki":"Ellensburg_Rodeo","txt":"Labor Day weekend rodeo since 1923, one of the top rodeos in the US, next to the county fair."},{"id":"yakima","day":6,"cat":"water","name":"Yakima River Canyon float","ll":[46.8561,-120.4826],"wiki":"Umtanum_Ridge_Water_Gap","txt":"Class I–II float between basalt walls, the classic local summer thing. Umtanum to Roza is about 11 km.","link":"https://www.blm.gov/visit/yakima-river-canyon"},{"id":"bethel","day":6,"cat":"track","name":"Bethel Ridge Road (FR 1500)","ll":[46.7439,-121.1303],"wiki":"Tieton_River","txt":"L2–L3. Washington BDR section 2. Basalt rim far above the Tieton valley.","link":"https://www.onxmaps.com/offroad/app"},{"id":"chinook","day":7,"cat":"drive","name":"Chinook Pass & Tipsoo Lake","ll":[46.8717,-121.5166],"wiki":"Chinook_Pass","txt":"Pass road on the east edge of Mount Rainier NP, closed every winter."},{"id":"sunrise","day":7,"cat":"park","name":"Sunrise & Burroughs Mountain","ll":[46.9147,-121.6408],"wiki":"Burroughs_Mountain","txt":"Highest point reachable by car at Rainier. Tundra trail with the Emmons Glacier in front of you."},{"id":"skate","day":7,"cat":"camp","name":"Skate Creek Road","ll":[46.6982,-121.8061],"wiki":"Packwood,_Washington","txt":"Popular dispersed sites along a clear river between Packwood and Ashford."},{"id":"paradise","day":8,"cat":"park","name":"Paradise – Skyline Trail","ll":[46.7858,-121.7376],"wiki":"Paradise,_Washington","txt":"Meadows under the Nisqually Glacier, the classic Rainier loop."},{"id":"reflection","day":8,"cat":"sight","name":"Reflection Lakes","ll":[46.7685,-121.729],"wiki":"Mount_Rainier","txt":"Rainier mirrored in a small lake, best with no wind."},{"id":"fr23","day":8,"cat":"track","name":"Forest Road 23 to Takhlakh","ll":[46.3159,-121.7325],"wiki":"Gifford_Pinchot_National_Forest","txt":"L1–L2. Potholed pavement, then washboard gravel into the high country."},{"id":"takhlakh","day":8,"cat":"camp","name":"Takhlakh Lake","ll":[46.2774,-121.596],"wiki":"Takhlakh_Lake","txt":"Lake at 1,340 m with Mount Adams reflected in it."},{"id":"windy","day":9,"cat":"park","name":"Windy Ridge","ll":[46.25,-122.1372],"wiki":"Windy_Ridge_(Mount_St._Helens)","txt":"End of FR 99, 6 km from the crater, above Spirit Lake."},{"id":"spirit","day":9,"cat":"sight","name":"Spirit Lake","ll":[46.2731,-122.135],"wiki":"Spirit_Lake_(Washington)","txt":"Still covered by the logs that the 1980 blast threw into it."},{"id":"lewis","day":9,"cat":"water","name":"Lower Lewis River Falls","ll":[46.1567,-121.8799],"wiki":"Lewis_River_(Washington)","txt":"Wide waterfall with swimming pools above it, old-growth campground on the rim."},{"id":"lewistrail","day":10,"cat":"hike","name":"Lewis River Trail to Upper Falls","ll":[46.17,-121.852],"wiki":"Lewis_River_(Washington)","txt":"Old-growth river trail past Middle and Upper Falls."},{"id":"ape","day":10,"cat":"sight","name":"Ape Cave","ll":[46.1083,-122.2114],"wiki":"Mount_St._Helens_National_Volcanic_Monument","txt":"3 km lava tube. Timed tickets only, one per vehicle."},{"id":"bridge","day":11,"cat":"sight","name":"Bridge of the Gods","ll":[45.6623,-121.9012],"wiki":"Bridge_of_the_Gods_(modern_structure)","txt":"Toll bridge over the Columbia, where the Pacific Crest Trail crosses."},{"id":"punchbowl","day":11,"cat":"water","name":"Punch Bowl Falls (Eagle Creek)","ll":[45.6218,-121.8933],"wiki":"Punch_Bowl_Falls","txt":"Waterfall into a green pool in a basalt bowl. Swim yes, jump no.","link":"https://www.fs.usda.gov/r06/columbiarivergorge/recreation/eagle-creek-trailhead-trail-440"},{"id":"hoodriver","day":11,"cat":"town","name":"Hood River","ll":[45.7094,-121.5217],"wiki":"Hood_River,_Oregon","txt":"Windsurf town in the Gorge with breweries and the Fruit Loop."},{"id":"lostlake","day":11,"cat":"sight","name":"Lost Lake","ll":[45.4898,-121.8226],"wiki":"Lost_Lake_(Hood_River_County,_Oregon)","txt":"Lake with the postcard view of Mount Hood."},{"id":"lolo","day":11,"cat":"track","name":"Lolo Pass Road (FR 18)","ll":[45.4268,-121.7959],"wiki":"Lolo_Pass_(Oregon)","txt":"L1. Potholed gravel on the north side. Camp at the PCT trailhead with Mount Hood right above."},{"id":"ramona","day":12,"cat":"hike","name":"Ramona Falls loop","ll":[45.3814,-121.7747],"wiki":"Ramona_Falls","txt":"Basalt staircase waterfall. River crossing without a bridge."},{"id":"timberline","day":12,"cat":"sight","name":"Timberline Lodge","ll":[45.3311,-121.71],"wiki":"Timberline_Lodge","txt":"1930s lodge on the slope of Mount Hood, the exterior from The Shining."},{"id":"deschutes","day":12,"cat":"water","name":"Lower Deschutes at Maupin (swap option)","ll":[45.1731,-121.0881],"wiki":"Maupin,_Oregon","txt":"Swap option for day 12: rent a raft and do the 10 mile Class III day run from Harpham Flat to Sandy Beach.","link":"https://www.recreation.gov/permits/251980"},{"id":"panther","day":13,"cat":"hike","name":"Panther Creek Falls","ll":[45.8674,-121.8276],"wiki":"Panther_Creek_Falls","txt":"Wide fan waterfall a few minutes from the road, dispersed camps above."},{"id":"seattle","day":14,"cat":"town","name":"Seattle","ll":[47.6062,-122.3321],"wiki":"Seattle","txt":"Optional last night in the city."}],"closures":[{"name":"Chinook Pass (SR 410)","season":"Closed every winter, roughly November to late May (reopened 22 May in 2026)","a":[46.905,-121.43],"b":[46.8696,-121.5337],"day":7},{"name":"Sunrise Road","season":"Open roughly July to mid-October","a":[46.9036,-121.5559],"b":[46.9147,-121.6408],"day":7},{"name":"Cayuse Pass (SR 123)","season":"Closed in winter together with Chinook Pass","a":[46.8696,-121.5337],"b":[46.7537,-121.5596],"day":7},{"name":"Stevens Canyon Road","season":"Under snow from about October to May","a":[46.7685,-121.7283],"b":[46.754,-121.559],"day":8},{"name":"Forest Road 99 to Windy Ridge","season":"Typically open late June to November","a":[46.2888,-121.9767],"b":[46.25,-122.1372],"day":9},{"name":"Lost Lake & Lolo Pass roads","season":"Snowbound in winter, open roughly June to October (check)","a":[45.4898,-121.8226],"b":[45.4268,-121.7959],"day":11}]};
+const START = new Date('2027-09-01T11:00:00-07:00'); // Day 1, pickup at 11 am (Seattle time)
+const CAT = {park:{e:'🌲',n:'National park / forest'},hike:{e:'🥾',n:'Hike'},water:{e:'🌊',n:'Swim & float'},track:{e:'🛞',n:'Off-road track'},sight:{e:'📸',n:'Sight'},town:{e:'🤠',n:'Town & rodeo'},drive:{e:'🛣️',n:'Scenic pass'},camp:{e:'⛺',n:'Camp'}};
+const WIKI_FALLBACK = {hohriver:'Hoh_Rainforest',maple:'Olympic_National_Park',punchbowl_lc:'Lake_Crescent',lyre:'Lake_Crescent',teanaway:'Mount_Stuart',lionrock:'Kittitas_County,_Washington',yakima:'Yakima_River',bethel:'Rimrock_Lake',chinook:'Mount_Rainier_National_Park',sunrise:'Mount_Rainier',skate:'Mount_Rainier',reflection:'Mount_Rainier_National_Park',fr23:'Mount_Adams_(Washington)',windy:'Mount_St._Helens',spirit:'Mount_St._Helens',lewis:'Gifford_Pinchot_National_Forest',lewistrail:'Gifford_Pinchot_National_Forest',ape:'Mount_St._Helens',lolo:'Mount_Hood',deschutes:'Deschutes_River_(Oregon)',panther:'Wind_River_(Washington)',quinaultloop:'Lake_Quinault'};
+const TRACKS = [
+ {id:'lionrock',lvl:[1,2],pts:['Forest roads from the Teanaway over to Table Mountain, then Reecer Creek Road down to Ellensburg','Up to about 1,900 m, view over the Kittitas Valley to Rainier','Easy Backcountry Discovery Route country','Dispersed spots along the ridge']},
+ {id:'bethel',lvl:[2,3],pts:['FR 1500, part of Washington BDR section 2','Basalt rim that drops about 150 m to the Tieton valley','Links US-12 and SR-410, no backtracking','Ridge-top dispersed camping on night 6']},
+ {id:'fr23',lvl:[1,2],pts:['Randle → FR 23 → FR 2329 to Takhlakh Lake','Potholed pavement, then washboard gravel','Mount Adams straight ahead','Next morning on FR 25 and 99 to Windy Ridge']},
+ {id:'maple',lvl:[1,1],pts:['Quinault North Shore Road, partly gravel','The temporary bridge that closes the loop is removed in winter','Part of the South Shore Road was washed out in 2026, check the 2027 status','Big-tree trails right off the road']},
+ {id:'lolo',lvl:[1,2],pts:['Lolo Pass Road (FR 18) between Zigzag and Lost Lake','Rough, potholed gravel on the north side','PCT trailhead camp with Mount Hood right above','Two nights here (days 11–12)']},
+ {id:'deschutes',lvl:[1,2],pts:['Only if we swap day 12: Lower Deschutes Back Country Byway','32 miles along the river, the last 20 on gravel, to Macks Canyon','Washboard, slow for the last 6–7 miles','BLM campgrounds right on the water']}
+];
+const CIMG = (v,id) => `https://res.cloudinary.com/outdoorsy/image/upload/c_limit,w_2880,h_2160/t_odw,a_exif,q_auto,f_webp,h_960,w_1280,c_fill/${v}/p/rentals/${id}`;
+const CARS = [
+ {badge:'Rig #1 · pickup',name:'Jeep Gladiator Camper',year:'2020 Jeep Gladiator 4×4',price:269,deposit:'≈ $500 (confirm)',sleeps:'2 (rooftop tent)',seat:5,len:'18 ft',url:'https://www.outdoorsy.com/rv-rental/seatac_wa/2020_jeep_gladiator_428878-listing',
+  desc:'Jeep pickup with a rooftop tent (2.5″ foam mattress), side awning, outdoor shower with pump, dual-burner stove, 55 qt cooler, cookware for 4, 5-gallon water jug, rocking chairs, lantern, sleeping bags and pillows. 13 trips, 11 reviews.',
+  imgs:[CIMG('v1778350553','428878/images/ezpllmkkc8ron8mccn38.jpg'),CIMG('v1778350607','428878/images/jg6napceyc0ram4ofwra.jpg'),CIMG('v1740248546','428878/images/xuyjmr3qyeapwnwlglaw.jpg'),CIMG('v1740248613','428878/images/uc0y4uskb3blihpvr5te.jpg'),CIMG('v1778350637','428878/images/gtkh7ssyrxsjkb9dfcj5.jpg')]},
+ {badge:'Rig #2 · pickup',name:'Toyota Tacoma Camper',year:'2018 Toyota Tacoma 4×4',price:269,deposit:'≈ $500 (confirm)',sleeps:'2 (rooftop tent)',seat:5,len:'19 ft',url:'https://www.outdoorsy.com/rv-rental/seatac_wa/2018_toyota_tacoma_546229-listing',
+  desc:'4×4 Tacoma with an Ovld camper rack and rooftop tent, 90° awning, outdoor shower, dual-burner stove, 55 qt cooler, cookware and dinnerware for 4, water jug and chairs. Newer listing, 2 trips so far, both 5★.',
+  imgs:[CIMG('v1787415955','546229/images/bqj2zoez7fk4fipjxoma.jpg'),CIMG('v1787416092','546229/images/sybwo9atiwibye9mg4ea.jpg'),CIMG('v1787416092','546229/images/grhk4p6kspv5quvvoimg.jpg'),CIMG('v1787416092','546229/images/fueuprdtcknwsmimf4zo.jpg'),CIMG('v1787416196','546229/images/q2lbvx2jqjvbgveemi3j.jpg')]}
+];
+const ALT = {name:'Cheapest: Jeep Wrangler “Sunfire” (same host)',url:'https://www.outdoorsy.com/rv-rental/seatac_wa/2014_jeep_wrangler-unlimited_416120-listing',img:CIMG('v1717479429','416120/images/r0uicw5z1yodikrfszth.jpg').replace('h_960,w_1280','h_720,w_720'),
+  txt:'2014 Wrangler Unlimited, $229 a night, rooftop tent for 3, same kit and the same gravel-road rule. Not a pickup, but two of these instead of Gladiator + Tacoma save about $940 for the trip.'};
+const OTHERS = [
+ {n:'Inna’s Tacoma',w:'Puyallup / South Hill, WA · Outdoorsy',p:'21+ · rooftop tent for 2 · Discover Pass included',r:'“Dirt and gravel roads are fine” (no off-roading).',u:'https://www.outdoorsy.com/rv-rental/puyallup_wa/2023_toyota_tacoma_468748-listing'},
+ {n:'Wonderland Expeditions',w:'Portland, OR · Outdoorsy',p:'F-150 or Tundra with a Four Wheel Camper pop-up, about $250 a night, $1,000–2,500 deposit',r:'Listing showed as inactive in Dec 2026, worth a message.',u:'https://www.outdoorsy.com/rv-rental/portland_or/2018_ford_ford-f150_72273-listing'},
+ {n:'Tacoma with Go Fast Camper',w:'Portland, OR · Basecamper / Outdoorsy',p:'Minimum renter age 21 · sleeps 4',r:'Ask about gravel roads.',u:'https://basecamper.com/products/tacoma-pop-up-camper-combo'},
+ {n:'“Pineapple” FJ Cruiser',w:'Portland, OR · Outdoorsy',p:'21+ · rooftop tent for 2 · 15 min from PDX',r:'Only useful if we fly into Portland.',u:'https://www.outdoorsy.com/rv-rental/portland_or/2009_toyota_fj-cruiser_387179-listing'},
+ {n:'Pacific Overlander',w:'Seattle & Portland',p:'Tacoma or 4Runner with rooftop tent, from about $150 a day in older press',r:'Check age limit and current prices.',u:'https://gearjunkie.com/motors/pacific-overlander-truck-rental'},
+ {n:'Turo trucks',w:'e.g. Bend, OR',p:'Tacoma with a CVT rooftop tent add-on for $20 a day',r:'Age and unpaved-road rules differ per car, read each listing.',u:'https://turo.com/us/en/truck-rental/united-states/bend-or/toyota/tacoma/3002806'}
+];
+const RODEO = [
+ {name:'Ellensburg Rodeo',tag:'In the plan · day 5 (or 6)',wiki:'Ellensburg_Rodeo',when:'Labor Day weekend: expected Thu 2 – Mon 6 Sept 2027 (in 2026: 3–7 Sept)',
+  pts:['Running since 1923, counted among the top rodeos in the US, ProRodeo Hall of Fame since 2020','Bull riding, broncs, roping and barrel racing; Monday is the championship final','The rodeo ticket also gets you into the Kittitas County Fair next door','Single-day tickets have been roughly $20–60'],link:'https://en.wikipedia.org/wiki/Ellensburg_Rodeo'},
+ {name:'Pendleton Round-Up',tag:'Alternative if we shift the dates',wiki:'Pendleton_Round-Up',when:'Second full week of September: Wed 15 – Sat 18 Sept 2027',
+  pts:['Since 1910, about 50,000 visitors, one of the most famous rodeos in the West','Native American village and the Happy Canyon night show','In eastern Oregon, so it would need the whole trip one week later and a different loop'],link:'https://www.pendletonroundup.com/'}
+];
+const WATER = [
+ {id:'yakima',day:'Day 5–6',kind:'Float · Class I–II',pts:['Umtanum → Roza ≈ 11 km, about 3 h. Shorter: Big Pines → Roza ≈ 1 h','Rent tubes or rafts plus shuttle at Red’s Fly Shop or Rill’s in the canyon, or bring your own floats','BLM day use $5, camping $15','Top up raft pressure in breaks, cold water makes it go soft']},
+ {id:'punchbowl_lc',day:'Day 3',kind:'Swim · cliff & bridge jumps',pts:['Short walk on the Spruce Railroad Trail from the Lyre River trailhead','Locals jump from the footbridge (~15 ft) and higher cliffs','Deep and cold, about 19 °C on average','A 40 ft jump ended fatally in 2022: clear the rock wall or stay low']},
+ {id:'lewis',day:'Day 9–10',kind:'Swim · waterfall pools',pts:['Pools above Lower Lewis River Falls right below the campground','Middle and Upper Falls along the same trail','Forest Service rule: never jump off the waterfalls','Ice cold even in summer, quick dips']},
+ {id:'punchbowl',day:'Day 11',kind:'Swim · waterfall pool',pts:['Eagle Creek Trail, about 3.4 km each way','Swim in the bowl below the falls; jumping and diving are banned','Trail reopened on 1 May 2026 after storm damage','$5 parking or a forest/park pass']},
+ {id:'deschutes',day:'Swap for day 12',kind:'Raft · Class III+',pts:['Harpham Flat → Sandy Beach, 10 miles, the classic Maupin day run','13 ft raft about $115 on weekdays, $155 at weekends; delivery to Harpham Flat $20','Boater pass on recreation.gov ($6 + $2 per person), Warm Springs tribal permit for the two ramps, river toilet (WAG bag) required','Only without a guide if one of us has rowed whitewater before']}
+];
+const HIKES = [
+ ['hoh','Hall of Mosses + Hoh River Trail','Day 2–3','1.3 km loop, then up to 16 km return','Easy'],
+ ['quinaultloop','Quinault Loop Trail','Day 1','6.4 km loop','Easy'],
+ ['marymere','Marymere Falls & Spruce Railroad Trail','Day 3','≈ 3 km + 3 km','Easy'],
+ ['sunrise','Burroughs Mountain','Day 7','≈ 11 km return to First Burroughs','Moderate'],
+ ['paradise','Skyline Trail','Day 8','≈ 9 km loop, 500 m up','Moderate'],
+ ['takhlakh','Takhlakh Lake & Takh Takh Meadow','Day 9','4.8 km, 150 m','Easy'],
+ ['windy','Windy Ridge Trail','Day 9','6.4 km return, almost flat','Easy'],
+ ['lewistrail','Lewis River Trail to Upper Falls','Day 10','≈ 10 km return','Easy'],
+ ['punchbowl','Eagle Creek to Punch Bowl Falls','Day 11','6.8 km return, 120 m','Easy'],
+ ['ramona','Ramona Falls loop','Day 12','11.4 km loop, river crossing','Moderate']
+];
+const CAMP_RULES = [
+ '<b>National forests</b> (Olympic, Okanogan-Wenatchee, Gifford Pinchot, Mt Hood): free, pull into an existing spot along a forest road. Max 14 days in one place, 21 in the Olympic NF.',
+ '<b>Never inside the national parks</b> (Olympic, Rainier): only their campgrounds. Same as Yellowstone.',
+ '<b>Washington state land (DNR)</b> on days 2–3: free camps, but a Discover Pass on the dashboard. Campfires outside DNR fire rings are banned on the Olympic Peninsula.',
+ '<b>Gifford Pinchot</b>: the MVUM map shows dispersed-camping corridors where you may drive at most 150 ft off the road.',
+ '<b>West of the Cascades the forest is dense</b>, so spots are pullouts and river bars, not open meadows. East of the crest (Teanaway, Bethel Ridge) it feels like Wyoming.',
+ '<b>Fire bans are normal in late summer.</b> In 2026 Mt Hood and Gifford Pinchot banned campfires from 1 July to 31 October, propane stoves stayed allowed. Plan on cooking with gas, not a campfire.',
+ '<b>Labor Day weekend</b> (days 4–6) is the busiest. Be at camp by mid-afternoon on those days.'
+];
+const CTYPE = {disp:['Dispersed','free'],dnr:['State land (DNR)','free + Discover Pass'],blm:['BLM campground','$15'],fs:['Forest Service camp','≈ $20–25 or dispersed nearby'],hotel:['Hotel','$$']};
+const CHECK = [
+ {g:'🛂 Documents',items:[
+  {id:'pass',t:'Passports valid for the whole trip',d:'Biometric passport for everyone, check expiry dates.',w:'now'},
+  {id:'esta',t:'ESTA for everyone',d:'$40.62 per person, valid 2 years. Only use the official site, apply weeks ahead.',l:'https://esta.cbp.dhs.gov/',w:'by July 2027',red:1},
+  {id:'idp',t:'Driving licence + International Driving Permit',d:'Every driver must be on the booking. Most listings say 21+, one Wrangler listing says 25+, so confirm.',l:'https://www.tcs.ch/',w:'spring 2027'},
+  {id:'ins',t:'Travel & health insurance',d:'US hospital costs are brutal. Add travel cancellation.',w:'with flights'},
+  {id:'cc',t:'Credit cards for deposits',d:'About $500 deposit per rig gets blocked, plus fuel and camping.',w:'before pickup'}]},
+ {g:'✈️ Flights & nights',items:[
+  {id:'fly',t:'Book flights Zurich ⇄ Seattle',d:'Edelweiss flies nonstop in summer (Mondays and Saturdays, some Thursdays, A350 since 2026). The 2025 season ended on 15 Sept, so check that mid-September 2027 is still covered; otherwise 1 stop.',l:'https://www.flyedelweiss.com/',w:'when the schedule is out',red:1},
+  {id:'hotel',t:'Hotel near SEA for arrival and last night',d:'Jet-lag night before pickup, one night before flying home.',w:'with flights'}]},
+ {g:'🚙 Rigs',items:[
+  {id:'so',t:'Message Seattle Overland',d:'Through Outdoorsy. Ask everything below in one message.',l:'https://www.outdoorsy.com/rv-rental/seatac_wa/2020_jeep_gladiator_428878-listing',w:'ASAP',red:1,q:['Are the Gladiator and the Tacoma (or two Jeeps) free 1–14 Sept 2027?','Are all our drivers aged 21–24 OK on these two rigs?','OK for maintained gravel like Bethel Ridge Road, FR 23 and Lolo Pass Road?','Price per mile over 150 a day, or a mileage package?','Is a Discover Pass included (another host includes one)?','Propane included? Extra table or chairs?','Return on 14 Sept at 3 pm or later?','Additional drivers and insurance through Outdoorsy']},
+  {id:'book',t:'Book both rigs on Outdoorsy',d:'Check protection plan and service fees.',w:'after the yes',red:1},
+  {id:'drivers',t:'Decide who drives which rig',d:'Add all drivers to the booking.',w:'with booking'}]},
+ {g:'🤠 Rodeo & river',items:[
+  {id:'rodeot',t:'Ellensburg Rodeo tickets',d:'Decide Sunday performance or the Monday final.',l:'https://en.wikipedia.org/wiki/Ellensburg_Rodeo',w:'when sales open',red:1},
+  {id:'float',t:'Reserve tubes/raft + shuttle for the Yakima Canyon',d:'Red’s Fly Shop or Rill’s. Labor Day is their busiest day.',l:'https://www.blm.gov/visit/yakima-river-canyon',w:'August 2027'},
+  {id:'desch',t:'Only if we swap in the Deschutes',d:'Boater pass on recreation.gov (50% released 26 weeks ahead, so about mid-March 2027), Warm Springs tribal permit, raft rental, WAG bags.',l:'https://www.recreation.gov/permits/251980',w:'March 2027'}]},
+ {g:'🏞️ Parks & camping',items:[
+  {id:'parks',t:'Park entries: pay per park or one annual pass per car',d:'Olympic and Rainier are not on the list of 11 parks with the $100 non-resident surcharge. The $250 America the Beautiful pass also covers Forest Service day fees, but paying per park is probably cheaper.',l:'https://www.nps.gov/aboutus/nonresident-fees.htm',w:'before trip'},
+  {id:'discover',t:'2 Discover Passes',d:'For the DNR camps (days 2–3) and state land. Annual $45 plus fees, or $10 a day.',l:'https://parks.wa.gov/passes-permits/get-park-pass/discover-pass',w:'day 1'},
+  {id:'ape',t:'Ape Cave timed ticket (day 10)',d:'2027 tickets go on sale 1 April, 7 am Pacific. One per vehicle.',l:'https://www.recreation.gov/timed-entry/10086990',w:'1 April 2027',red:1},
+  {id:'lower',t:'Lower Falls Campground, nights 9–10',d:'Reservable on recreation.gov; campers also skip the Lewis River parking pass.',l:'https://www.recreation.gov/camping/campgrounds/250032',w:'when it opens',red:1},
+  {id:'rainier',t:'Check Rainier 2027 entry rules',d:'No timed entry in 2026, decision for 2027 still open.',l:'https://www.nps.gov/mora/planyourvisit/timed-entry-reservations.htm',w:'spring 2027'},
+  {id:'fire',t:'Check fire restrictions the week before',d:'Mt Hood and Gifford Pinchot had campfire bans from July to October 2026.',w:'week before'},
+  {id:'mvum',t:'Download MVUM maps',d:'Gifford Pinchot, Mt Hood, Okanogan-Wenatchee. Legal roads and camping corridors.',l:'https://www.fs.usda.gov/media/151122',w:'before trip'}]},
+ {g:'🎒 On the road',items:[
+  {id:'offline',t:'Offline maps',d:'Google Maps offline areas plus onX Offroad or Gaia. No signal on the Olympic coast, around Takhlakh and the Lewis River.',w:'week before'},
+  {id:'esim',t:'US data eSIM',d:'For navigation and road checks.',w:'week before'},
+  {id:'food',t:'Bear-safe food storage',d:'Black bears: food and trash in the car at night, never in the tent.',w:'every night'},
+  {id:'water',t:'Water filter + 2 jerrycans',d:'Dispersed spots have no water.',w:'day 1'},
+  {id:'split',t:'Cost-splitting app for the group',d:'Splitwise or similar, from the first fuel stop.',w:'before trip'}]}
+];
+
+/* ================= HELPERS ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const store = {get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const dayDate = n => { const d = new Date(START); d.setDate(d.getDate()+n-1); return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}); };
+const poisOf = n => DATA.pois.filter(p => p.day === n);
+const poiById = id => DATA.pois.find(p => p.id === id);
+function hav(a,b){const R=6371,t=Math.PI/180,dl=(b[0]-a[0])*t,dn=(b[1]-a[1])*t,x=Math.sin(dl/2)**2+Math.cos(a[0]*t)*Math.cos(b[0]*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function gmapsDir(via){ // real Google Maps link with waypoints (max 9)
+  const p = via.map(v => v[0].toFixed(5)+','+v[1].toFixed(5));
+  let mid = p.slice(1,-1); if (mid.length > 8) { const step = mid.length/8; mid = Array.from({length:8},(_,i)=>mid[Math.floor(i*step)]); }
+  return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+p[0]+'&destination='+p[p.length-1]+(mid.length?'&waypoints='+encodeURIComponent(mid.join('|')):'');
+}
+
+/* ---- Wikipedia / Commons photos (loaded live) ---- */
+const wikiCache = {};
+const BAD = /(map|logo|seal|flag|locator|icon|coat_of_arms|signature|diagram|chart|graph|\.svg|commons-logo|symbol|plaque|blank|stamp|census|population)/i;
+async function wikiImgs(title, max=6){
+  if (!title) return [];
+  if (wikiCache[title]) return wikiCache[title];
+  const base = 'https://en.wikipedia.org/w/api.php?format=json&origin=*&redirects=1&action=query&titles='+encodeURIComponent(title);
+  wikiCache[title] = (async () => {
+    try {
+      const [a,b] = await Promise.all([
+        fetch(base+'&prop=pageimages|extracts&piprop=thumbnail|name&pithumbsize=1200&exintro=1&explaintext=1&exsentences=2').then(r=>r.json()),
+        fetch(base+'&generator=images&gimlimit=50&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=1000').then(r=>r.json())
+      ]);
+      const out = []; let extract = '';
+      const pg = a.query && a.query.pages ? Object.values(a.query.pages)[0] : null;
+      if (pg && pg.thumbnail) out.push({src:pg.thumbnail.source,page:'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(pg.pageimage||'')});
+      if (pg && pg.extract) extract = pg.extract;
+      const imgs = b.query && b.query.pages ? Object.values(b.query.pages) : [];
+      imgs.forEach(im => {
+        const ii = im.imageinfo && im.imageinfo[0]; if (!ii) return;
+        if (ii.mime !== 'image/jpeg' || ii.width < 700 || BAD.test(im.title)) return;
+        if (pg && pg.pageimage && im.title.replace(/^File:/,'').replace(/ /g,'_') === pg.pageimage) return;
+        out.push({src:ii.thumburl||ii.url,page:ii.descriptionurl});
+      });
+      const res = out.slice(0,max); res.extract = extract; return res;
+    } catch(e){ const r=[]; r.extract=''; return r; }
+  })();
+  return wikiCache[title];
+}
+async function poiImgs(p, max=6){
+  let r = await wikiImgs(p.wiki, max);
+  if (r.length < 2 && WIKI_FALLBACK[p.id]) { const f = await wikiImgs(WIKI_FALLBACK[p.id], max); const m=[...r,...f].slice(0,max); m.extract=r.extract||f.extract; r=m; }
+  return r;
+}
+async function dayImgs(n, max=8){
+  const lists = await Promise.all(poisOf(n).map(p => poiImgs(p,4)));
+  const out=[]; for (let i=0;i<4;i++) lists.forEach(l=>{ if(l[i]) out.push(l[i]); });
+  return out.slice(0,max);
+}
+
+/* ---- polyline decoder ---- */
+function decodePoly(str, prec=5){let i=0,lat=0,lng=0,c=[],f=Math.pow(10,prec);while(i<str.length){let b,s=0,r=0;do{b=str.charCodeAt(i++)-63;r|=(b&31)<<s;s+=5}while(b>=32);lat+=(r&1)?~(r>>1):(r>>1);s=0;r=0;do{b=str.charCodeAt(i++)-63;r|=(b&31)<<s;s+=5}while(b>=32);lng+=(r&1)?~(r>>1):(r>>1);c.push([lat/f,lng/f])}return c}
+
+/* ================= ROUTE DATA =================
+   Pre-computed once (Dec 2026) on OpenStreetMap roads with Valhalla, with every seasonal road OPEN,
+   i.e. the road network as it is in September. Each road segment was then re-timed like Google Maps
+   would: posted speed limits (capped at 70 mph for the campers), US rural defaults where no limit is
+   mapped, ~50 km/h on graded gravel, slower on twisty mountain roads. Pure driving, no stops. */
+const ROUTES = {"days":[{"n":1,"km":222.7,"h":3.14,"gravel":2,"g":"avl`H~cmiVb}Q{LnnN~}FxrA|nWbeIn\\`rBdlB~pH|`PfjBnzHf}CzaQzeAbaQn|@|bB|iAvyKzrA~wBeeFrwT|kBpuFpt@hcHaeDlxLlzApyNw}@vhDnfBbnH`gCroCd~BbrLqYd{KtfDvgVzNfjWsdAnhG``AxmHwp@drJkqAbBye@~nBkaBt_AkqI~aBgnB}xCaoHmn@inDwqBmmAz}@afCflK{sCdgBwjCqmFgyD{dBahPiUqoJ{yEifDlBqxBoxD"},{"n":2,"km":115.7,"h":2.0,"gravel":6,"g":"y{u`H~|{rV~pA`hC{WbcAsGx`E_}@`nAucAowC}ZkgCqfBmuEuWqgCtWpgCpfBluE|ZjgCtcAnwCscA~`AWxnG|u@btHkVtgCacCpuK{n@v}FseDb_HydA|oK~^phCv_CndFwb@zeAo}AwLek@p]e~@jrBgzHrcBsnIh|AacEhiCy|B`[fNMeq@aEyb@odAsnDyaNqx@ye@yxA}mEix@ex@}@oqCinDoPYrt@meArc@or@qLkTu|B|`Ay~FUabBb`@cwA{MkF"},{"n":3,"km":159.7,"h":3.26,"gravel":2,"g":"azzbHj~ztVhWgNvE{`HaPak@|t@ckA~Dyq@am@}aEsHcfDq~@y`Gkl@ka@xN{w@usCk_EyXmkBnE`hA~fDvbFsNnx@zc@vNl`@vwA`}AtaP}Dft@yt@njA|Otk@_F`dH}g@`dBUphB}`Ax~FvMfjBn_@vZwlC~cCyf@vcFec@h_AyaD~vCin@pAyMv|C_fEnlD}ZkQ{i@g}BoaAsEsc@lGkmAdhBocAyEyxAgmAojCrH}mBaa@sdCmnE|EixCyqAykDgOypDxb@ovHlUufQ}k@anGg\\_hTmZajBfpDokS{SwpD~R_iCyl@y|AyHzz@Ii`BkmBytAab@otEc]c_@w|@xeM`m@sh@w\\bd@wO`BF{dA{uC{d@kn@a`BoiA_G{P~bIum@~j@"},{"n":4,"km":390.7,"h":6.07,"gravel":12,"g":"qh{dHldxrV`}Dcs\\t^}aTniB}pDi`BcsVtaG}p`At~HsdNyxDkoFbaA_sPhwCyzAdtCvnDd_Hml@dhQsgt@rdFbyEn~]dwJxwHzi@||IabG~qCnwDwEmcFnmHyeF`mZ}aCfpKebHfwFebK}f@aw]kbKowKrZm`Q}`HgqFm{Pera@uuCs{BixAg_IqwEqeCuWofFrwF{vIdeAqfMnuBmpBfxBiaQffD}qHb]{{N}bEmlId_OqzHhyLmbQzp@ivIblGw~K|nFcsTemAekNnzB{}SsbCqoNgtDzdBk}DbyPolGd[ogBk}C"},{"n":5,"km":122.1,"h":3.63,"gravel":55,"g":"ugx_Hnlt`Vbn@jh@_Dv\\tq@nYtJv{@|Aec@|x@yl@bnBdqAn`Bk[xlAcsHxlB}_GnmBuhBnhAg@pWe~@kb@o~AoImuDeY_`ApmD{b@nmAvPfsEyeCxt@kzAdlBoi@bA_oJ}yAx@cD~`Am~FwBga@cuA}`AqgA{Ln|@_Geh@kV~SAue@mt@|MaMub@omAgOuSuw@akBvM`kBwMtStw@nmAfO`Mtb@lt@}M@te@jV_T~Fdh@zLo|@|`ApgAl`@|tAf_G|BdEwhElxEQ|e@i}@tiHg@aAcfEjqBEOup@fkArD{Bb\\|_AeB^|n@dn@bE|hHwjE|nCwq@bm@ahAhYrM~E|t@xqAeiA~EokBln@|^uK|~At_A_cBlcAzS"},{"n":6,"km":109.0,"h":2.25,"gravel":18,"g":"sq~|Gjwj~UtQovBxTeNda@bHrRag@fVuJpz@zg@x[{HlaB{uBjUhC`QzZkInrA|J|U`fAcgAn_AnQxl@kb@nSdEnOrh@l[cQhd@`YrMiF}HvRfOhDbB`V`NbGiA`M_HYhJgL{^}m@|MsKpVzQrIyj@|ViVby@x_@d|@sK|uBrjC~}B|`@tU~[~JaF|pBfvAl~@zJ|hA|}CxRs@fs@i_AzB~jApStnAqFxfBtGviAqs@xsBwbD`nE_{@~t@e_BvpCgpAzQmaBbvAgaBzjDe[n@iAzPoC`TxWeDooBr}K{KxgCtnAbV|p@vmBdq@pt@uGxp@tIls@qNzx@dYdu@zF~gAlXfz@mBzv@|]h[pZjhA|c@gC|QhWmErkBpb@~]tf@fnB}@xeA~iAhyBlH|~@uD|cCqK~^fIrf@mC|}Be]diE~HzdAoW`Fm]pu@Zb[gSrUeXneA_]bOgE{t@uZpyAvGck@oGcj@cKbo@oE{^mCnWsOmRqc@d}Bak@aBfOho@}i@i\\eP~BmMn[a[oWy\\tG}ZeN"},{"n":7,"km":207.3,"h":4.33,"gravel":28,"g":"eth|GlgibVxtA~]r^o_@|i@h\\gOio@`k@`Bpc@e}BpZxYbKco@GfvAtZqyAfEzt@~\\cOpk@gxB|u@s|@fs@pzApKfaEx`Ald@b}@h|BqNdlBhYjpA_KfpPgc@pq@}e@vqD|DdwD}TzQt^jyBl`@zSd@ziAf[hIjq@fnB|fAvnH}dAf^_qEbuFwMxeDkm@~pCcfBxyCte@b`BhY_@gRjHa`EoQsuBohBeeBeV{v@gp@mtHpm@oaCihC`PgaBobAphAinAaaBoGdrA}m@tLcOp}@i_E`ZqsBuv@fqAdkBlyAt~Ik]wBu`@z|@}n@etFmZ~Zmz@kzAvt@hdF{Avn@mc@y`D~PtjI_QujIlc@x`DzAwn@wt@idFlz@jzAlZ_[|n@dtFt`@{|@j]vBexAk|I_rA}lB`sBbv@``EiZjNi}@|m@uLtIurAblApaBjcAehA}Pz`BnaChhCltHqm@zv@fp@deBdVzvB~hBds@qLhdApk@bjBwn@|k@tKfp@|kBlbBxlAvpDldItzAtcA}a@hiAkw@v[s}@sq@`a@tgAwe@v~BihD`yAosCv_ImMzlBydAhmA"},{"n":8,"km":187.4,"h":4.1,"gravel":18,"g":"sv_|GlgmfVytD|~CfIlpAsWfs@dXpbDk|@~fCtP`oEg[fcCdBdwCw`CnHjNkxEpa@cxBpaAcbB{ScvClq@e}AkNi|Ajc@wvCwpCi{BjBia@kt@gZ{jAsbCyWxC|Dx`@sa@{{CrXtBdh@noAlKua@et@sgAbZc~@aa@q}@lFxw@u]fNdJe_@}UwGiBii@hBhi@|UvGqIr_@`]uNkGmw@h_AzSnT}vCs]g`@pl@{jBon@r`A{\\aZnhBkwIag@euAl`D{`Ct]tMjz@wz@phBgg@iHq^oeFwwBnNgNy{AwvAp}BfNjvB`iBzv@{J~_A`k@lnBgn@bn@fM`n@jjBlbBxlAvpDldItzAtcAfjBhbBd_Bxa@zmFnsLvX~`CaJxfa@xj@wAno@cSjGgyAdkF_dEnd@e_CzxAi`An|@c`Drc@moEkb@_tDtjBg{Cnw@uSnc@gcAb~BikBntBPtpAy{@xj@rWhfBgfBtiD|lC~gBq{@oDkpD~sAgmE``@chHnh@ez@sw@vf@_I}m@ns@iY"},{"n":9,"km":184.9,"h":4.24,"gravel":12,"g":"elmyGjydeVos@hY~H|m@rw@wf@oh@dz@a`@bhH_tAfmEnDjpD_hBp{@m}CapCqrBjiByj@sWupAx{@cuBCo}BzjBoc@fcAow@tSsiBrxCza@feDs[xkDzkB{Tsg@fvA{]fjFdeApqFeUrgC`dAd~B{GvpA|~@rHcc@d_A`~@hLp]o_AblBnPhm@at@p[nMpEuj@dqCa|@dsDz\\yFhgBpn@rwFjp@wf@xLxPux@f|BzoB`\\k{@pt@~Ahl@xeAvZne@pbAbv@o@sg@d`A~q@ta@zk@oY~CjeBrrBbz@eAvkA`Ytc@aYuc@dAwkAerBiy@mDefBak@pYyr@wa@rg@e`Acv@n@oe@qbAyeAwZ_Bil@j{@qt@{oBa\\tx@g|ByLyPkp@vf@qn@swFxFigBjVvh@d|A{t@diBxb@Ee~@`{AtD|`@si@fb@lNbJrzA~o@bS|o@s`@bDkc@bq@jfA{Dt\\fxAlmAvnBct@lpBha@dvA|vA`wC}NnzAko@_N|u@|iBkJgZnKuEzj@ls@j@dzAjhAxmDs`Al|@d_AqHce@leAg\\l@gy@uh@cpAro@qjCy_B_yDmCeoAgs@ugB{u@`Zwl@a}@mgCqWqwAbn@gwCa`CeNy{@"},{"n":10,"km":93.1,"h":1.97,"gravel":0,"g":"u~uxGnt{fVSnQfHpIpEv^fR|Rjl@dQ`Jfc@pkAtu@zW@~R}g@tj@gErj@`E~cAdYxVuFv_@ls@~KrHta@p@bRy\\r@tb@tr@deAlCdoAxWnb@jFt`@|O`WrDx_@hNpDvYju@_^vx@SlZcDlGrBjMyIrHuC|TfDpTzRrOpO|i@Stv@o}@|VkJnNdKn]lt@hr@lDpq@`Oj{@Vng@eNhq@uWlFbNbNv@rg@ac@jq@mGfiAyJdFzDr\\zMpPuGht@rFnf@gSh\\sDpm@uKnRsElj@{QrCbMd]nKtIfAzW_K~SyOdAsHb[sS|IvE~d@}Fds@aVb]}J~h@|A|[yP|OuJt`@`GfLd`@hRl[u@gFzOmVnFey@eC_v@_RsC~Xs[`VcYe]bYd]r[aVrC_Y~u@~Qdy@dClVoF|EoNc[He`@iRaGgLtJu`@xP}O}A}[|J_i@`Vc]|Fes@wE_e@rS}IrHc[xOeA~J_TgA{WoKuIcMe]zQsCrEmj@tKoRrDqm@fSi\\sFof@tGit@{MqP{Ds\\xJeFlGgiA`c@kq@w@sg@cNcNtWmFdNiq@Wog@aOk{@mDqq@mt@ir@eKo]jJoNn}@}VRuv@qO}i@{RsOgDqTtC}TxIsHsBkMbDmGRmZ~]wx@wYku@iNqDsDy_@}OaWkFu`@yWob@mCeoAur@eeAs@ub@cRx\\ua@q@_LsHw_@ms@yVtF_dAeYsj@aEuj@fE_S|g@{WAqkAuu@aJgc@kl@eQgR}RqEw^gHqIRoQ"},{"n":11,"km":197.8,"h":4.08,"gravel":10,"g":"u~uxGnt{fVlfDz|DpwAcn@~jFjy@|fCbqIn`BchHppCaeCvhD|_B{AjxAr{DkMvw@`}A`yG|_AjrElaD|cHgtJjxCax@vnA_mEfdGmwH|eDiTl{FdwOpiBua@r|@j[h|B~mHqv@adDdZqq@u\\vu@isIweRrx@}|V_lBosPe^atQr|@lQzRpyBviFsG|tAtpFfqEniGpkEzc@fp@haAxeE|bQd_Cp`Dv}@heHnaBfnAs{AaaAscAorHe_BqfB~_E_KvcFxlFlkHm`A}wBt}AdiBK_f@`kA"},{"n":12,"km":100.3,"h":2.14,"gravel":8,"g":"gmgtG`fkfV_Dps@hDtf@`Jp^rOpPnCpT`WnNdKr]x@zVgDjOpDzKxKeJzLfIp`@zjAm@|S|WbJtHx_@rO~BzF~XhWdBrSh^v_@hRnBj_@xS~_@kMqw@kLyPxI_g@kRqa@wGkj@bAgn@jP_fAoMsLnMrLkP~eAcAfl@fG|j@zR~b@yI~f@jLxPx`@|lBbTzsB~^j~@xHr`@ba@`o@t[tUx`@nHrInK~e@`Gb^{aB~k@ctAdnAybArc@cs@dq@cuC{]}wEzCaObOmPbCm`@rMsIfC}Kqs@uxBsDer@jHaMfVhE`WgeA|I{vFcGuYcX_WzCsJzVqKbB{IeQqx@mIyFzAeXiFkJxFsP}CcN|@{XmRnd@}IqFiRt@se@`U{CwLvLmPkGqGg\\vU[vTmEsBk@wNyU}@cF`Nga@lMla@qM`IgF`EbJ`UdAFmTh]}UhFvGwLlPzCvLre@aUhRu@|IpFlRod@aAlW`DpOyFrPhFjJ{AdXlIxFdQpx@cBzI{VpK{CrJbX~VbGtY}IzvFaWfeAgViEkH`MrDdr@ps@txBgC|KsMrIcCl`@cOlP{C`Oz]|wEeq@buCsc@bs@enAxbA_l@btAc^zaB_f@aGuLgMw_@_Hs[sVe_@{l@yHs`@__@k~@cT{sBqKuh@uZuk@a@y[eb@{UsSi^iWeB{F_YsO_CuHy_@}WcJl@}S}]agAoOaMyIbLaFuKvCoQqAyYeNk`@iSyHoCqTsOqPaJq^iDuf@~Cqs@"},{"n":13,"km":105.9,"h":2.28,"gravel":10,"g":"gmgtG`fkfV~e@akAeiBJ|wBu}AmkHl`AwcFylF}yAg`@maAj`@bZ|Zks@oIinAy}CcCofAq~@enAe}A_mIsk@i@yBg_AiiEka@ekD{}Fch@{MyeAocFkjCsAU}_Bgi@e@mEm_@klCpZg@}f@cDy{BcuAkhAya@jkFfItlCh]t~@nLpoGl`A|lCp@vgHlbAdyDlChfEuYjjCsqAvsEs}@zl@v@b`Cs_CbWagF`rGgyAqL{rBz|AmtBs{@eeE}sG"},{"n":14,"km":336.0,"h":4.45,"gravel":3,"g":"ol}vG~jqfVrzHppI|zQsxJr|FbxOj}Crk@p}K`lt@|lDnmI}pDb|o@_~AhaJetM`oFgjGp_Lot[xrIezXbmYahXd|Iq_Wm}A_vKfcEoao@wnFebQhtRmsNkKyiJnyEugb@mqNopJgeGo{Mof}@ipKs_SwtI}n@_pAuaWarN_eGe_RnO"}]};
+const LONG_DAY = 6.5; // hours of pure driving that make a day "long"
+const COL = ['#e8710a','#d93025','#c99700','#188038','#1a73e8','#9334e6','#00897b'];
+const dayCol = n => COL[(n-1)%COL.length];
+const fmtH = h => { let H=Math.floor(h), M=Math.round((h-H)*60); if (M===60){H++;M=0;} return M ? `${H} h ${M} min` : `${H} h`; };
+let SEASONAL = [];
+const seasonalOf = n => SEASONAL.filter(s => s.days.includes(n));
+// drive times everywhere on the page come from the routed numbers
+DATA.days.forEach((d,i) => { d.drive = '≈ ' + fmtH(ROUTES.days[i].h) + ' driving'; });
+
+/* ================= MAP ================= */
+const map = L.map('map',{zoomControl:false,worldCopyJump:false}).setView([46.6,-122.2],7);
+L.control.zoom({position:'bottomright'}).addTo(map);
+L.control.scale({imperial:false,position:'bottomright'}).addTo(map);
+const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
+const LAYERS = {
+  map:L.tileLayer(ESRI+'World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri, HERE, Garmin, © OpenStreetMap contributors'}),
+  ter:L.tileLayer(ESRI+'World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri, HERE, Garmin, USGS, © OpenStreetMap contributors'}),
+  sat:L.layerGroup([
+    L.tileLayer(ESRI+'World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery © Esri, Maxar, Earthstar Geographics'}),
+    L.tileLayer(ESRI+'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,opacity:.75}),
+    L.tileLayer(ESRI+'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19})
+  ])
+};
+LAYERS.map.addTo(map);
+document.querySelectorAll('#layerSeg button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#layerSeg button').forEach(x=>x.classList.toggle('on', x===b));
+  Object.values(LAYERS).forEach(l=>map.removeLayer(l));
+  LAYERS[b.dataset.l].addTo(map);
+});
+
+map.createPane('routes'); map.getPane('routes').style.zIndex = 420;
+map.createPane('season'); map.getPane('season').style.zIndex = 430;
+
+const routeState = DATA.days.map((d,i) => ({geom:decodePoly(ROUTES.days[i].g), km:ROUTES.days[i].km, h:ROUTES.days[i].h, gravel:ROUTES.days[i].gravel, snapped:true}));
+SEASONAL = DATA.closures.map(c => ({...c, days:[c.day], geom:sliceSeg(c)}));
+const routeLayers = DATA.days.map((d,i) => {
+  const g = routeState[i].geom;
+  const casing = L.polyline(g,{pane:'routes',color:'#fff',weight:9,opacity:1,lineJoin:'round',lineCap:'round'}).addTo(map);
+  const line = L.polyline(g,{pane:'routes',color:dayCol(d.n),weight:5,opacity:1,lineJoin:'round',lineCap:'round'}).addTo(map);
+  const hit = L.polyline(g,{pane:'routes',color:'#000',weight:20,opacity:0}).addTo(map);
+  hit.bindTooltip(`<b>Day ${d.n} · ${esc(d.title)}</b><br>${fmtH(routeState[i].h)} driving · ${fmt(routeState[i].km)} km<br><span style="color:#70757a">click for the day plan</span>`,{sticky:true,className:'gt',direction:'top'});
+  hit.on('click', () => selectDay(d.n, true));
+  hit.on('mouseover', () => { hovered = d.n; styleRoutes(); });
+  hit.on('mouseout', () => { hovered = null; styleRoutes(); });
+  return {casing,line,hit};
+});
+let selected = null, hovered = null;
+function styleRoutes(){
+  routeLayers.forEach((r,i) => {
+    const n = i+1, on = selected===n || hovered===n, dim = selected!==null && selected!==n && hovered!==n;
+    r.casing.setStyle({weight: on?12:9, opacity: dim?.45:1});
+    r.line.setStyle({weight: on?7.5:5, opacity: dim?.3:1});
+  });
+  const top = hovered || selected;
+  if (top) { const r = routeLayers[top-1]; r.casing.bringToFront(); r.line.bringToFront(); r.hit.bringToFront(); }
+}
+
+/* overnight markers */
+const startIcon = L.divIcon({className:'',html:'<div class="daymk start">🏁</div>',iconSize:[30,30],iconAnchor:[15,15]});
+L.marker([47.42,-122.297],{icon:startIcon,zIndexOffset:900}).addTo(map).bindTooltip('<b>Start & finish</b> · SeaTac (Seattle Overland)',{className:'gt',direction:'top'}).on('click',()=>selectDay(1,true));
+DATA.days.forEach((d,i) => {
+  if (d.n===14) return;
+  const g = routeState[i].geom, end = g[g.length-1];
+  L.marker(end,{icon:L.divIcon({className:'',html:`<div class="daymk" style="border-color:${dayCol(d.n)}">${d.n}</div>`,iconSize:[22,22],iconAnchor:[11,11]}),zIndexOffset:800}).addTo(map)
+   .bindTooltip(`<b>Night ${d.n}</b> · ${esc(d.camp)}`,{className:'gt',direction:'top'}).on('click',()=>selectDay(d.n,true));
+});
+
+/* seasonal roads: open in September, closed in winter */
+const seasonLayer = L.layerGroup();
+SEASONAL.forEach(s => {
+  const tip = `<b>☀️ ${esc(s.name)}</b><br>${esc(s.season)}<br><span style="color:#188038">✓ open when we drive it: Day ${s.days.join(' & ')} (${s.days.map(dayDate).join(', ')})</span>`;
+  s.lines = [L.polyline(s.geom,{pane:'season',color:'#fff',weight:2.5,opacity:.95,dashArray:'6 7',lineCap:'butt',interactive:false}).addTo(seasonLayer),
+   L.polyline(s.geom,{pane:'season',color:'#000',weight:16,opacity:0}).bindTooltip(tip,{sticky:true,className:'gt'}).addTo(seasonLayer)];
+  const mid = s.geom[Math.floor(s.geom.length/2)];
+  s.badge = L.marker(mid,{pane:'season',icon:L.divIcon({className:'',html:'<div class="sunmk">☀️</div>',iconSize:[24,24],iconAnchor:[12,12]})}).bindTooltip(tip,{className:'gt',direction:'top'});
+});
+seasonLayer.addTo(map);
+const badgeLayer = L.layerGroup(SEASONAL.map(s=>s.badge));
+function refreshBadges(){ const show = seasonOn && map.getZoom() >= 8; if (show && !map.hasLayer(badgeLayer)) badgeLayer.addTo(map); if (!show && map.hasLayer(badgeLayer)) map.removeLayer(badgeLayer); }
+map.on('zoomend', refreshBadges);
+let seasonOn = true;
+$('#tglSeason').onclick = () => { seasonOn = !seasonOn; seasonOn ? seasonLayer.addTo(map) : map.removeLayer(seasonLayer); refreshBadges(); syncSeasonBtns(); };
+function syncSeasonBtns(){ $('#tglSeason').classList.toggle('on', seasonOn); const b = document.getElementById('sbtn'); if (b) { b.classList.toggle('on', seasonOn); b.textContent = seasonOn ? '☀️ Highlighted on the map' : '☀️ Highlight them on the map'; } }
+
+/* POI markers */
+const poiLayer = L.layerGroup().addTo(map);
+const poiMarkers = {};
+const catOn = Object.fromEntries(Object.keys(CAT).map(k=>[k,true]));
+let stopsOn = true;
+DATA.pois.forEach(p => {
+  const ic = L.divIcon({className:'',html:`<div class="pin cat-${p.cat}"><div class="pb"></div><div class="pe">${CAT[p.cat].e}</div></div>`,iconSize:[24,32],iconAnchor:[12,30]});
+  const m = L.marker(p.ll,{icon:ic,riseOnHover:true,zIndexOffset:500}).bindTooltip(`<b>${esc(p.name)}</b><br><span style="color:#70757a">Day ${p.day} · ${CAT[p.cat].n}</span>`,{className:'gt',direction:'top',offset:[0,-28]});
+  m.on('click', () => openPoi(p.id));
+  poiMarkers[p.id] = m;
+});
+function refreshPois(){
+  // overview zoom: only the selected day's stops; zoomed in: all stops
+  const z = map.getZoom();
+  DATA.pois.forEach(p => {
+    const m = poiMarkers[p.id];
+    const show = stopsOn && catOn[p.cat] && (z >= 8 || p.day === selected);
+    if (show && !poiLayer.hasLayer(m)) poiLayer.addLayer(m);
+    if (!show && poiLayer.hasLayer(m)) poiLayer.removeLayer(m);
+  });
+}
+map.on('zoomend', refreshPois);
+$('#tglStops').onclick = () => { stopsOn = !stopsOn; $('#tglStops').classList.toggle('on', stopsOn); refreshPois(); };
+
+function totals(){
+  const km = routeState.reduce((a,r)=>a+r.km,0), h = routeState.reduce((a,r)=>a+r.h,0);
+  const longest = routeState.reduce((b,r,i)=> r.h>routeState[b].h?i:b, 0);
+  return {km,h,longest:longest+1,snapped:true};
+}
+function updateTotals(){ const t = totals(); $('#statKm').textContent = '~'+fmt(Math.round(t.km/50)*50); }
+
+/* ================= PANEL ================= */
+let panelMode = 'overview';
+const panel = $('#panel');
+function setTab(t){ $('#tabRoute').classList.toggle('on', t==='route'); $('#tabStops').classList.toggle('on', t==='stops'); }
+const wideScreen = () => window.innerWidth > 860;
+const padTL = () => [wideScreen() && !$('#gm').classList.contains('collapsed') ? 420 : 30, 70];
+
+function renderOverview(){
+  panelMode = 'overview'; selected = null; setTab('route'); styleRoutes(); refreshPois();
+  const t = totals(), maxH = Math.max(...routeState.map(r=>r.h));
+  const scale = Math.max(9, Math.ceil(maxH));
+  const seasDays = [...new Set(SEASONAL.flatMap(s=>s.days))].sort((a,b)=>a-b);
+  panel.innerHTML = `
+    <div class="sum">
+      <div><b>${fmtH(t.h)}</b><small>pure driving</small></div>
+      <div><b>${fmt(t.km)}</b><small>km in total</small></div>
+      <div><b>${fmtH(t.h/14)}</b><small>per day on average</small></div>
+    </div>
+    <div class="season">☀️ <b>This is the September 2027 route.</b> It uses ${SEASONAL.length} roads that are only open from early summer to autumn (Chinook &amp; Cayuse Pass, Sunrise Road, Stevens Canyon, FR 99 to Windy Ridge, Lost Lake &amp; Lolo Pass). All of them are normally open in September; in winter Google Maps routes around them.
+      <br><button class="sbtn ${seasonOn?'on':''}" id="sbtn">${seasonOn?'☀️ Highlighted on the map':'☀️ Highlight them on the map'}</button></div>
+    <div class="sec-h">Driving per day <small>hours behind the wheel, no stops</small></div>
+    <div class="hchart">
+      ${[3,6].map(v=>`<div class="gl" style="bottom:${v/scale*90}px"><span>${v} h</span></div>`).join('')}
+      ${routeState.map((r,i)=>`<button class="hbar ${r.h>LONG_DAY?'long':''}" data-d="${i+1}" style="height:${Math.max(4,r.h/scale*90)}px;background:${dayCol(i+1)}" title="Day ${i+1}: ${fmtH(r.h)}, ${fmt(r.km)} km"></button>`).join('')}
+    </div>
+    <div class="hlab">${routeState.map((r,i)=>`<span>${i+1}</span>`).join('')}</div>
+    <div class="sec-h">Day by day <small>click a day to zoom in</small></div>
+    <ul class="steps">${DATA.days.map((d,i) => { const r = routeState[i], lg = r.h > LONG_DAY, ss = seasonalOf(d.n).length; return `
+      <li class="step" data-d="${d.n}">
+        <div class="dot" style="background:${dayCol(d.n)}">${d.n}</div>
+        <div><div class="t">${esc(d.title)}</div><div class="s">${dayDate(d.n)}${r.gravel>=10?`<span class="chipx gr">🛞 ${r.gravel} km gravel</span>`:''}${ss?'<span class="chipx sun">☀️ seasonal</span>':''}${lg?'<span class="chipx lg">long day</span>':''}</div></div>
+        <div class="meta ${lg?'long':''}">${fmtH(r.h)}<small>${fmt(r.km)} km</small></div>
+      </li>`; }).join('')}</ul>
+    <div class="foot"><b>How the times are calculated:</b> real roads from OpenStreetMap, routed with OSRM (car profile, timed much like Google Maps). Pure driving, no stops. The map loads full-detail lines in the background. Gravel kilometres are our own estimate per day. Plan 1–3 h extra a day for hikes, swims and photo stops.</div>`;
+  panel.querySelectorAll('.step,.hbar').forEach(s => s.onclick = () => selectDay(+s.dataset.d, true));
+  $('#sbtn').onclick = () => $('#tglSeason').click();
+  panel.scrollTop = 0;
+}
+function carousel(el, imgs){
+  if (!imgs.length) { el.innerHTML = '<div class="ph-empty">📷 no photos found</div>'; return; }
+  let i = 0;
+  el.innerHTML = `<div class="slides">${imgs.map(im=>`<img loading="lazy" src="${esc(im.src)}" alt="">`).join('')}</div>
+    ${imgs.length>1?'<button class="nav-b p">‹</button><button class="nav-b n">›</button>':''}
+    <span class="cnt">1 / ${imgs.length}</span><a class="cred" target="_blank" rel="noopener" href="${esc(imgs[0].page||'#')}">Wikimedia Commons ↗</a>`;
+  const sl = el.querySelector('.slides'), cnt = el.querySelector('.cnt'), cred = el.querySelector('.cred');
+  const go = k => { i = (k+imgs.length)%imgs.length; sl.style.transform = `translateX(${-i*100}%)`; cnt.textContent = `${i+1} / ${imgs.length}`; cred.href = imgs[i].page||'#'; };
+  const p = el.querySelector('.p'), n = el.querySelector('.n');
+  if (p) { p.onclick = e => {e.stopPropagation(); go(i-1)}; n.onclick = e => {e.stopPropagation(); go(i+1)}; }
+  let x0=null; el.ontouchstart = e => x0 = e.touches[0].clientX; el.ontouchend = e => { if (x0==null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx)>40) go(i+(dx<0?1:-1)); x0=null; };
+}
+function fitDay(n){
+  const b = L.latLngBounds(routeState[n-1].geom);
+  map.flyToBounds(b,{paddingTopLeft:padTL(),paddingBottomRight:[50,80],duration:.9,maxZoom:11});
+}
+function selectDay(n, fly){
+  const d = DATA.days[n-1], st = routeState[n-1], lg = st.h > LONG_DAY, ss = seasonalOf(n);
+  selected = n; panelMode = 'day'; setTab('route'); styleRoutes(); refreshPois();
+  if (fly) fitDay(n);
+  panel.innerHTML = `
+    <div style="position:relative"><button class="pc-back" id="pcBack" title="Back to the whole route">←</button><div class="pc-photo" id="pcPh"><div class="ph-empty">loading photos…</div></div></div>
+    <div class="pc-main"><h3><span style="color:${dayCol(n)}">●</span> Day ${d.n} · ${esc(d.title)}</h3><div class="sub">${dayDate(d.n)} · ${esc(d.sub)}</div></div>
+    <div class="pc-stats">
+      <div><b class="${lg?'long':''}">${fmtH(st.h)}</b><small>pure driving</small></div>
+      <div><b>${fmt(st.km)} km</b><small>${fmt(st.km/1.609344)} mi</small></div>
+      <div><b>${st.gravel} km</b><small>gravel / dirt</small></div>
+    </div>
+    ${lg?`<div class="pc-note lg"><b>Long driving day.</b> ${fmtH(st.h)} behind the wheel before any stops, so this is a full day. Start early or think about trimming a detour.</div>`:''}
+    ${ss.length?`<div class="pc-note sun">☀️ <b>Seasonal road${ss.length>1?'s':''} today:</b> ${ss.map(s=>`${esc(s.name)} <span style="opacity:.8">(${esc(s.season.charAt(0).toLowerCase()+s.season.slice(1))})</span>`).join('; ')}. All open on ${dayDate(n)} ✓. Google Maps will route around ${ss.length>1?'them':'it'} until ${ss.length>1?'they reopen':'it reopens'}.</div>`:''}
+    <div class="pc-actions">
+      <a class="pc-act primary" href="${gmapsDir(d.via)}" target="_blank" rel="noopener"><i>➦</i>Google Maps</a>
+      <button class="pc-act" id="pcPlan"><i>📅</i>Day plan</button>
+      <button class="pc-act" id="pcPrev" ${n===1?'disabled style="opacity:.35"':''}><i>‹</i>Day ${n-1||''}</button>
+      <button class="pc-act" id="pcNext" ${n===14?'disabled style="opacity:.35"':''}><i>›</i>Day ${n<14?n+1:''}</button>
+    </div>
+    <div class="pc-row"><span class="ri">🛣️</span><div>${esc(d.road)}</div></div>
+    <div class="pc-row"><span class="ri">⛺</span><div>${esc(d.camp)}</div></div>
+    <div class="pc-row"><span class="ri">💡</span><div>${esc(d.tip)}</div></div>
+    <div class="sec-t">Plan</div>
+    <div class="pc-plan">${d.plan.map(p=>`<div class="pp"><b>${esc(p[0])}</b><span>${esc(p[1])}</span></div>`).join('')}</div>
+    <div class="sec-t">Stops on this day</div>
+    <div class="pc-pois">${poisOf(n).map(p=>`<div class="pc-poi" data-p="${p.id}"><div class="im" data-im="${p.id}"></div><div class="n">${CAT[p.cat].e} ${esc(p.name)}</div></div>`).join('')}</div>`;
+  $('#pcBack').onclick = () => { renderOverview(); fitAll(); };
+  $('#pcPlan').onclick = () => openDayModal(n);
+  if (n>1) $('#pcPrev').onclick = () => selectDay(n-1,true);
+  if (n<14) $('#pcNext').onclick = () => selectDay(n+1,true);
+  panel.querySelectorAll('.pc-poi').forEach(el => el.onclick = () => openPoi(el.dataset.p));
+  panel.scrollTop = 0;
+  dayImgs(n).then(imgs => { if (selected===n && panelMode==='day') carousel($('#pcPh'), imgs); });
+  poisOf(n).forEach(p => poiImgs(p,1).then(im => { const el = panel.querySelector(`[data-im="${p.id}"]`); if (el && im[0]) el.style.backgroundImage = `url("${im[0].src}")`; }));
+}
+function openPoi(id){
+  const p = poiById(id); if (!p) return;
+  panelMode = 'poi'; selected = p.day; styleRoutes(); refreshPois();
+  map.flyTo(p.ll, Math.max(map.getZoom(), 10), {duration:.8});
+  if (wideScreen() && !$('#gm').classList.contains('collapsed')) setTimeout(()=>map.panBy([-190,0]), 850);
+  poiMarkers[id].openTooltip();
+  panel.innerHTML = `
+    <div style="position:relative"><button class="pc-back" id="pcBack" title="Back">←</button><div class="pc-photo" id="pcPh"><div class="ph-empty">loading photos…</div></div></div>
+    <div class="pc-main"><h3>${esc(p.name)}</h3><div class="sub">${CAT[p.cat].e} ${CAT[p.cat].n} · Day ${p.day}</div></div>
+    <div class="pc-actions">
+      <a class="pc-act primary" href="https://www.google.com/maps/search/?api=1&query=${p.ll[0]},${p.ll[1]}" target="_blank" rel="noopener"><i>📍</i>Google Maps</a>
+      <button class="pc-act" id="pcDay"><i>📅</i>Day ${p.day}</button>
+      <a class="pc-act" href="https://en.wikipedia.org/wiki/${encodeURIComponent(p.wiki)}" target="_blank" rel="noopener"><i>📖</i>Wikipedia</a>
+      ${p.link?`<a class="pc-act" href="${esc(p.link)}" target="_blank" rel="noopener"><i>🔗</i>Track info</a>`:''}
+    </div>
+    <div class="pc-row"><span class="ri">ℹ️</span><div>${esc(p.txt)}</div></div>
+    <div class="pc-row" id="pcExtract" style="color:#5f6368;font-size:13.5px"></div>`;
+  $('#pcBack').onclick = () => selectDay(p.day, true);
+  $('#pcDay').onclick = () => selectDay(p.day, true);
+  panel.scrollTop = 0;
+  poiImgs(p,8).then(imgs => { if (panelMode==='poi') { carousel($('#pcPh'), imgs); if (imgs.extract) $('#pcExtract').innerHTML = `<span class="ri">📖</span><div>${esc(imgs.extract)}</div>`; } });
+}
+function renderStops(){
+  panelMode='stops'; selected=null; setTab('stops'); styleRoutes();
+  if (!stopsOn) { stopsOn = true; $('#tglStops').classList.add('on'); }
+  refreshPois();
+  const allOn = Object.keys(catOn).every(k=>catOn[k]);
+  const list = DATA.pois.filter(p => catOn[p.cat]);
+  panel.innerHTML = `<div class="catbar">${Object.keys(CAT).map(c=>`<button class="chip ${!allOn&&catOn[c]?'on':''}" data-c="${c}">${CAT[c].e} ${CAT[c].n.replace('National park / forest','Parks')}</button>`).join('')}</div>
+   <ul class="steps">${list.map(p=>`<li class="step" data-p="${p.id}"><div class="dot" style="background:#fff;box-shadow:0 0 0 1px #dadce0;font-size:14px">${CAT[p.cat].e}</div><div><div class="t">${esc(p.name)}</div><div class="s">${esc(p.txt)}</div></div><div class="meta" style="color:${dayCol(p.day)}">Day ${p.day}</div></li>`).join('')}</ul>`;
+  panel.querySelectorAll('.step').forEach(s => s.onclick = () => openPoi(s.dataset.p));
+  panel.querySelectorAll('.chip').forEach(b => b.onclick = () => {
+    const c = b.dataset.c, on = Object.keys(catOn).filter(k=>catOn[k]);
+    if (on.length === Object.keys(catOn).length) Object.keys(catOn).forEach(k => catOn[k] = (k===c));
+    else if (catOn[c] && on.length===1) Object.keys(catOn).forEach(k => catOn[k]=true);
+    else catOn[c] = !catOn[c];
+    renderStops();
+  });
+  panel.scrollTop=0;
+  map.flyToBounds(L.latLngBounds(list.map(p=>p.ll)),{paddingTopLeft:padTL(),paddingBottomRight:[50,80],duration:.8});
+}
+$('#tabRoute').onclick = () => { renderOverview(); fitAll(); };
+$('#tabStops').onclick = renderStops;
+function fitAll(){ map.flyToBounds(L.latLngBounds(routeState.flatMap(r=>r.geom)),{paddingTopLeft:padTL(),paddingBottomRight:[50,80],duration:.8}); }
+$('#fold').onclick = () => {
+  const c = $('#gm').classList.toggle('collapsed');
+  $('#fold').textContent = c ? '▶' : '◀'; $('#fold').title = c ? 'Show panel' : 'Hide panel';
+  setTimeout(() => map.invalidateSize(), 320);
+};
+
+/* ---- drive the route (animation) ---- */
+const jeep = L.marker([47.42,-122.297],{icon:L.divIcon({className:'',html:'<div class="jeep">🚙</div>',iconSize:[30,30],iconAnchor:[15,20]}),zIndexOffset:2000,interactive:false});
+let anim = {on:false,t:0,last:0,speed:1,path:null};
+function buildPath(){
+  const pts=[], cum=[0], dayIdx=[]; let tot=0;
+  routeState.forEach((r,i) => r.geom.forEach((p,j) => {
+    if (pts.length) { const dd = hav(pts[pts.length-1],p); if (dd===0 && j===0) return; tot += dd; cum.push(tot); }
+    pts.push(p); dayIdx.push(i+1);
+  }));
+  return {pts,cum,dayIdx,tot};
+}
+function posAt(path, dist){
+  let lo=0, hi=path.cum.length-1;
+  while (lo<hi-1){ const m=(lo+hi)>>1; if (path.cum[m] <= dist) lo=m; else hi=m; }
+  const a=path.pts[lo], b=path.pts[hi]||a, seg=(path.cum[hi]-path.cum[lo])||1, f=Math.min(1,Math.max(0,(dist-path.cum[lo])/seg));
+  return {ll:[a[0]+(b[0]-a[0])*f, a[1]+(b[1]-a[1])*f], day:path.dayIdx[lo]};
+}
+const BASE_SEC = 90; // whole trip in 90 s at 1x
+let lastDayShown = 0, followCnt = 0;
+function frame(ts){
+  if (!anim.on) return;
+  const dt = anim.last ? (ts-anim.last)/1000 : 0; anim.last = ts;
+  anim.t += dt/BASE_SEC*anim.speed;
+  if (anim.t >= 1) { anim.t = 1; stopAnim(true); }
+  const p = posAt(anim.path, anim.t*anim.path.tot);
+  jeep.setLatLng(p.ll);
+  if (++followCnt % 3 === 0) map.panTo(p.ll,{animate:false});
+  $('#plBar').style.width = (anim.t*100)+'%';
+  const d = DATA.days[p.day-1];
+  $('#plInfo').textContent = `Day ${d.n} · ${d.title}`;
+  if (p.day !== lastDayShown) { lastDayShown = p.day; selectDay(p.day,false); }
+  if (anim.on) requestAnimationFrame(frame);
+}
+function startAnim(){
+  if (anim.t >= 1 || !anim.path) { anim.t = 0; lastDayShown = 0; }
+  anim.path = buildPath(); anim.on = true; anim.last = 0; jeep.addTo(map);
+  $('#playBtn').textContent = '❚❚';
+  if (map.getZoom() < 7) map.setZoom(7);
+  requestAnimationFrame(frame);
+}
+function stopAnim(done){ anim.on = false; $('#playBtn').textContent = done ? '↺' : '▶'; if (done) $('#plInfo').textContent = 'Back in Seattle! 🎉'; }
+$('#playBtn').onclick = () => anim.on ? stopAnim(false) : startAnim();
+$('#speedBtn').onclick = () => { anim.speed = anim.speed===1?2:anim.speed===2?4:anim.speed===4?0.5:1; $('#speedBtn').textContent = anim.speed+'×'; };
+
+/* ================= DAY PLANNER ================= */
+function renderDays(){
+  $('#dayGrid').innerHTML = DATA.days.map(d => `
+    <article class="dc" data-d="${d.n}">
+      <div class="top" data-top="${d.n}"><span class="num">DAY ${d.n}</span><span class="date">${dayDate(d.n)}</span></div>
+      <div class="bd"><h3>${esc(d.title)}</h3><div class="sub">${esc(d.sub)}</div>
+      <div class="tags"><span class="tag">🕒 ${esc(d.drive)}</span><span class="tag ${/gravel|forest/i.test(d.road)?'':'g'}">${/gravel|forest/i.test(d.road)?'🛞':'🛣️'} ${esc(d.road)}</span></div></div>
+    </article>`).join('');
+  document.querySelectorAll('.dc').forEach(c => c.onclick = () => openDayModal(+c.dataset.d));
+  // lazy photos for the cards
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); loadTop(e.target); } }),{rootMargin:'200px'}) : null;
+  document.querySelectorAll('[data-top]').forEach(el => io ? io.observe(el) : loadTop(el));
+}
+function loadTop(el){ const n=+el.dataset.top; dayImgs(n,1).then(im => { if (im[0]) el.style.backgroundImage = `linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.25)),url("${im[0].src}")`; }); }
+function openDayModal(n){
+  const d = DATA.days[n-1], st = routeState[n-1];
+  $('#mbox').innerHTML = `
+    <button class="mclose" id="mclose">✕</button>
+    <div class="gal" id="mgal">${'<div></div>'.repeat(5)}</div>
+    <div class="mbody">
+      <div class="eyebrow">Day ${d.n} · ${dayDate(d.n)}</div>
+      <h3>${esc(d.title)}</h3>
+      <div style="color:var(--ink2)">${esc(d.sub)}</div>
+      <div class="mmeta"><span class="tag">🕒 ${esc(d.drive)}</span><span class="tag">🛣️ ${esc(d.road)}</span>${st.km?`<span class="tag g">📏 ${fmt(st.km)} km routed</span>`:''}</div>
+      <div class="tl">${d.plan.map(p=>`<div class="it"><b>${esc(p[0])}</b>${esc(p[1])}</div>`).join('')}</div>
+      <div class="mrow"><div class="box"><b>⛺ Sleep</b>${esc(d.camp)}</div><div class="box"><b>💡 Tip</b>${esc(d.tip)}</div></div>
+      <div class="box" style="margin-bottom:16px"><b>📍 Stops</b>${poisOf(n).map(p=>`${CAT[p.cat].e} ${esc(p.name)}`).join(' · ')}</div>
+      <div class="btns">
+        <button class="btn blue" id="mMap">🗺️ Show on the map</button>
+        <a class="btn ghost" href="${gmapsDir(d.via)}" target="_blank" rel="noopener">Open in Google Maps ↗</a>
+      </div>
+      <div class="mnav">
+        <button class="btn ghost" id="mPrev" ${n===1?'style="visibility:hidden"':''}>‹ Day ${n-1}</button>
+        <button class="btn ghost" id="mNext" ${n===14?'style="visibility:hidden"':''}>Day ${n+1} ›</button>
+      </div>
+    </div>`;
+  $('#modal').classList.add('on'); document.body.style.overflow='hidden';
+  $('#mclose').onclick = closeModal;
+  $('#mMap').onclick = () => { closeModal(); document.getElementById('maps').scrollIntoView({behavior:'smooth'}); setTimeout(()=>selectDay(n,true),400); };
+  if (n>1) $('#mPrev').onclick = () => openDayModal(n-1);
+  if (n<14) $('#mNext').onclick = () => openDayModal(n+1);
+  dayImgs(n,5).then(imgs => { const cells = document.querySelectorAll('#mgal div'); imgs.forEach((im,i) => { if (cells[i]) { cells[i].style.backgroundImage = `url("${im.src}")`; cells[i].innerHTML = `<a href="${esc(im.page||'#')}" target="_blank" rel="noopener" title="Photo on Wikimedia Commons"></a>`; } }); });
+}
+function closeModal(){ $('#modal').classList.remove('on'); document.body.style.overflow=''; }
+$('#modal').onclick = e => { if (e.target.id==='modal') closeModal(); };
+document.addEventListener('keydown', e => { if (e.key==='Escape') closeModal(); });
+
+/* ================= TRACKS ================= */
+$('#trackGrid').innerHTML = TRACKS.map(t => { const p = poiById(t.id); return `
+  <article class="tc"><div class="im" data-tim="${t.id}">🛞</div><div class="bd">
+    <div class="lvl"><span>L${t.lvl[0]}${t.lvl[1]!==t.lvl[0]?'–L'+t.lvl[1]:''}</span><span class="seg">${[1,2,3,4,5,6].map(k=>`<i class="${k<=t.lvl[1]?'f':''}"></i>`).join('')}</span><span style="margin-left:auto;color:var(--ink2);font-weight:600">Day ${p.day}</span></div>
+    <h3>${esc(p.name)}</h3>
+    <ul>${t.pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+    <div class="btns" style="margin-top:12px"><button class="btn ghost" data-tmap="${t.id}">🗺️ On map</button>${p.link?`<a class="btn ghost" href="${esc(p.link)}" target="_blank" rel="noopener">Info ↗</a>`:''}</div>
+  </div></article>`; }).join('');
+document.querySelectorAll('[data-tmap]').forEach(b => b.onclick = () => { document.getElementById('maps').scrollIntoView({behavior:'smooth'}); setTimeout(()=>openPoi(b.dataset.tmap),400); });
+TRACKS.forEach(t => poiImgs(poiById(t.id),1).then(im => { const el = document.querySelector(`[data-tim="${t.id}"]`); if (el && im[0]) { el.style.backgroundImage = `url("${im[0].src}")`; el.textContent=''; } }));
+
+/* ================= CARS ================= */
+function carCarousel(el, imgs){
+  let i=0;
+  el.insertAdjacentHTML('beforeend', `<div class="slides">${imgs.map(s=>`<img loading="lazy" src="${s}" alt="">`).join('')}</div><button class="nav-b p">‹</button><button class="nav-b n">›</button><div class="dots">${imgs.map((_,k)=>`<i data-k="${k}" class="${k?'':'on'}"></i>`).join('')}</div>`);
+  const sl=el.querySelector('.slides'), dots=el.querySelectorAll('.dots i');
+  const go=k=>{ i=(k+imgs.length)%imgs.length; sl.style.transform=`translateX(${-i*100}%)`; dots.forEach((d,j)=>d.classList.toggle('on',j===i)); };
+  el.querySelector('.p').onclick=()=>go(i-1); el.querySelector('.n').onclick=()=>go(i+1); dots.forEach(d=>d.onclick=()=>go(+d.dataset.k));
+  let x0=null; el.ontouchstart=e=>x0=e.touches[0].clientX; el.ontouchend=e=>{ if(x0==null)return; const dx=e.changedTouches[0].clientX-x0; if(Math.abs(dx)>40) go(i+(dx<0?1:-1)); x0=null; };
+}
+$('#cars').innerHTML = CARS.map((c,k) => `
+  <article class="car"><div class="carousel" id="car${k}"><span class="badge" style="z-index:2">${c.badge}</span></div>
+  <div class="bd"><h3>${esc(c.name)}</h3><div style="color:var(--ink2);font-size:14px">${esc(c.year)}</div>
+  <div class="price"><b>$${c.price}</b> / night listed · 10% weekly discount · ≈ <b style="font-size:15px">$${fmt(c.price*13*0.9)}</b> for 13 nights</div>
+  <div class="spec"><div><b>Sleeps</b>${c.sleeps}</div><div><b>Seatbelts</b>${c.seat}</div><div><b>Length</b>${c.len}</div><div><b>Deposit</b>${c.deposit}</div><div><b>Mileage</b>150 mi/day incl.</div><div><b>Renter age</b>21+ on the listings (confirm)</div></div>
+  <p class="d">${esc(c.desc)}</p>
+  <a class="btn" href="${c.url}" target="_blank" rel="noopener">View listing on Outdoorsy ↗</a></div></article>`).join('');
+CARS.forEach((c,k) => carCarousel(document.getElementById('car'+k), c.imgs));
+$('#altCar').innerHTML = `<img src="${ALT.img}" alt="Jeep Wrangler camper"><div class="bd"><h3 style="margin:0 0 6px;font-size:17px">${ALT.name}</h3><p style="margin:0 0 10px;font-size:14px;color:var(--ink2)">${ALT.txt}</p><a class="btn ghost" href="${ALT.url}" target="_blank" rel="noopener">Listing ↗</a></div>`;
+function updMile(){ const km=+$('#kmRange').value, mi=km/1.609344, ex=Math.max(0,mi-1950); $('#mKm').textContent = `${fmt(km)} km · ${fmt(mi)} mi`; $('#mEx').textContent = `${fmt(ex)} mi · ${fmt(ex*1.609344)} km`; $('#mFee').textContent = `$${fmt(ex*0.35)} per car · $${fmt(ex*0.7)} both`; }
+$('#kmRange').oninput = updMile; updMile();
+
+/* ================= CHECKLIST ================= */
+let ck = store.get('cwl27-check',{});
+function renderCheck(){
+  $('#ckGroups').innerHTML = CHECK.map(g => `<div class="ckg"><h3>${g.g}</h3>${g.items.map(it => `
+    <label class="ck ${ck[it.id]?'done':''}" data-id="${it.id}"><input type="checkbox" ${ck[it.id]?'checked':''}>
+    <div class="tx"><b>${it.red?'🚩 ':''}${esc(it.t)}</b><span class="when">${esc(it.w)}</span><small>${esc(it.d)}${it.l?` <a href="${it.l}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Link ↗</a>`:''}</small>
+    ${it.q?`<details onclick="event.stopPropagation()"><summary>Questions for Jimmy (${it.q.length})</summary><ol>${it.q.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details>`:''}</div></label>`).join('')}</div>`).join('');
+  document.querySelectorAll('.ck input').forEach(inp => inp.onchange = () => { const id = inp.closest('.ck').dataset.id; ck[id] = inp.checked; store.set('cwl27-check',ck); inp.closest('.ck').classList.toggle('done',inp.checked); updRing(); });
+  updRing();
+}
+function updRing(){
+  const all = CHECK.flatMap(g=>g.items), done = all.filter(i=>ck[i.id]).length, pc = Math.round(done/all.length*100);
+  $('#ringC').style.strokeDashoffset = 226.2*(1-done/all.length); $('#ringT').textContent = pc+'%';
+  $('#ckSum').textContent = `${done} of ${all.length} done`;
+}
+$('#copyBtn').onclick = async () => {
+  const txt = '🌲 Cascadia Wild Loop 2027 – checklist\n' + CHECK.map(g => '\n'+g.g+'\n'+g.items.map(i => (ck[i.id]?'✅ ':'⬜ ')+i.t).join('\n')).join('\n');
+  try { await navigator.clipboard.writeText(txt); $('#copyBtn').textContent='✓ Copied'; }
+  catch(e){ const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy'); $('#copyBtn').textContent='✓ Copied';}catch(_){} ta.remove(); }
+  setTimeout(()=>$('#copyBtn').textContent='📋 Copy status',1800);
+};
+$('#resetBtn').onclick = () => { ck={}; store.set('cwl27-check',ck); renderCheck(); };
+
+/* ================= BUDGET ================= */
+const BIN = [
+ ['people','People',4,1],['flight','Flight ZRH⇄SEA per person ($)',1100,10],['r1','Rig #1 per night ($)',269,1],['r2','Rig #2 per night ($)',269,1],
+ ['km','Total km per car',2800,50],['mpg','Fuel use (mpg, 4×4 + roof tent)',17,1],['gas','Fuel price ($/gallon, WA/OR)',4.3,0.1],
+ ['camp','Camping per car per night ($)',8,1],['food','Food & drinks per person per day ($)',40,1],['fun','Rodeo, float & extras per person ($)',150,10]
+];
+let B = store.get('cwl27-budget',{});
+$('#bin').innerHTML = BIN.map(b=>`<label>${b[1]}<input type="number" step="${b[3]}" data-k="${b[0]}" value="${B[b[0]]??b[2]}"></label>`).join('') + `<p style="font-size:12.5px;color:var(--ink2);margin:12px 0 0">Fixed: 13 rental nights with 10% weekly discount, prep fee ≈ $110 per rig, $0.35/mi over 1,950 mi per car (assumed), park entries + 2 Discover Passes ≈ $300, ESTA $40.62 pp, 2 hotel nights near SEA at ~$160/room.</p>`;
+function calcBudget(){
+  const v = k => { const el = document.querySelector(`[data-k="${k}"]`); const x = parseFloat(el.value); return isNaN(x)?0:x; };
+  BIN.forEach(b=>B[b[0]]=v(b[0])); store.set('cwl27-budget',B);
+  const P = Math.max(1,v('people')), mi = v('km')/1.609344;
+  const items = [
+    ['✈️ Flights', v('flight')*P, '#1a73e8'],
+    ['🚙 Rentals', (v('r1')+v('r2'))*13*0.9 + 220, '#2e6e4e'],
+    ['📏 Excess miles', 2*Math.max(0,mi-1950)*0.35, '#6aa36f'],
+    ['⛽ Fuel', 2*mi/Math.max(1,v('mpg'))*v('gas'), '#f9ab00'],
+    ['⛺ Camping', 2*13*v('camp'), '#8d6e63'],
+    ['🏨 Hotels Seattle', 2*160*Math.ceil(P/2), '#9aa0a6'],
+    ['🏞️ Parks & passes', 300, '#34a853'],
+    ['🛂 ESTA', 40.62*P, '#9334e6'],
+    ['🍔 Food', v('food')*14*P, '#d93025'],
+    ['🎟️ Rodeo, river & extras', v('fun')*P, '#12a4af']
+  ];
+  const tot = items.reduce((a,i)=>a+i[1],0);
+  $('#bPP').textContent = '$'+fmt(tot/P); $('#bTot').textContent = `$${fmt(tot)} total for ${P} people`;
+  $('#bBar').innerHTML = items.map(i=>`<i style="flex:${i[1]};background:${i[2]}" title="${i[0]}"></i>`).join('');
+  $('#bTable').innerHTML = items.map(i=>`<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${i[2]};margin-right:8px"></span>${i[0]}</td><td>$${fmt(i[1]/P)} pp</td></tr>`).join('');
+}
+document.querySelectorAll('#bin input').forEach(i=>i.oninput=calcBudget); calcBudget();
+
+/* ================= HERO ================= */
+function tick(){
+  const ms = START - new Date();
+  if (ms <= 0) { $('#countdown').innerHTML = '🚙 We are on the road!'; return; }
+  const d = Math.floor(ms/864e5), h = Math.floor(ms/36e5)%24, m = Math.floor(ms/6e4)%60;
+  $('#countdown').innerHTML = `⏳ Departure in <b>${d}</b> days <b>${h}</b> h <b>${m}</b> min (Day 1: ${START.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})})`;
+}
+tick(); setInterval(tick, 30000);
+wikiImgs('Hoh_Rainforest',1).then(im => { if (im[0]) { const img = new Image(); img.onload = () => { $('#heroPhoto').style.backgroundImage = `url("${im[0].src}")`; $('#heroPhoto').classList.add('on'); }; img.src = im[0].src; } });
+
+
+/* ================= RODEO / WATER / HIKES / CAMPING ================= */
+function renderWild(){
+  $('#rodeoBox').innerHTML = RODEO.map((r,k)=>`
+    <article class="rc"><div class="im" data-rim="${k}"></div><div class="bd">
+      <span class="tag ${k?'':'g'}">${esc(r.tag)}</span>
+      <h3>${esc(r.name)}</h3><div class="when">📅 ${esc(r.when)}</div>
+      <ul>${r.pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+      <a class="btn ghost" href="${r.link}" target="_blank" rel="noopener">More ↗</a></div></article>`).join('');
+  RODEO.forEach((r,k)=>wikiImgs(r.wiki,1).then(im=>{const el=document.querySelector(`[data-rim="${k}"]`); if(el&&im[0]) el.style.backgroundImage=`url("${im[0].src}")`;}));
+
+  $('#waterGrid').innerHTML = WATER.map(w=>{ const p=poiById(w.id); return `
+    <article class="tc"><div class="im" data-wim="${w.id}">🌊</div><div class="bd">
+      <div class="lvl"><span>${esc(w.kind)}</span><span style="margin-left:auto;color:var(--ink2);font-weight:600">${esc(w.day)}</span></div>
+      <h3>${esc(p.name)}</h3><ul>${w.pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+      <div class="btns" style="margin-top:12px"><button class="btn ghost" data-tmap="${w.id}">🗺️ On map</button>${p.link?`<a class="btn ghost" href="${esc(p.link)}" target="_blank" rel="noopener">Info ↗</a>`:''}</div>
+    </div></article>`;}).join('');
+  WATER.forEach(w=>poiImgs(poiById(w.id),1).then(im=>{const el=document.querySelector(`[data-wim="${w.id}"]`); if(el&&im[0]){el.style.backgroundImage=`url("${im[0].src}")`; el.textContent='';}}));
+
+  $('#hikeGrid').innerHTML = HIKES.map(h=>`<button class="hk" data-tmap="${h[0]}"><span class="hd">${esc(h[2])}</span><b>${esc(h[1])}</b><small>${esc(h[3])} · ${esc(h[4])}</small></button>`).join('');
+
+  $('#campRules').innerHTML = CAMP_RULES.map(x=>`<li>${x}</li>`).join('');
+  $('#nightTable').innerHTML = '<tr><th>Night</th><th>Where</th><th>Type</th><th>Cost</th></tr>' + DATA.days.slice(0,13).map(d=>{
+    const t = CTYPE[d.ctype]; return `<tr><td><b>${d.n}</b><small>${dayDate(d.n)}</small></td><td>${esc(d.camp)}</td><td><span class="ty ${d.ctype}">${t[0]}</span></td><td>${t[1]}</td></tr>`; }).join('');
+  document.querySelectorAll('#wild [data-tmap]').forEach(b => b.onclick = () => { document.getElementById('maps').scrollIntoView({behavior:'smooth'}); setTimeout(()=>openPoi(b.dataset.tmap),400); });
+}
+
+/* ================= OTHER RENTERS ================= */
+$('#others').innerHTML = OTHERS.map(o=>`<a class="oc" href="${o.u}" target="_blank" rel="noopener"><b>${esc(o.n)}</b><small>${esc(o.w)}</small><span>${esc(o.p)}</span><em>${esc(o.r)}</em></a>`).join('');
+
+/* ================= COMPARISON ================= */
+const USA = {km:4576,h:61.0,longest:8.5,gravel:317,parks:'5 (Rocky Mountain, Badlands, Theodore Roosevelt, Yellowstone, Grand Teton)',
+  rodeo:'Not planned', water:'—', base:'0 (new camp every night)', rental:'2 lifted Gladiators from Jimmy, $119–135 a night', pass:'2 × $250 pass needed ($100 surcharge per person otherwise)',
+  start:'Denver (Morrison)', flight:'Zurich → Denver, check if nonstop runs in September', woods:'Pine forests of the Black Hills'};
+function renderCompare(){
+  const t = totals(), days = routeState.length, mx = Math.max(...routeState.map(r=>r.h));
+  const g = routeState.reduce((a,r)=>a+r.gravel,0);
+  const row = (k,a,b,win) => `<tr><td>${k}</td><td class="${win==='a'?'w':''}">${a}</td><td class="${win==='b'?'w':''}">${b}</td></tr>`;
+  $('#cmpTable').innerHTML = `<tr><th></th><th>🌲 Cascadia Wild Loop</th><th>🤠 Wild West Loop</th></tr>` +
+    row('Start & finish','SeaTac (Seattle)',USA.start) +
+    row('Total distance',`${fmt(t.km)} km`,`${fmt(USA.km)} km`, 'a') +
+    row('Pure driving',fmtH(t.h),fmtH(USA.h),'a') +
+    row('Average per day',fmtH(t.h/days),fmtH(USA.h/14),'a') +
+    row('Longest day',fmtH(mx)+' (day 4 transfer)',fmtH(USA.longest)+' (day 9)','a') +
+    row('Gravel & dirt','≈ '+fmt(g)+' km (estimate)',fmt(USA.gravel)+' km','b') +
+    row('Two nights in one place','2 bases (Lewis River, Mount Hood)',USA.base,'a') +
+    row('Free wild nights','8 of 13','about 5 of 13','a') +
+    row('National parks','2 (Olympic, Mount Rainier) + Mount St. Helens monument',USA.parks,'b') +
+    row('Rodeo','Ellensburg Rodeo, Labor Day weekend',USA.rodeo,'a') +
+    row('River & swim days','Yakima float + 3 swimming holes (+ Deschutes option)',USA.water,'a') +
+    row('Big woods','Hoh & Quinault rain forest, Lewis River old growth',USA.woods,'a') +
+    row('Rental','Seattle Overland Gladiator + Tacoma, $269 a night each',USA.rental,'b') +
+    row('Park fees','Pay per park, no surcharge at Olympic & Rainier',USA.pass,'a') +
+    row('Flights','Edelweiss nonstop Zurich–Seattle in summer (check Sept 2027)',USA.flight,'a');
+}
+
+/* ================= SEASONAL ROAD SLICES ================= */
+function nearestIdx(g,p){ let bi=0,bd=1e18; const c=Math.cos(p[0]*Math.PI/180); for(let i=0;i<g.length;i++){ const d=(g[i][0]-p[0])**2+((g[i][1]-p[1])*c)**2; if(d<bd){bd=d;bi=i;} } return bi; }
+function sliceSeg(c){ const g=routeState[c.day-1].geom; let i=nearestIdx(g,c.a), j=nearestIdx(g,c.b); if(i>j)[i,j]=[j,i]; return g.slice(i,j+1); }
+
+/* ================= FULL-DETAIL ROUTES (live from OSRM, cached) ================= */
+async function upgradeRoutes(){
+  const KEY='cwl27-full-v1'; const cache = store.get(KEY,{});
+  for (let i=0;i<DATA.days.length;i++){
+    const d = DATA.days[i]; let enc = cache[i];
+    if (!enc){
+      try{
+        const url='https://router.project-osrm.org/route/v1/driving/'+d.via.map(v=>v[1]+','+v[0]).join(';')+'?overview=full&geometries=polyline';
+        const j = await fetch(url).then(r=>r.json());
+        if (j.code==='Ok' && j.routes && j.routes[0]) { enc=j.routes[0].geometry; cache[i]=enc; store.set(KEY,cache); }
+        await new Promise(r=>setTimeout(r,350));
+      }catch(e){ return; }
+    }
+    if (!enc) continue;
+    const g = decodePoly(enc); if (g.length<2) continue;
+    routeState[i].geom = g;
+    const L = routeLayers[i]; L.casing.setLatLngs(g); L.line.setLatLngs(g); L.hit.setLatLngs(g);
+  }
+  SEASONAL.forEach(s=>{ s.geom = sliceSeg(s); s.lines.forEach(l=>l.setLatLngs(s.geom)); s.badge.setLatLng(s.geom[Math.floor(s.geom.length/2)]); });
+  styleRoutes();
+}
+
+/* ================= GO ================= */
+renderOverview(); renderDays(); renderCheck(); styleRoutes();
+map.fitBounds(L.latLngBounds(routeState.flatMap(r=>r.geom)),{paddingTopLeft:padTL(),paddingBottomRight:[50,80]});
+refreshPois(); updateTotals(); renderWild(); renderCompare();
+setTimeout(upgradeRoutes, 1200);
+</script>
+</body>
+</html>
